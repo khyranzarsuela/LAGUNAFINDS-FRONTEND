@@ -1,11 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="userDashboard.css" />
 </head>
 <body>
-    
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../catalog.html">Explore</a>
+      <a href="../cart.html">Cart (0)</a>
+      <span style="font-size:1.1rem;cursor:pointer;" title="Notifications">🔔</span>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <div class="dash-sidebar">
+      <div class="dash-sidebar__user">
+        <div class="dash-sidebar__avatar">👤</div>
+        <div class="dash-sidebar__name">Juan dela Cruz</div>
+        <div class="dash-sidebar__role">Buyer</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="#" class="active"><span class="icon">🏠</span> Dashboard</a>
+        <a href="#orders"><span class="icon">📦</span> My Orders</a>
+        <a href="#wishlist"><span class="icon">❤️</span> Wishlist</a>
+        <a href="#reviews"><span class="icon">⭐</span> My Reviews</a>
+        <a href="#"><span class="icon">👤</span> Profile Settings</a>
+        <a href="../catalog.html"><span class="icon">🔍</span> Explore Products</a>
+      </nav>
+      <div class="dash-sidebar__logout">
+        <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="dash-main">
+      <h1>Welcome back, Juan! 👋</h1>
+      <p class="dash-main__sub">Here's what's happening with your orders and saved items.</p>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-card__icon">📦</div><div class="stat-card__num">5</div><div class="stat-card__label">Total Orders</div></div>
+        <div class="stat-card"><div class="stat-card__icon">🔄</div><div class="stat-card__num">2</div><div class="stat-card__label">Active Orders</div></div>
+        <div class="stat-card"><div class="stat-card__icon">❤️</div><div class="stat-card__num">8</div><div class="stat-card__label">Wishlist Items</div></div>
+        <div class="stat-card"><div class="stat-card__icon">⭐</div><div class="stat-card__num">3</div><div class="stat-card__label">Reviews Left</div></div>
+      </div>
+
+      <!-- Active Orders -->
+      <div class="dash-section" id="orders">
+        <div class="dash-section__header">
+          <div class="dash-section__title">Active Orders</div>
+          <a href="#" class="dash-section__link">View All Orders →</a>
+        </div>
+
+        <!-- Order 1 — Out for Delivery -->
+        <div class="order-card">
+          <div class="order-card__top">
+            <div>
+              <div class="order-card__id">Order #LF-48291</div>
+              <div class="order-card__date">Placed Nov 27, 2026</div>
+            </div>
+            <div class="order-card__total">₱ 450.00</div>
+          </div>
+          <div class="order-card__items">Hand-Carved Wooden Figure (Paete) · Rider: Kuya Mark</div>
+          <div class="stepper">
+            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
+            <div class="step-line done"></div>
+            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Confirmed</div></div>
+            <div class="step-line done"></div>
+            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Packed</div></div>
+            <div class="step-line done"></div>
+            <div class="step"><div class="step__dot active">●</div><div class="step__label active">On the Way</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
+          </div>
+        </div>
+
+        <!-- Order 2 — Confirmed -->
+        <div class="order-card">
+          <div class="order-card__top">
+            <div>
+              <div class="order-card__id">Order #LF-48190</div>
+              <div class="order-card__date">Placed Nov 25, 2026</div>
+            </div>
+            <div class="order-card__total">₱ 1,100.00</div>
+          </div>
+          <div class="order-card__items">Classic Buko Pie × 2 (Bay) + Embroidered Table Runner (Lumban)</div>
+          <div class="stepper">
+            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
+            <div class="step-line done"></div>
+            <div class="step"><div class="step__dot active">●</div><div class="step__label active">Confirmed</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step__dot">○</div><div class="step__label">Packed</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
+            <div class="step-line"></div>
+            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wishlist -->
+      <div class="dash-section" id="wishlist">
+        <div class="dash-section__header">
+          <div class="dash-section__title">My Wishlist</div>
+          <a href="../catalog.html" class="dash-section__link">Browse More →</a>
+        </div>
+        <div class="wishlist-grid">
+          <div class="wish-item" onclick="location.href='../product-detail.html'">
+            <div class="wish-item__img" style="background:linear-gradient(135deg,#c8c080,#e8e0a8)"></div>
+            <div class="wish-item__info">
+              <div class="wish-item__muni">Pangil</div>
+              <div class="wish-item__name">Woven Bayong Basket</div>
+              <div class="wish-item__price">₱ 290.00</div>
+            </div>
+          </div>
+          <div class="wish-item" onclick="location.href='../product-detail.html'">
+            <div class="wish-item__img" style="background:linear-gradient(135deg,#d4b896,#f0d8bc)"></div>
+            <div class="wish-item__info">
+              <div class="wish-item__muni">Liliw</div>
+              <div class="wish-item__name">Leather Tsinelas</div>
+              <div class="wish-item__price">₱ 350.00</div>
+            </div>
+          </div>
+          <div class="wish-item" onclick="location.href='../product-detail.html'">
+            <div class="wish-item__img" style="background:linear-gradient(135deg,#7a5240,#c8a090)"></div>
+            <div class="wish-item__info">
+              <div class="wish-item__muni">Majayjay</div>
+              <div class="wish-item__name">Arabica Coffee (200g)</div>
+              <div class="wish-item__price">₱ 320.00</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
 </body>
 </html>

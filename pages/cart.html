@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cart — LagunaFinds</title>
+  <link rel="stylesheet" href="../styles/global-styles.css" />
+  <link rel="stylesheet" href="cart.css" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="catalog.html">Explore</a>
+      <a href="auth/login.html">Account</a>
+      <a href="cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <div class="page-header">
+    <h1>Your Cart</h1>
+    <p class="page-header__sub" id="cartSub">0 items</p>
+  </div>
+
+  <div class="cart-layout">
+
+    <!-- Cart Items -->
+    <div class="cart-items" id="cartItems">
+      <p id="emptyCart" style="display:none; color: var(--color-muted); padding: 40px 0; text-align:center;">
+        Your cart is empty. <a href="catalog.html" style="color: var(--color-primary); font-weight:600;">Start shopping →</a>
+      </p>
+    </div>
+
+    <!-- Summary -->
+    <div class="cart-summary">
+      <h2>Order Summary</h2>
+      <div class="summary-row"><span>Subtotal (<span id="itemCount">0</span> items)</span><span id="subtotal">₱ 0.00</span></div>
+      <div class="summary-row"><span>Delivery Fee</span><span>₱ 80.00</span></div>
+      <div class="summary-row"><span>Discount</span><span style="color:#3a8e5a;">— ₱ 0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="grandtotal">₱ 1,650.00</span></div>
+
+      <div class="coupon-row">
+        <input type="text" placeholder="Promo code" id="couponInput" />
+        <button onclick="applyCoupon()">Apply</button>
+      </div>
+
+      <button class="btn-checkout" onclick="location.href='checkout.html'">Proceed to Checkout</button>
+      <button class="btn-continue" onclick="location.href='catalog.html'">Continue Shopping</button>
+      <p class="secure-note">🔒 Secure checkout · Your info is protected</p>
+    </div>
+
+  </div>
+
+  <script src="../scripts/cart.js"></script>
+  <script>
+    const peso = n => '₱ ' + n.toLocaleString('en-PH', {minimumFractionDigits: 2});
+
+    function renderCart() {
+      const cart = getCart();
+      const wrap = document.getElementById('cartItems');
+      const empty = document.getElementById('emptyCart');
+
+      // remove previously rendered items (keep emptyCart <p>)
+      wrap.querySelectorAll('.cart-item').forEach(el => el.remove());
+
+      const totalQty = cartTotalQty();
+      empty.style.display = cart.length ? 'none' : 'block';
+      document.getElementById('cartSub').textContent =
+        `${totalQty} item${totalQty === 1 ? '' : 's'} from ${cart.length} different Laguna maker${cart.length === 1 ? '' : 's'}`;
+
+      cart.forEach((item, idx) => {
+        const div = document.createElement('div');
+        div.className = 'cart-item';
+        div.innerHTML = `
+          <div class="cart-item__img">
+            <div class="cart-item__img-box" style="${item.img || ''}"></div>
+          </div>
+          <div>
+            <div class="cart-item__town">${escapeHtml(item.town)}</div>
+            <div class="cart-item__name">${escapeHtml(item.name)}</div>
+            <div class="cart-item__price">${peso(item.price)} each</div>
+          </div>
+          <div class="cart-item__right">
+            <div class="cart-item__total">${peso(item.price * item.qty)}</div>
+            <div class="qty-ctrl">
+              <button class="qty-btn" onclick="changeQty('${cssEscape(item.name)}',-1)">−</button>
+              <input class="qty-input" type="number" value="${item.qty}" min="1" max="99"
+                onchange="setQty('${cssEscape(item.name)}', this.value)" />
+              <button class="qty-btn" onclick="changeQty('${cssEscape(item.name)}',1)">+</button>
+            </div>
+            <button class="remove-btn" onclick="removeItem('${cssEscape(item.name)}')">Remove</button>
+          </div>`;
+        wrap.insertBefore(div, empty);
+      });
+
+      updateSummary();
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c =>
+        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    // names may contain quotes — escape for use inside HTML attributes
+    function cssEscape(s) {
+      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+
+    function changeQty(name, delta) {
+      const item = getCart().find(i => i.name === name);
+      if (item) setCartQty(name, item.qty + delta);
+      renderCart();
+    }
+
+    function setQty(name, value) {
+      setCartQty(name, Math.max(1, parseInt(value) || 1));
+      renderCart();
+    }
+
+    function removeItem(name) {
+      removeFromCart(name);
+      renderCart();
+    }
+
+    function updateSummary() {
+      const sub = cartSubtotal();
+      const qty = cartTotalQty();
+      document.getElementById('itemCount').textContent = qty;
+      document.getElementById('subtotal').textContent = peso(sub);
+      document.getElementById('grandtotal').textContent = peso(sub + 80);
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('couponInput').value.trim().toUpperCase();
+      if (code === 'LAGUNA10') alert('Promo code applied! 10% off.');
+      else alert('Invalid promo code.');
+    }
+
+    renderCart();
+  </script>
+  <script src="../scripts/nav.js"></script>
+</body>
+</html>

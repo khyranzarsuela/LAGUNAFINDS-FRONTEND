@@ -31,37 +31,43 @@ CREATE TABLE municipalities (
   id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   name          VARCHAR(60)  NOT NULL UNIQUE,
   signature_product VARCHAR(120) DEFAULT NULL,
+  products      TEXT,             -- comma-separated product list
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-INSERT INTO municipalities (name, signature_product) VALUES
-  ('Alaminos',   'Kakanin'),
-  ('Bay',        'Buko Pie'),
-  ('Cabuyao',    'Pineapple'),
-  ('Calamba',    'Coffee & Fruits'),
-  ('Calauan',    'Pineapple'),
-  ('Cavinti',    'Caliraya Falls'),
-  ('Famy',       'Bamboo Handicrafts'),
-  ('Kalayaan',   'Kamoteng Kahoy'),
-  ('Liliw',      'Footwear / Tsinelas'),
-  ('Los Baños',  'Tilapia & Hot Springs'),
-  ('Luisiana',   'Pandan Handicrafts'),
-  ('Lumban',     'Embroidery & Barong'),
-  ('Mabitac',    'Rattan Crafts'),
-  ('Magdalena',  'Cacao'),
-  ('Majayjay',   'Mountain Coffee'),
-  ('Nagcarlan',  'Espasol & Underground Cemetery'),
-  ('Paete',      'Woodcarving'),
-  ('Pagsanjan',  'Banig Mats & Rapids'),
-  ('Pakil',      'Wood Whittling & Parol'),
-  ('Pangil',     'Tinuto'),
-  ('Pila',       'Salted Duck Eggs'),
-  ('Rizal',      'Meringue'),
-  ('San Pablo',  'Furniture'),
-  ('San Pedro',  'Coffee & Agribusiness'),
-  ('Santa Cruz', 'Longganisa & Kesong Puti'),
-  ('Santa Rosa', 'Footwear & Furniture'),
-  ('Victoria',   'Rice & Compost');
+-- NOTE: ang mahabang history/heritage descriptions ay nasa frontend lang
+-- (scripts/municipalities.js), hindi sa database.
+
+INSERT INTO municipalities (name, signature_product, products) VALUES
+  ('Alaminos', 'Kakanin / Espasol', 'Espasol, Rice Cakes, Kakanin'),
+  ('Biñan', 'Furniture & Handicrafts', 'Furniture, Handicrafts, Local Delicacies'),
+  ('Bay', 'Monay Ba-i', 'Monay Ba-i Bread, Buko Pie, Local Baked Goods'),
+  ('Calamba', 'Coffee & Freshwater Fish', 'Coffee, Bangus, Local Delicacies'),
+  ('Calauan', 'Pineapple Products', 'Piñatuyo, Piñachampoy, Piñapie, Piña Putoseko, Piñube, Piña Atchara'),
+  ('Cabuyao', 'Fish & Food Products', 'Fresh Fish, Local Delicacies, Processed Foods'),
+  ('Cavinti', 'Sambalilo & Pandan Handicrafts', 'Sambalilo Hats, Pandan Mats, Woven Baskets'),
+  ('Famy', 'Bamboo Handicrafts', 'Salakot, Bilao, Baskets, Fans (Pamaypay)'),
+  ('Kalayaan', 'Kamoteng Kahoy (Cassava)', 'Cassava Cake, Cassava Suman, Cassava Chips'),
+  ('Liliw', 'Footwear / Tsinelas', 'Handmade Slippers, Sandals, Leather Shoes'),
+  ('Los Baños', 'Buko Pie', 'Buko Pie, Espasol, Fresh Tilapia'),
+  ('Luisiana', 'Pandan Handicrafts', 'Bayong, Banig, Pandan Hats, Handbags, Baskets'),
+  ('Lumban', 'Embroidery / Burdang Lumban', 'Barong Tagalog, Filipiniana Dresses, Terno, Wedding Gowns, Tablecloths'),
+  ('Mabitac', 'Rattan & Natural Fiber Crafts', 'Bubo (Fish Traps), Rattan Furniture, Abaca Products, Toothpicks'),
+  ('Magdalena', 'Bamboo Handicrafts', 'Bamboo Baskets, Furniture, Decorations, Accessories'),
+  ('Majayjay', 'Mountain Coffee', 'Arabica Coffee, Citrus Fruits'),
+  ('Nagcarlan', 'Underground Cemetery & Local Delicacies', 'Local Kakanin, Rice, Agricultural Products'),
+  ('Paete', 'Woodcarving & Papier-Mâché', 'Wooden Figures, Religious Images, Souvenirs'),
+  ('Pagsanjan', 'Banig Mats & Handicrafts', 'Banig Mats, Woven Products, Local Delicacies'),
+  ('Pakil', 'Kayas Wood Shavings', 'Kayas, Birhen-Birhenan Cookies, Kakanin (Espasol, Bibingka, Puto Bumbong)'),
+  ('Pangil', 'Tinuto & Woven Crafts', 'Tinuto, Yema Cakes, Cassava Cakes, Sawali, Bamboo Crafts'),
+  ('Pila', 'Salted Duck Eggs & Kesong Puti', 'Itlog na Maalat, Kesong Puti, Bibingka, Puto'),
+  ('Rizal', 'Lanzones & Homemade Sweets', 'Lanzones, Rambutan, Meringue, Walis Tingting, Coconut Products'),
+  ('San Pablo', 'Furniture', 'Furniture, Local Delicacies'),
+  ('San Pedro', 'Coffee & Agribusiness', 'Coffee, Agricultural Products, Local Delicacies'),
+  ('Santa Cruz', 'Kesong Puti', 'Kesong Puti, Bibingka de Macapuno, Uraro'),
+  ('Santa Rosa', 'Footwear & Furniture', 'Footwear, Furniture, Industrial Products'),
+  ('Siniloan', 'Ginataang Bayuko & Native Delicacies', 'Ginataang Bayuko, Yapyap Dishes, Kalamay, Puto, Latik'),
+  ('Victoria', 'Duck Products', 'Kinulob na Itik, Itlog na Pula, Balut, Penoy');
 
 -- ------------------------------------------------------------
 -- Users — buyers, sellers, riders, admins

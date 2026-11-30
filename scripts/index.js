@@ -60,21 +60,8 @@ document.querySelectorAll('a[href^="#"]').forEach(link => {
 });
 
 
-// ===== MUNICIPALITY CARDS: click to filter products (placeholder) =====
-document.querySelectorAll('.muni-card').forEach(card => {
-  card.addEventListener('click', () => {
-    const muniName = card.querySelector('.muni-card__name')?.textContent;
-    if (muniName) {
-      // Scroll to products section
-      const productsSection = document.getElementById('products');
-      if (productsSection) {
-        productsSection.scrollIntoView({ behavior: 'smooth' });
-      }
-      // TODO: filter products by municipality when backend is connected
-      console.log(`Filtering products for: ${muniName}`);
-    }
-  });
-});
+// NOTE: municipality card clicks are handled by scripts/municipalities.js
+// (opens the detail modal). Do not add a scroll handler here.
 
 
 // ===== PRODUCT CARDS: add to cart =====

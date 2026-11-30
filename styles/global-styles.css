@@ -108,10 +108,10 @@ ul {
   display: flex;
   align-items: center;
   gap: 24px;
-  margin-left: auto;
   font-size: 0.82rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
+  margin-left: auto;
 }
 
 .navbar__actions a {
@@ -122,18 +122,7 @@ ul {
   opacity: 0.65;
 }
 
-/* "Logout" button injected by nav.js when session exists */
-.navbar__logout {
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
-/* nav link pointing to the current page — hidden by nav.js */
-.navbar__link--hidden {
-  display: none;
-}
-
-/* "← Home" button injected by nav.js on inner pages */
+/* "← Home" button injected by nav.js when session exists */
 .navbar__home {
   display: inline-block;
   padding: 6px 14px;
@@ -148,6 +137,17 @@ ul {
 .navbar__home:hover {
   opacity: 1;
   background: rgba(127, 127, 127, 0.15);
+}
+
+/* "Logout" button injected by nav.js when session exists */
+.navbar__logout {
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+/* nav link pointing to the current page — hidden by nav.js */
+.navbar__link--hidden {
+  display: none;
 }
 
 /* mobile dropdown menu */
@@ -405,9 +405,28 @@ ul {
 }
 
 .municipalities-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  gap: 24px;
+  display: flex;
+  gap: 20px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  padding: 8px 4px 20px;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent) transparent;
+}
+
+.municipalities-grid::-webkit-scrollbar {
+  height: 8px;
+}
+
+.municipalities-grid::-webkit-scrollbar-thumb {
+  background: var(--color-accent);
+  border-radius: 4px;
+}
+
+.municipalities-grid .muni-card {
+  flex: 0 0 200px;
+  scroll-snap-align: start;
 }
 
 .muni-card {
@@ -852,6 +871,149 @@ ul {
   font-size: 0.78rem;
 }
 
+/* ===== MUNICIPALITY DETAIL MODAL ===== */
+.muni-modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 25, 35, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.muni-modal.open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.muni-modal__card {
+  background: var(--color-white);
+  border-radius: 8px;
+  max-width: 760px;
+  width: 100%;
+  max-height: 85vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 0;
+  position: relative;
+  transform: scale(0.92) translateY(12px);
+  transition: transform 0.25s ease;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+}
+
+.muni-modal.open .muni-modal__card {
+  transform: scale(1) translateY(0);
+}
+
+.muni-modal__visual {
+  flex: none;
+  width: min(42%, 340px);
+  aspect-ratio: 1 / 1;
+  align-self: center;
+  margin: 20px 0 20px 20px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+.muni-modal__visual::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(to top, rgba(0,0,0,0.45) 0%, transparent 55%);
+}
+
+.muni-modal__initial {
+  font-family: var(--font-serif);
+  font-size: 7rem;
+  font-weight: 700;
+  color: rgba(255,255,255,0.9);
+  text-shadow: 0 4px 24px rgba(0,0,0,0.35);
+  line-height: 1;
+}
+
+.muni-modal__body {
+  flex: 1;
+  padding: 36px 32px 32px;
+  overflow-y: auto;
+}
+
+.muni-modal__close {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  background: none;
+  border: none;
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--color-muted);
+  padding: 4px 8px;
+  transition: color var(--transition);
+}
+
+.muni-modal__close:hover {
+  color: var(--color-text);
+}
+
+.muni-modal__name {
+  font-family: var(--font-serif);
+  font-size: 1.8rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  margin-bottom: 6px;
+}
+
+.muni-modal__product {
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+.muni-modal__section-label {
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.muni-modal__products {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 24px;
+}
+
+.muni-modal__chip {
+  background: #eaf3f7;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+}
+
+.muni-modal__history {
+  font-size: 0.92rem;
+  color: var(--color-muted);
+  line-height: 1.75;
+}
+
 /* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .about-banner {
@@ -876,11 +1038,14 @@ ul {
   .footer__grid { grid-template-columns: 1fr 1fr; }
   .navbar__actions { gap: 14px; font-size: 0.75rem; }
   .navbar__hamburger { display: flex; }
+  .muni-modal__card { flex-direction: column; align-items: stretch; }
+  .muni-modal__visual { width: 100%; aspect-ratio: 16 / 9; margin: 0; border-radius: 8px 8px 0 0; }
+  .muni-modal__initial { font-size: 4rem; }
 }
 
 @media (max-width: 540px) {
   .footer__grid { grid-template-columns: 1fr; }
-  .municipalities-grid { grid-template-columns: 1fr 1fr; }
+  .municipalities-grid .muni-card { flex-basis: 160px; }
   .products-grid { grid-template-columns: 1fr 1fr; }
   .hero__title { font-size: 1.9rem; }
   .newsletter__form { flex-direction: column; }

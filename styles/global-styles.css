@@ -1014,7 +1014,6 @@ ul {
   line-height: 1.75;
 }
 
-/* ===== RESPONSIVE ===== */
 @media (max-width: 1024px) {
   .about-banner {
     grid-template-columns: 1fr;

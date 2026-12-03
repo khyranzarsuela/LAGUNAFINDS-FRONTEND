@@ -79,7 +79,13 @@
   let currentRole = 'buyer';
   // After login, everyone lands on the homepage. The role is kept in
   // sessionStorage so dashboards/checkout can use it later.
-  const HOME_URL = '../../index.html';
+  const HOME_URL     = '../../index.html';
+  const DASH_URLS = {
+    buyer:  '../../pages/users/userDashboard.html',
+    seller: '../../pages/sellers/sellerDashboard.html',
+    rider:  '../../pages/riders/riderDashboard.html',
+    admin:  '../../pages/admin/dashboard.html'
+  };
   const demoCredentials = {
     buyer:  { email: 'buyer@demo.com',  pass: 'demo1234' },
     seller: { email: 'seller@demo.com', pass: 'demo1234' },
@@ -141,8 +147,8 @@
       loggedIn: true
     }));
 
-    // Redirect to homepage
-    window.location.href = HOME_URL;
+    // Redirect based on role
+    window.location.href = DASH_URLS[currentRole] || HOME_URL;
   }
 </script>
 <script src="../../scripts/nav.js"></script>

@@ -11,7 +11,14 @@ function getHomeUrl() {
   return '../'.repeat(dirsBelowPages + 1) + 'index.html';
 }
 
-// Resolve the relative path to the login page from any page depth
+// Resolve the path to the project root from any page depth
+function getRootUrl() {
+  const m = location.pathname.match(/^(.*\/)?pages\//);
+  if (!m) return ''; // already at root (index.html)
+  const afterPages = location.pathname.slice(m[0].length);
+  const dirsBelowPages = afterPages.split('/').length - 1;
+  return '../'.repeat(dirsBelowPages + 1);
+}
 function getLoginUrl() {
   const m = location.pathname.match(/^(.*\/)?pages\//);
   if (!m) return 'pages/auth/login.html';
@@ -46,6 +53,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if (loggedIn) {
       const loginLink = actions.querySelector('a[href*="login.html"]');
       const cartLink = actions.querySelector('a[href*="cart.html"]');
+
+      // Add "My Account" link pointing to the correct dashboard
+      if (!actions.querySelector('.navbar__account')) {
+        try {
+          const u = JSON.parse(sessionStorage.getItem('lagunafinds_user') || 'null');
+
+          // getRootUrl() gives the path back to the project root from anywhere
+          const root = getRootUrl();
+          const roleUrls = {
+            buyer:  root + 'pages/users/userDashboard.html',
+            seller: root + 'pages/sellers/sellerDashboard.html',
+            rider:  root + 'pages/riders/riderDashboard.html',
+            admin:  root + 'pages/admin/dashboard.html'
+          };
+
+          const acct = document.createElement('a');
+          acct.href = roleUrls[u.role] || roleUrls.buyer;
+          acct.className = 'navbar__account';
+          acct.textContent = 'My Account';
+          if (loginLink) actions.insertBefore(acct, loginLink);
+          else if (cartLink) actions.insertBefore(acct, cartLink);
+          else actions.appendChild(acct);
+        } catch { /* not logged in */ }
+      }
+
       if (loginLink) {
         loginLink.textContent = 'Logout';
         loginLink.removeAttribute('href');
@@ -67,6 +99,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const currentPath = location.pathname;
     actions.querySelectorAll('a').forEach(a => {
       if (a.classList.contains('navbar__logout')) return;
+      if (a.classList.contains('navbar__account')) return;
+      if (a.id === 'navDash') return;
       try {
         if (new URL(a.href).pathname === currentPath) {
           a.classList.add('navbar__link--hidden');

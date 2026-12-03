@@ -28,7 +28,7 @@ body { padding-top: var(--nav-height); background: var(--color-bg); }
 .dash-main__sub { font-size: 0.88rem; color: var(--color-muted); margin-bottom: 32px; }
 
 /* Stats */
-.stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 36px; }
+.stats-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 36px; }
 .stat-card { background: #fff; border: 1.5px solid #d8e4e8; border-radius: 4px; padding: 20px; }
 .stat-card__icon { font-size: 1.4rem; margin-bottom: 8px; }
 .stat-card__num { font-family: var(--font-serif); font-size: 1.8rem; font-weight: 700; color: var(--color-primary); }
@@ -95,6 +95,103 @@ body { padding-top: var(--nav-height); background: var(--color-bg); }
 .upload-area:hover { border-color: var(--color-primary); }
 .upload-area input { display: none; }
 .upload-area p { font-size: 0.82rem; color: var(--color-muted); }
+
+/* Product Cards (shared style from global, adapted for dashboard) */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 24px;
+}
+
+.product-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  cursor: pointer;
+}
+
+.product-card__img-wrap {
+  position: relative;
+  aspect-ratio: 1/1;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.product-card__badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  background: var(--color-accent);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 4px 10px;
+  border-radius: 2px;
+}
+
+.product-card__badge--low    { background: #c85a30; }
+.product-card__badge--hidden { background: #7a5a3a; }
+
+.product-card__actions {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  padding: 10px;
+  background: rgba(20, 20, 20, 0.80);
+  transform: translateY(100%);
+  transition: transform 0.25s ease;
+}
+
+.product-card:hover .product-card__actions {
+  transform: translateY(0);
+}
+
+.product-card__action-btn {
+  flex: 1;
+  padding: 6px 0;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border: none;
+  transition: opacity 0.2s;
+}
+
+.product-card__action-btn:hover { opacity: 0.85; }
+
+.product-card__action-btn--edit   { background: #eaf3f7; color: var(--color-primary); }
+.product-card__action-btn--delete { background: #fdeaea; color: #c83030; }
+
+.product-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.product-card__municipality {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.product-card__name {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--color-text);
+}
+
+.product-card__price {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+}
 
 /* Responsive */
 @media (max-width: 900px) {

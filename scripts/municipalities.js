@@ -267,10 +267,14 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeMuniModal();
 });
 
-// Card click → open modal (data-index maps to sorted array)
+// Card click → navigate to municipality detail page
 const sortedMunicipalities = [...LAGUNA_MUNICIPALITIES].sort((a, b) =>
   a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
 );
+
+// Detect whether we're on the root index or inside /pages/
+const isRoot = !window.location.pathname.includes('/pages/');
+const muniPagePath = isRoot ? 'pages/municipality.html' : 'municipality.html';
 
 const grid = document.getElementById('municipalitiesGrid');
 if (grid) {
@@ -279,7 +283,8 @@ if (grid) {
     if (!card) return;
     const idx = parseInt(card.dataset.index, 10);
     if (!isNaN(idx) && sortedMunicipalities[idx]) {
-      openMuniModal(sortedMunicipalities[idx], idx);
+      const name = sortedMunicipalities[idx].name;
+      window.location.href = `${muniPagePath}?name=${encodeURIComponent(name)}`;
     }
   });
 }

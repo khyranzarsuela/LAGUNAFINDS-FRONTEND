@@ -13,7 +13,7 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="../catalog.html">View Store</a>
+      <a href="shop.html">View Store</a>
       <span style="font-size:1.1rem;cursor:pointer;" title="Notifications">🔔</span>
     </div>
   </nav>
@@ -31,8 +31,6 @@
         <a href="#" class="active">🏠 Dashboard</a>
         <a href="#products">📦 My Products</a>
         <a href="#orders">🧾 Incoming Orders</a>
-        <a href="#">🏪 Shop Profile</a>
-        <a href="#">📖 Maker Story</a>
       </nav>
       <div class="dash-sidebar__logout">
         <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
@@ -49,7 +47,6 @@
         <div class="stat-card"><div class="stat-card__icon">📦</div><div class="stat-card__num">12</div><div class="stat-card__label">Active Products</div><div class="stat-card__change">↑ 2 this week</div></div>
         <div class="stat-card"><div class="stat-card__icon">🧾</div><div class="stat-card__num">8</div><div class="stat-card__label">Pending Orders</div><div class="stat-card__change">3 need action</div></div>
         <div class="stat-card"><div class="stat-card__icon">💰</div><div class="stat-card__num">₱12.4k</div><div class="stat-card__label">This Month</div><div class="stat-card__change" style="color:#3a8e5a;">↑ 18%</div></div>
-        <div class="stat-card"><div class="stat-card__icon">⚠️</div><div class="stat-card__num">3</div><div class="stat-card__label">Low Stock</div><div class="stat-card__change" style="color:#c85a30;">Needs restock</div></div>
       </div>
 
       <!-- Products -->
@@ -58,55 +55,57 @@
           <div class="dash-section__title">My Products</div>
           <button class="btn-primary" onclick="document.getElementById('addModal').classList.add('show')">+ Add Product</button>
         </div>
-        <table class="data-table">
-          <thead>
-            <tr>
-              <th>Product</th>
-              <th>Price</th>
-              <th>Stock</th>
-              <th>Status</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>
-                <div class="product-cell">
-                  <div class="product-thumb" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
-                  <div><div class="product-cell__name">Hand-Carved Wooden Figure</div><div class="product-cell__cat">Woodcarving</div></div>
-                </div>
-              </td>
-              <td>₱ 450.00</td>
-              <td>24</td>
-              <td><span class="badge badge-active">Active</span></td>
-              <td><div class="action-btns"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
-            </tr>
-            <tr>
-              <td>
-                <div class="product-cell">
-                  <div class="product-thumb" style="background:linear-gradient(135deg,#8b6240,#c8a87a)"></div>
-                  <div><div class="product-cell__name">Carved Paete Cross</div><div class="product-cell__cat">Woodcarving</div></div>
-                </div>
-              </td>
-              <td>₱ 280.00</td>
-              <td>3</td>
-              <td><span class="badge badge-low">Low Stock</span></td>
-              <td><div class="action-btns"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
-            </tr>
-            <tr>
-              <td>
-                <div class="product-cell">
-                  <div class="product-thumb" style="background:linear-gradient(135deg,#d8c0a0,#f0e0c8)"></div>
-                  <div><div class="product-cell__name">Miniature Paete Diorama</div><div class="product-cell__cat">Woodcarving</div></div>
-                </div>
-              </td>
-              <td>₱ 1,200.00</td>
-              <td>0</td>
-              <td><span class="badge badge-hidden">Hidden</span></td>
-              <td><div class="action-btns"><button class="btn-edit">Edit</button><button class="btn-delete">Delete</button></div></td>
-            </tr>
-          </tbody>
-        </table>
+        <div class="products-grid">
+
+          <!-- Product 1 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #c8a87a, #e8d5b0);">
+              <div class="product-card__badge">Active</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 24</span>
+              <span class="product-card__name">Hand-Carved Wooden Figure</span>
+              <span class="product-card__price">₱ 450.00</span>
+            </div>
+          </div>
+
+          <!-- Product 2 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #8b6240, #c8a87a);">
+              <div class="product-card__badge product-card__badge--low">Low Stock</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 3</span>
+              <span class="product-card__name">Carved Paete Cross</span>
+              <span class="product-card__price">₱ 280.00</span>
+            </div>
+          </div>
+
+          <!-- Product 3 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #d8c0a0, #f0e0c8);">
+              <div class="product-card__badge product-card__badge--hidden">Hidden</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 0</span>
+              <span class="product-card__name">Miniature Paete Diorama</span>
+              <span class="product-card__price">₱ 1,200.00</span>
+            </div>
+          </div>
+
+        </div>
       </div>
 
       <!-- Incoming Orders -->

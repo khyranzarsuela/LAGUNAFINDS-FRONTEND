@@ -1,0 +1,386 @@
+/* ===== MUNICIPALITY DETAIL PAGE ===== */
+
+/* ---- Hero ---- */
+.muni-hero {
+  position: relative;
+  height: 72vh;
+  min-height: 440px;
+  overflow: hidden;
+  display: flex;
+  align-items: flex-end;
+}
+
+.muni-hero__visual {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.muni-hero__initial {
+  font-family: var(--font-serif);
+  font-size: clamp(10rem, 24vw, 22rem);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.14);
+  line-height: 1;
+  user-select: none;
+}
+
+.muni-hero__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(10, 25, 40, 0.10) 0%,
+    rgba(10, 25, 40, 0.72) 100%
+  );
+}
+
+.muni-hero__content {
+  position: relative;
+  z-index: 2;
+  padding: 0 64px 60px;
+  color: var(--color-white);
+  max-width: 900px;
+}
+
+.muni-hero__back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.7);
+  margin-bottom: 18px;
+  transition: color var(--transition);
+}
+
+.muni-hero__back:hover {
+  color: var(--color-white);
+}
+
+.muni-hero__label {
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-accent2);
+  margin-bottom: 12px;
+  font-weight: 600;
+}
+
+.muni-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2.8rem, 7vw, 5.5rem);
+  font-weight: 700;
+  line-height: 1.08;
+}
+
+/* ---- Main Content ---- */
+.muni-main {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 80px 48px 100px;
+}
+
+/* ---- Article ---- */
+.muni-article {
+  display: flex;
+  flex-direction: column;
+  gap: 56px;
+}
+
+.muni-article__header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 32px;
+  border-bottom: 1px solid rgba(26, 74, 94, 0.12);
+}
+
+.muni-article__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.4rem);
+  font-weight: 700;
+  color: var(--color-primary);
+  line-height: 1.25;
+}
+
+.muni-section__label {
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+  font-weight: 600;
+}
+
+.muni-section__body {
+  font-size: 1.08rem;
+  color: var(--color-muted);
+  line-height: 1.9;
+  max-width: 72ch;
+}
+
+/* ---- Photo Gallery ---- */
+.muni-gallery {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  grid-template-rows: auto auto;
+  gap: 16px;
+}
+
+.muni-gallery__slot {
+  background: #dde8ed;
+  border-radius: 6px;
+  aspect-ratio: 4 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  position: relative;
+}
+
+/* Main large slot spans both rows */
+.muni-gallery__slot--main {
+  grid-row: span 2;
+  aspect-ratio: unset;
+  min-height: 340px;
+}
+
+.muni-gallery__slot img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.muni-gallery__hint {
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(26, 74, 94, 0.35);
+  user-select: none;
+}
+
+/* ---- Extra content area ---- */
+.muni-extra {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  /* ready for additional <section> blocks */
+}
+
+/* Utility sub-section used inside muni-extra */
+.muni-sub {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.muni-sub__title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: var(--color-primary);
+}
+
+.muni-sub__body {
+  font-size: 1.0rem;
+  color: var(--color-muted);
+  line-height: 1.85;
+  max-width: 72ch;
+}
+
+/* ---- Divider ---- */
+.muni-divider {
+  border: none;
+  border-top: 1px solid rgba(26, 74, 94, 0.1);
+  margin: 0;
+}
+
+/* ---- Local Sellers ---- */
+.muni-sellers {
+  padding: 72px 48px 80px;
+  background: var(--color-white);
+}
+
+.muni-sellers__header {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+.muni-sellers__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  max-width: 1000px;
+  margin: 0 auto;
+}
+
+.muni-seller-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  background: var(--color-bg);
+  border: 1.5px solid #d8e4e8;
+  border-radius: 8px;
+  padding: 20px;
+  transition: box-shadow var(--transition), transform var(--transition);
+}
+
+.muni-seller-card:hover {
+  box-shadow: 0 6px 24px rgba(0,0,0,0.08);
+  transform: translateY(-2px);
+}
+
+.muni-seller-card__avatar {
+  width: 52px;
+  height: 52px;
+  background: #eaf3f7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+
+.muni-seller-card__info {
+  flex: 1;
+  min-width: 0;
+}
+
+.muni-seller-card__name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--color-text);
+  margin-bottom: 3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.muni-seller-card__tagline {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+  margin-bottom: 8px;
+}
+
+.muni-seller-card__meta {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+
+.muni-seller-card__rating {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #c87a20;
+}
+
+.muni-seller-card__products {
+  font-size: 0.72rem;
+  color: var(--color-muted);
+}
+
+.muni-seller-card__btn {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  background: var(--color-primary);
+  color: var(--color-white);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  border-radius: 3px;
+  white-space: nowrap;
+  transition: background var(--transition);
+}
+
+.muni-seller-card__btn:hover {
+  background: #133a4a;
+}
+
+.muni-sellers__empty {
+  text-align: center;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  grid-column: 1 / -1;
+  padding: 32px 0;
+}
+
+/* ---- Other Municipalities strip ---- */
+.muni-others {
+  padding: 72px 48px 96px;
+  background: #edf4f7;
+}
+
+.muni-others__header {
+  text-align: center;
+  margin-bottom: 44px;
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 900px) {
+  .muni-main {
+    padding: 64px 32px 80px;
+  }
+
+  .muni-others {
+    padding: 56px 32px 72px;
+  }
+
+  .muni-hero__content {
+    padding: 0 32px 44px;
+  }
+}
+
+@media (max-width: 768px) {
+  .muni-sellers {
+    padding: 48px 20px 60px;
+  }
+
+  .muni-sellers__grid {
+    grid-template-columns: 1fr;
+  }
+
+  .muni-hero {
+    height: 60vh;
+  }
+
+  .muni-hero__content {
+    padding: 0 24px 36px;
+  }
+
+  .muni-main {
+    padding: 48px 20px 64px;
+  }
+
+  .muni-others {
+    padding: 48px 20px 60px;
+  }
+
+  .muni-gallery {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto;
+  }
+
+  .muni-gallery__slot--main {
+    grid-row: span 1;
+    min-height: 220px;
+  }
+}
+
+@media (max-width: 540px) {
+  .muni-hero {
+    height: 55vh;
+  }
+
+  .muni-hero__initial {
+    font-size: 7rem;
+  }
+
+  .muni-article {
+    gap: 40px;
+  }
+}

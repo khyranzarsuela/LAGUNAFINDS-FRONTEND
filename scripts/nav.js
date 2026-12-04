@@ -142,6 +142,7 @@ document.addEventListener('DOMContentLoaded', () => {
   hamburger.addEventListener('click', (e) => {
     e.stopPropagation();
     menu.classList.toggle('open');
+    hamburger.classList.toggle('active');
   });
 
   // Close when a link is tapped or clicking outside

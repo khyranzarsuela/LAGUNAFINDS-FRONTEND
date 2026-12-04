@@ -26,32 +26,40 @@
     <div class="shop-banner__bg" id="shopBannerBg"></div>
     <div class="shop-banner__overlay"></div>
     <div class="shop-banner__content">
-      <div class="shop-banner__avatar" id="shopAvatar"></div>
-      <div class="shop-banner__info">
-        <div class="shop-banner__meta">
-          <span class="shop-banner__location" id="shopLocation"></span>
-          <span class="shop-banner__badge">Verified Seller</span>
+      <a href="../users/shops.html" class="shop-banner__back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back to Shops</span>
+      </a>
+      <div class="shop-banner__main">
+        <div class="shop-banner__avatar" id="shopAvatar"></div>
+        <div class="shop-banner__info">
+          <div class="shop-banner__meta">
+            <span class="shop-banner__location" id="shopLocation"></span>
+            <span class="shop-banner__badge">Verified Seller</span>
+          </div>
+          <h1 class="shop-banner__name" id="shopName"></h1>
+          <p class="shop-banner__tagline" id="shopTagline"></p>
+          <div class="shop-banner__stats">
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopProducts"></span>
+              <span class="shop-banner__stat-label">Products</span>
+            </div>
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopRating"></span>
+              <span class="shop-banner__stat-label">Rating</span>
+            </div>
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopOrders"></span>
+              <span class="shop-banner__stat-label">Orders</span>
+            </div>
+          </div>
         </div>
-        <h1 class="shop-banner__name" id="shopName"></h1>
-        <p class="shop-banner__tagline" id="shopTagline"></p>
-        <div class="shop-banner__stats">
-          <div class="shop-banner__stat">
-            <span class="shop-banner__stat-num" id="shopProducts"></span>
-            <span class="shop-banner__stat-label">Products</span>
-          </div>
-          <div class="shop-banner__stat">
-            <span class="shop-banner__stat-num" id="shopRating"></span>
-            <span class="shop-banner__stat-label">Rating</span>
-          </div>
-          <div class="shop-banner__stat">
-            <span class="shop-banner__stat-num" id="shopOrders"></span>
-            <span class="shop-banner__stat-label">Orders</span>
-          </div>
+        <div class="shop-banner__actions">
+          <button class="shop-btn shop-btn--follow" id="followBtn" onclick="toggleFollow(this)">+ Follow Shop</button>
+          <button class="shop-btn shop-btn--message">✉ Message</button>
         </div>
-      </div>
-      <div class="shop-banner__actions">
-        <button class="shop-btn shop-btn--follow" id="followBtn" onclick="toggleFollow(this)">+ Follow Shop</button>
-        <button class="shop-btn shop-btn--message">✉ Message</button>
       </div>
     </div>
   </div>

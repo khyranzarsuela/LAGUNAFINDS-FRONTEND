@@ -78,16 +78,16 @@ document.querySelectorAll('.product-card__quick-add').forEach(btn => {
 
     if (name) {
       addToCart({ name, town: town || '', price, img });
+
+      // Visual feedback
+      btn.textContent = 'Added ✓';
+      btn.style.background = 'rgba(59, 110, 69, 0.9)';
+
+      setTimeout(() => {
+        btn.textContent = 'Add to Cart';
+        btn.style.background = '';
+      }, 1500);
     }
-
-    // Visual feedback
-    btn.textContent = 'Added ✓';
-    btn.style.background = 'rgba(59, 110, 69, 0.9)';
-
-    setTimeout(() => {
-      btn.textContent = 'Add to Cart';
-      btn.style.background = '';
-    }, 1500);
   });
 });
 

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LagunaFinds — Signature Products of Laguna</title>
   <link rel="stylesheet" href="styles/global-styles.css" />
+  <link rel="stylesheet" href="styles/homepage.css" />
 </head>
 <body>
 
@@ -45,13 +46,11 @@
 
     <div class="hero__content">
       <p class="hero__welcome" id="heroWelcome" hidden></p>
-      <p class="hero__tag">Discover Laguna</p>
-      <h1 class="hero__title">The Soul of<br>Every Town.</h1>
+      <h1 class="hero__title">LAGUNA</h1>
       <p class="hero__subtitle">
-        Handpicked signature products from every municipality
-        of Laguna — their history, their craft, your doorstep.
+        Your Local Marketplace for Authentic Laguna Products
       </p>
-      <a href="#municipalities" class="hero__cta">Explore Municipalities</a>
+      <a href="#home" class="hero__cta">LEARN MORE</a>
     </div>
 
 
@@ -237,6 +236,170 @@
     </div>
   </section>
 
+  <!-- ===== HOME SECTION (Quick Access) ===== -->
+  <section class="section" id="home" style="background: var(--color-bg);">
+    <div class="section-header">
+      <p class="section-header__label">Quick Access</p>
+      <h2 class="section-header__title">Shop Smarter</h2>
+    </div>
+
+    <div class="features-grid">
+      <a href="pages/catalog.html" class="feature-card">
+        <div class="feature-card__icon">🎉</div>
+        <h3 class="feature-card__title">Promos</h3>
+        <p class="feature-card__desc">Shop exclusive deals and discounts from Laguna sellers</p>
+      </a>
+
+      <a href="pages/users/transactions.html" class="feature-card">
+        <div class="feature-card__icon">🧾</div>
+        <h3 class="feature-card__title">Transactions</h3>
+        <p class="feature-card__desc">Track your orders and view your purchase history</p>
+      </a>
+
+      <a href="pages/catalog.html" class="feature-card">
+        <div class="feature-card__icon">🎟️</div>
+        <h3 class="feature-card__title">Vouchers</h3>
+        <p class="feature-card__desc">Use vouchers to save on your next purchase</p>
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== TOP SHOPS ===== -->
+  <section class="section" id="shops" style="background: var(--color-white);">
+    <div class="section-header">
+      <p class="section-header__label">Top Shops</p>
+      <h2 class="section-header__title">Featured Sellers</h2>
+      <p class="section-header__desc">
+        Discover the best local artisans and shops from across Laguna
+      </p>
+    </div>
+
+    <div class="shops-grid">
+      <a href="pages/sellers/shop.html?municipality=Paete" class="shop-card">
+        <div class="shop-card__img" style="background: linear-gradient(135deg, #c8a87a, #e8d5b0);">🛖</div>
+        <div class="shop-card__info">
+          <span class="shop-card__location">Paete</span>
+          <h3 class="shop-card__name">Mang Arturo's Woodcraft</h3>
+          <p class="shop-card__desc">Woodcarving & Artisan Crafts</p>
+          <div class="shop-card__meta">
+            <span>★ 4.9</span>
+            <span>500+ orders</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/sellers/shop.html?municipality=Lumban" class="shop-card">
+        <div class="shop-card__img" style="background: linear-gradient(135deg, #c8a0c0, #e8d0e4);">🧵</div>
+        <div class="shop-card__info">
+          <span class="shop-card__location">Lumban</span>
+          <h3 class="shop-card__name">Aling Nena's Embroidery</h3>
+          <p class="shop-card__desc">Barong & Filipiniana</p>
+          <div class="shop-card__meta">
+            <span>★ 4.8</span>
+            <span>350+ orders</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/sellers/shop.html?municipality=Los%20Baños" class="shop-card">
+        <div class="shop-card__img" style="background: linear-gradient(135deg, #7a9e7e, #b8d4ba);">🥧</div>
+        <div class="shop-card__info">
+          <span class="shop-card__location">Los Baños</span>
+          <h3 class="shop-card__name">Nanay Caring's Buko Pie</h3>
+          <p class="shop-card__desc">Buko Pie & Delicacies</p>
+          <div class="shop-card__meta">
+            <span>★ 5.0</span>
+            <span>800+ orders</span>
+          </div>
+        </div>
+      </a>
+
+      <a href="pages/sellers/shop.html?municipality=Liliw" class="shop-card">
+        <div class="shop-card__img" style="background: linear-gradient(135deg, #c8c080, #e8e0a8);">👠</div>
+        <div class="shop-card__info">
+          <span class="shop-card__location">Liliw</span>
+          <h3 class="shop-card__name">Liliw Footwear Hub</h3>
+          <p class="shop-card__desc">Handmade Slippers & Shoes</p>
+          <div class="shop-card__meta">
+            <span>★ 4.7</span>
+            <span>420+ orders</span>
+          </div>
+        </div>
+      </a>
+    </div>
+
+    <div style="text-align: center; margin-top: 32px;">
+      <a href="pages/users/shops.html" class="btn-secondary" style="display: inline-block; padding: 12px 32px; border-radius: 8px; text-decoration: none; background: var(--color-primary); color: white;">View All Shops →</a>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT LAGUNA ===== -->
+  <section class="section" id="about-laguna" style="background: var(--color-bg);">
+    <div class="section-header">
+      <p class="section-header__label">About Laguna</p>
+      <h2 class="section-header__title">The Province of Laguna</h2>
+      <p class="section-header__desc">
+        Known as the "Resort Capital of the Philippines," Laguna is home to 30 municipalities,
+        each with its own unique culture, craft, and cuisine.
+      </p>
+    </div>
+
+    <div class="about-content">
+      <div class="about-content__text">
+        <p>
+          Laguna is a province rich in history and culture, from the historic town of Pagsanjan
+          with its famous falls, to the woodcarving capital of Paete, the embroidery hub of Lumban,
+          and the footwear capital of Liliw. Each town carries a unique identity — a craft,
+          a flavor, a story passed down through generations.
+        </p>
+        <p>
+          LagunaFinds celebrates this heritage by connecting buyers directly with local artisans,
+          farmers, and small businesses from across the province — bringing their signature
+          products, crafts, and flavors straight to your home.
+        </p>
+      </div>
+      <div class="about-content__stats">
+        <div class="stat-item">
+          <span class="stat-item__num">30</span>
+          <span class="stat-item__label">Municipalities</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-item__num">100%</span>
+          <span class="stat-item__label">Local Products</span>
+        </div>
+        <div class="stat-item">
+          <span class="stat-item__num">500+</span>
+          <span class="stat-item__label">Verified Sellers</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== ABOUT LAGUNAFINDS ===== -->
+  <section class="section" id="about-lagunafinds" style="background: var(--color-white);">
+    <div class="section-header">
+      <p class="section-header__label">About LagunaFinds</p>
+      <h2 class="section-header__title">Where Every Product Tells a Story</h2>
+    </div>
+
+    <div class="about-content">
+      <div class="about-content__text">
+        <p>
+          LagunaFinds is your gateway to the authentic heritage of Laguna province.
+          We connect buyers directly with local artisans, farmers, and small businesses
+          from each of Laguna's 30 municipalities — bringing their signature products,
+          crafts, and flavors straight to your home.
+        </p>
+        <p>
+          Each item you purchase carries a history — a tradition rooted in the town
+          it came from, crafted with the same pride and skill passed down for generations.
+          When you shop with LagunaFinds, you're not just buying a product — you're
+          supporting a local family and preserving a piece of Laguna's rich cultural heritage.
+        </p>
+      </div>
+    </div>
+  </section>
+
   <!-- ===== ABOUT LAGUNA BANNER ===== -->
   <section class="about-banner" id="about">
     <div class="about-banner__text-col">
@@ -335,9 +498,13 @@
 
   <!-- ===== SCRIPTS ===== -->
   <script src="scripts/municipalities.js"></script>
+  <script src="scripts/shop-data.js"></script>
   <script src="scripts/cart.js"></script>
   <script src="scripts/nav.js"></script>
+  <script src="scripts/homepage.js"></script>
   <script src="scripts/index.js"></script>
+  <script src="scripts/api.js"></script>
+  <script src="scripts/wishlist.js"></script>
 
 </body>
 </html>

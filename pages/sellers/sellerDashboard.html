@@ -1,11 +1,224 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seller Dashboard — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="sellerDashboard.css" />
 </head>
 <body>
-    
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="shop.html">View Store</a>
+      <span style="font-size:1.1rem;cursor:pointer;" title="Notifications">🔔</span>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+
+    <!-- Sidebar -->
+    <div class="dash-sidebar">
+      <div class="dash-sidebar__user">
+        <div class="dash-sidebar__avatar">🛖</div>
+        <div class="dash-sidebar__name">Mang Arturo's Woodcraft</div>
+        <div class="dash-sidebar__role">Seller · Paete</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="#" class="active">🏠 Dashboard</a>
+        <a href="#products">📦 My Products</a>
+        <a href="#orders">🧾 Incoming Orders</a>
+      </nav>
+      <div class="dash-sidebar__logout">
+        <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="dash-main">
+      <h1>Seller Dashboard</h1>
+      <p class="dash-main__sub">Mang Arturo's Woodcraft · Paete, Laguna</p>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-card__icon">📦</div><div class="stat-card__num">12</div><div class="stat-card__label">Active Products</div><div class="stat-card__change">↑ 2 this week</div></div>
+        <div class="stat-card"><div class="stat-card__icon">🧾</div><div class="stat-card__num">8</div><div class="stat-card__label">Pending Orders</div><div class="stat-card__change">3 need action</div></div>
+        <div class="stat-card"><div class="stat-card__icon">💰</div><div class="stat-card__num">₱12.4k</div><div class="stat-card__label">This Month</div><div class="stat-card__change" style="color:#3a8e5a;">↑ 18%</div></div>
+      </div>
+
+      <!-- Products -->
+      <div class="dash-section" id="products">
+        <div class="dash-section__header">
+          <div class="dash-section__title">My Products</div>
+          <button class="btn-primary" onclick="document.getElementById('addModal').classList.add('show')">+ Add Product</button>
+        </div>
+        <div class="products-grid">
+
+          <!-- Product 1 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #c8a87a, #e8d5b0);">
+              <div class="product-card__badge">Active</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 24</span>
+              <span class="product-card__name">Hand-Carved Wooden Figure</span>
+              <span class="product-card__price">₱ 450.00</span>
+            </div>
+          </div>
+
+          <!-- Product 2 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #8b6240, #c8a87a);">
+              <div class="product-card__badge product-card__badge--low">Low Stock</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 3</span>
+              <span class="product-card__name">Carved Paete Cross</span>
+              <span class="product-card__price">₱ 280.00</span>
+            </div>
+          </div>
+
+          <!-- Product 3 -->
+          <div class="product-card">
+            <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #d8c0a0, #f0e0c8);">
+              <div class="product-card__badge product-card__badge--hidden">Hidden</div>
+              <div class="product-card__actions">
+                <button class="product-card__action-btn product-card__action-btn--edit">Edit</button>
+                <button class="product-card__action-btn product-card__action-btn--delete">Delete</button>
+              </div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">Woodcarving · Stock: 0</span>
+              <span class="product-card__name">Miniature Paete Diorama</span>
+              <span class="product-card__price">₱ 1,200.00</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Incoming Orders -->
+      <div class="dash-section" id="orders">
+        <div class="dash-section__header">
+          <div class="dash-section__title">Incoming Orders</div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Order ID</th><th>Buyer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Action</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td style="font-weight:600;">#LF-48291</td>
+              <td>Juan dela Cruz</td>
+              <td>Hand-Carved Wooden Figure</td>
+              <td>1</td>
+              <td>₱ 450</td>
+              <td><span class="status-pill status-packing">Packing</span></td>
+              <td>
+                <select onchange="updateOrderStatus(this, 'LF-48291')" style="padding:5px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.78rem;">
+                  <option>Packing</option>
+                  <option>Ready for Pickup</option>
+                  <option>Handed to Rider</option>
+                </select>
+              </td>
+            </tr>
+            <tr>
+              <td style="font-weight:600;">#LF-48190</td>
+              <td>Maria Santos</td>
+              <td>Carved Paete Cross</td>
+              <td>2</td>
+              <td>₱ 560</td>
+              <td><span class="status-pill status-pending">Pending</span></td>
+              <td>
+                <select onchange="updateOrderStatus(this, 'LF-48190')" style="padding:5px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.78rem;">
+                  <option>Pending</option>
+                  <option selected>Confirm</option>
+                  <option>Packing</option>
+                </select>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Product Modal -->
+  <div class="modal-overlay" id="addModal">
+    <div class="modal">
+      <h2>Add New Product</h2>
+      <div class="form-group">
+        <label>Product Name</label>
+        <input type="text" placeholder="e.g. Hand-Carved Santo Niño" />
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price (₱)</label>
+          <input type="number" placeholder="0.00" min="0" />
+        </div>
+        <div class="form-group">
+          <label>Stock Quantity</label>
+          <input type="number" placeholder="0" min="0" />
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Category</label>
+          <select>
+            <option>Woodcarving</option><option>Footwear</option><option>Embroidery</option>
+            <option>Pasalubong & Delicacies</option><option>Handicrafts</option><option>Local Agri</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Municipality</label>
+          <select>
+            <option>Paete</option><option>Los Baños</option><option>Bay</option>
+            <option>Lumban</option><option>Liliw</option><option>Sta. Cruz</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Description</label>
+        <textarea rows="3" placeholder="Describe the product, its materials, and what makes it special..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>Product Image</label>
+        <label class="upload-area">
+          <input type="file" accept="image/*" onchange="this.parentElement.querySelector('p').textContent = this.files[0]?.name || 'Click to upload product photo'" />
+          <p>Click to upload product photo</p>
+        </label>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="document.getElementById('addModal').classList.remove('show')">Cancel</button>
+        <button class="btn-primary" style="flex:1;" onclick="submitProduct()">Add Product</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function updateOrderStatus(sel, orderId) {
+      console.log('Order', orderId, 'updated to:', sel.value);
+      alert('Order #' + orderId + ' status updated to: ' + sel.value);
+    }
+    function submitProduct() {
+      alert('Product added! PHP will save it to the database.');
+      document.getElementById('addModal').classList.remove('show');
+    }
+    document.getElementById('addModal').addEventListener('click', function(e) {
+      if (e.target === this) this.classList.remove('show');
+    });
+  </script>
+  <script src="../../scripts/nav.js"></script>
 </body>
 </html>

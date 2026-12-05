@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="shop.css" />
+</head>
+<body>
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar scrolled" id="navbar">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../users/shops.html">Store</a>
+      <a href="../catalog.html">Shop</a>
+      <a href="../auth/login.html">Login</a>
+      <a href="../cart.html">Cart (<span id="cartCount">0</span>)</a>
+    </div>
+  </nav>
+
+  <!-- ===== SHOP BANNER ===== -->
+  <div class="shop-banner" id="shopBanner">
+    <div class="shop-banner__bg" id="shopBannerBg"></div>
+    <div class="shop-banner__overlay"></div>
+    <div class="shop-banner__content">
+      <a href="../users/shops.html" class="shop-banner__back">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        <span>Back to Shops</span>
+      </a>
+      <div class="shop-banner__main">
+        <div class="shop-banner__avatar" id="shopAvatar"></div>
+        <div class="shop-banner__info">
+          <div class="shop-banner__meta">
+            <span class="shop-banner__location" id="shopLocation"></span>
+            <span class="shop-banner__badge">Verified Seller</span>
+          </div>
+          <h1 class="shop-banner__name" id="shopName"></h1>
+          <p class="shop-banner__tagline" id="shopTagline"></p>
+          <div class="shop-banner__stats">
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopProducts"></span>
+              <span class="shop-banner__stat-label">Products</span>
+            </div>
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopRating"></span>
+              <span class="shop-banner__stat-label">Rating</span>
+            </div>
+            <div class="shop-banner__stat">
+              <span class="shop-banner__stat-num" id="shopOrders"></span>
+              <span class="shop-banner__stat-label">Orders</span>
+            </div>
+          </div>
+        </div>
+        <div class="shop-banner__actions">
+          <button class="shop-btn shop-btn--follow" id="followBtn" onclick="toggleFollow(this)">+ Follow Shop</button>
+          <button class="shop-btn shop-btn--message">✉ Message</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIN LAYOUT ===== -->
+  <div class="shop-layout">
+
+    <!-- SIDEBAR -->
+    <aside class="shop-sidebar">
+      <div class="shop-sidebar__section">
+        <div class="shop-sidebar__title">About the Shop</div>
+        <p class="shop-sidebar__body" id="shopAbout"></p>
+      </div>
+      <div class="shop-sidebar__section">
+        <div class="shop-sidebar__title">Shop Details</div>
+        <ul class="shop-sidebar__details">
+          <li><span>📦</span> Ships within <span id="shopShipping"></span></li>
+          <li><span>📍</span> <span id="shopDetailLocation"></span></li>
+          <li><span>🗓</span> Member since <span id="shopJoined"></span></li>
+          <li><span>💬</span> Responds within <span id="shopResponse"></span></li>
+        </ul>
+      </div>
+      <div class="shop-sidebar__section">
+        <div class="shop-sidebar__title">Categories</div>
+        <div class="shop-sidebar__cats" id="shopCats"></div>
+      </div>
+    </aside>
+
+    <!-- PRODUCTS -->
+    <main class="shop-main">
+      <div class="shop-toolbar">
+        <div class="shop-toolbar__search">
+          <input type="text" id="shopSearch" placeholder="Search this shop..." oninput="searchShop(this.value)" />
+        </div>
+        <select class="shop-toolbar__sort" onchange="sortShop(this.value)">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="catalog-grid" id="shopGrid"></div>
+
+      <div class="pagination">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">›</button>
+      </div>
+    </main>
+
+  </div>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__grid">
+      <div class="footer__col">
+        <div class="footer__brand">LagunaFinds</div>
+        <p class="footer__tagline">Connecting you to the authentic products and heritage of Laguna province, one municipality at a time.</p>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Explore</div>
+        <ul>
+          <li><a href="../../index.html#municipalities">Municipalities</a></li>
+          <li><a href="../catalog.html">All Products</a></li>
+          <li><a href="../../index.html#about">About Laguna</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Account</div>
+        <ul>
+          <li><a href="../users/userDashboard.html">My Dashboard</a></li>
+          <li><a href="../auth/register.html">Register</a></li>
+          <li><a href="../auth/login.html">Login</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Sellers</div>
+        <ul>
+          <li><a href="sellerDashboard.html">Seller Dashboard</a></li>
+          <li><a href="../auth/login.html">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 LagunaFinds. All rights reserved.</span>
+      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
+    </div>
+  </footer>
+
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/shop-data.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    // ── Load shop from URL param ──
+    const params  = new URLSearchParams(window.location.search);
+    const muniName = params.get('municipality') || 'Paete';
+    const shop    = SHOP_DATA[muniName];
+
+    if (!shop) {
+      // Unknown municipality — go home
+      location.replace('../../index.html#municipalities');
+    } else {
+      // Page title
+      document.title = `${shop.name} — LagunaFinds`;
+
+      // Banner
+      document.getElementById('shopAvatar').textContent        = shop.avatar;
+      document.getElementById('shopLocation').textContent      = '📍 ' + shop.municipality;
+      document.getElementById('shopName').textContent          = shop.name;
+      document.getElementById('shopTagline').textContent       = shop.tagline;
+      document.getElementById('shopProducts').textContent      = shop.products.length + '+';
+      document.getElementById('shopRating').textContent        = shop.rating + '★';
+      document.getElementById('shopOrders').textContent        = shop.orders;
+
+      // Gradient bg matches the municipality gradient index
+      const MUNI_GRADIENTS = [
+        'linear-gradient(135deg, #5a3e28 0%, #8b6240 100%)',
+        'linear-gradient(135deg, #2d5c38 0%, #4a8f5e 100%)',
+        'linear-gradient(135deg, #c8873a 0%, #e0a85c 100%)',
+        'linear-gradient(135deg, #6b3a5a 0%, #9c5e88 100%)',
+        'linear-gradient(135deg, #3a4a6b 0%, #5e72a0 100%)',
+        'linear-gradient(135deg, #3d2b1f 0%, #7a5240 100%)',
+        'linear-gradient(135deg, #1a4a5e 0%, #2d6b4a 100%)',
+        'linear-gradient(135deg, #7a3a3a 0%, #a85c5c 100%)'
+      ];
+      const muniList = Object.keys(SHOP_DATA).sort((a,b) => a.localeCompare(b));
+      const idx = muniList.indexOf(muniName);
+      document.getElementById('shopBannerBg').style.background = MUNI_GRADIENTS[idx % MUNI_GRADIENTS.length];
+
+      // Sidebar
+      document.getElementById('shopAbout').textContent              = shop.about;
+      document.getElementById('shopShipping').textContent           = shop.shipping;
+      document.getElementById('shopDetailLocation').textContent     = shop.municipality;
+      document.getElementById('shopJoined').textContent             = shop.joined;
+      document.getElementById('shopResponse').textContent           = shop.response;
+
+      // Category buttons
+      const catsEl = document.getElementById('shopCats');
+      shop.categories.forEach((cat, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'shop-cat-btn' + (i === 0 ? ' active' : '');
+        btn.textContent = cat;
+        btn.onclick = () => filterCat(btn, cat === 'All' ? 'all' : cat.toLowerCase().replace(/\s+/g,'-'));
+        catsEl.appendChild(btn);
+      });
+
+      // Render products
+      renderProducts(shop.products);
+    }
+
+    function renderProducts(products) {
+      const grid = document.getElementById('shopGrid');
+      grid.innerHTML = products.map(p => `
+        <div class="product-card" data-cat="${p.cat}" onclick="location.href='../product-detail.html'">
+          <div class="product-card__img-wrap" style="background:${p.bg}">
+            ${p.badge ? `<span class="product-card__badge">${p.badge}</span>` : ''}
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">${muniName}</span></div>
+          <div class="product-card__name">${p.name}</div>
+          <div class="product-card__price">₱ ${p.price.toLocaleString()}.00</div>
+        </div>
+      `).join('');
+
+      // Wire quick-add buttons
+      grid.querySelectorAll('.product-card__quick-add').forEach(btn => {
+        btn.addEventListener('click', function(e) {
+          e.stopPropagation();
+          const card = this.closest('.product-card');
+          const name  = card.querySelector('.product-card__name')?.textContent?.trim();
+          const priceText = card.querySelector('.product-card__price')?.textContent || '';
+          const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+          const img   = card.querySelector('.product-card__img-wrap')?.style.background || '';
+          if (name) {
+            addToCart({ name, town: muniName, price, img });
+            this.textContent = 'Added ✓';
+            setTimeout(() => { this.textContent = 'Add to Cart'; }, 1500);
+          }
+        });
+      });
+    }
+
+    function filterCat(btn, cat) {
+      document.querySelectorAll('.shop-cat-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      document.querySelectorAll('#shopGrid .product-card').forEach(card => {
+        card.style.display = (cat === 'all' || card.dataset.cat === cat) ? '' : 'none';
+      });
+    }
+
+    function searchShop(q) {
+      const term = q.toLowerCase();
+      document.querySelectorAll('#shopGrid .product-card').forEach(card => {
+        const name = card.querySelector('.product-card__name')?.textContent.toLowerCase() || '';
+        card.style.display = name.includes(term) ? '' : 'none';
+      });
+    }
+
+    function sortShop(val) {
+      if (!shop) return;
+      let sorted = [...shop.products];
+      if (val === 'price-asc')  sorted.sort((a,b) => a.price - b.price);
+      if (val === 'price-desc') sorted.sort((a,b) => b.price - a.price);
+      renderProducts(sorted);
+    }
+
+    function toggleFollow(btn) {
+      const following = btn.classList.toggle('following');
+      btn.textContent = following ? '✓ Following' : '+ Follow Shop';
+    }
+
+    document.querySelectorAll('.page-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+        if (this.textContent !== '‹' && this.textContent !== '›') this.classList.add('active');
+      });
+    });
+  </script>
+
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Products — LagunaFinds</title>
+  <link rel="stylesheet" href="../styles/global-styles.css" />
+  <link rel="stylesheet" href="catalog.css" />
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav class="navbar scrolled" id="navbar">
+    <button class="navbar__hamburger" aria-label="Menu">
+      <span></span><span></span><span></span>
+    </button>
+    <a href="../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="users/shops.html">Store</a>
+      <a href="../pages/auth/login.html">Account</a>
+      <a href="cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <!-- PAGE HEADER -->
+  <div class="catalog-header">
+    <p class="catalog-header__label">Browse All</p>
+    <h1 class="catalog-header__title">Explore Laguna Products</h1>
+    <div class="search-bar">
+      <input type="text" id="searchInput" placeholder="Search by product name, town, or craft..." />
+      <button onclick="doSearch()">Search</button>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="catalog-layout">
+
+    <!-- SIDEBAR FILTERS -->
+    <aside class="filters">
+
+      <div class="filter-block">
+        <div class="filter-block__title">Municipality</div>
+        <div class="filter-option"><input type="checkbox" id="f-paete"><label for="f-paete">Paete</label><span class="filter-option__count">12</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-losbanos"><label for="f-losbanos">Los Baños</label><span class="filter-option__count">8</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-bay"><label for="f-bay">Bay</label><span class="filter-option__count">6</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-lumban"><label for="f-lumban">Lumban</label><span class="filter-option__count">9</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-liliw"><label for="f-liliw">Liliw</label><span class="filter-option__count">7</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-stacr"><label for="f-stacr">Sta. Cruz</label><span class="filter-option__count">5</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-nagcarlan"><label for="f-nagcarlan">Nagcarlan</label><span class="filter-option__count">4</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-majayjay"><label for="f-majayjay">Majayjay</label><span class="filter-option__count">3</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-pakil"><label for="f-pakil">Pakil</label><span class="filter-option__count">5</span></div>
+        <div class="filter-option"><input type="checkbox" id="f-pangil"><label for="f-pangil">Pangil</label><span class="filter-option__count">4</span></div>
+      </div>
+
+      <div class="filter-block">
+        <div class="filter-block__title">Category</div>
+        <div class="filter-option"><input type="checkbox" id="c-footwear"><label for="c-footwear">Footwear / Tsinelas</label><span class="filter-option__count">7</span></div>
+        <div class="filter-option"><input type="checkbox" id="c-woodcarving"><label for="c-woodcarving">Woodcarving</label><span class="filter-option__count">12</span></div>
+        <div class="filter-option"><input type="checkbox" id="c-embroidery"><label for="c-embroidery">Embroidery / Barong</label><span class="filter-option__count">9</span></div>
+        <div class="filter-option"><input type="checkbox" id="c-pasalubong"><label for="c-pasalubong">Pasalubong & Delicacies</label><span class="filter-option__count">14</span></div>
+        <div class="filter-option"><input type="checkbox" id="c-handicrafts"><label for="c-handicrafts">Handicrafts</label><span class="filter-option__count">11</span></div>
+        <div class="filter-option"><input type="checkbox" id="c-agri"><label for="c-agri">Local Agri Products</label><span class="filter-option__count">8</span></div>
+      </div>
+
+      <div class="filter-block">
+        <div class="filter-block__title">Price Range (₱)</div>
+        <div class="price-range">
+          <input type="number" id="priceMin" placeholder="Min" min="0" />
+          <span>—</span>
+          <input type="number" id="priceMax" placeholder="Max" min="0" />
+        </div>
+      </div>
+
+      <button class="filter-apply" onclick="applyFilters()">Apply Filters</button>
+
+    </aside>
+
+    <!-- PRODUCT GRID -->
+    <main class="catalog-main">
+
+      <div class="catalog-toolbar">
+        <span class="catalog-toolbar__count" id="productCount">Showing 24 products</span>
+        <select class="catalog-toolbar__sort" onchange="sortProducts(this.value)">
+          <option value="default">Sort: Default</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+          <option value="newest">Newest First</option>
+          <option value="popular">Most Popular</option>
+        </select>
+      </div>
+
+      <div class="catalog-grid" id="catalogGrid">
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Paete'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)">
+            <span class="product-card__badge">New</span>
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Paete</span></div>
+          <div class="product-card__name">Hand-Carved Wooden Figure</div>
+          <div class="product-card__price">₱ 450.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Los Ba%C3%B1os'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#b8d4ba,#7a9e7e)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Los Baños</span></div>
+          <div class="product-card__name">Fresh Tilapia Pack (1 kg)</div>
+          <div class="product-card__price">₱ 180.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Bay'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#e8c87a,#f5e4a8)">
+            <span class="product-card__badge">Best Seller</span>
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Bay</span></div>
+          <div class="product-card__name">Classic Buko Pie (9-inch)</div>
+          <div class="product-card__price">₱ 220.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Lumban'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8a0c0,#e8d0e4)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Lumban</span></div>
+          <div class="product-card__name">Hand-Embroidered Table Runner</div>
+          <div class="product-card__price">₱ 680.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Liliw'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#d4b896,#f0d8bc)">
+            <span class="product-card__badge">Local Fave</span>
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Liliw</span></div>
+          <div class="product-card__name">Handmade Leather Tsinelas</div>
+          <div class="product-card__price">₱ 350.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Santa Cruz'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#a0b8e8,#d0ddf5)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Sta. Cruz</span></div>
+          <div class="product-card__name">Sta. Cruz Longganisa (500g)</div>
+          <div class="product-card__price">₱ 150.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Majayjay'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#7a5240,#c8a090)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Majayjay</span></div>
+          <div class="product-card__name">Arabica Coffee (200g)</div>
+          <div class="product-card__price">₱ 320.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pakil'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#5a8e68,#a0c8a8)">
+            <span class="product-card__badge">New</span>
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Pakil</span></div>
+          <div class="product-card__name">Handmade Christmas Parol</div>
+          <div class="product-card__price">₱ 380.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pangil'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8c080,#e8e0a8)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Pangil</span></div>
+          <div class="product-card__name">Woven Bayong Basket</div>
+          <div class="product-card__price">₱ 290.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Nagcarlan'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#8e7a5a,#c8b090)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Nagcarlan</span></div>
+          <div class="product-card__name">Espasol (12 pcs)</div>
+          <div class="product-card__price">₱ 120.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pagsanjan'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#4a7a8a,#8ab8c8)">
+            <span class="product-card__badge">Heritage</span>
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Pagsanjan</span></div>
+          <div class="product-card__name">Handwoven Banig Mat</div>
+          <div class="product-card__price">₱ 540.00</div>
+        </div>
+
+        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Lumban'">
+          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#9a7a9a,#c8a8c8)">
+            <div class="product-card__quick-add">Add to Cart</div>
+          </div>
+          <div><span class="product-card__municipality">Lumban</span></div>
+          <div class="product-card__name">Barong Tagalog (Hand-embroidered)</div>
+          <div class="product-card__price">₱ 2,800.00</div>
+        </div>
+
+      </div><!-- end catalog-grid -->
+
+      <!-- Pagination -->
+      <div class="pagination">
+        <button class="page-btn">‹</button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn">2</button>
+        <button class="page-btn">3</button>
+        <button class="page-btn">›</button>
+      </div>
+
+    </main>
+  </div><!-- end catalog-layout -->
+
+  <script>
+    function doSearch() {
+      const q = document.getElementById('searchInput').value.trim();
+      if (q) console.log('Searching:', q); // PHP will handle real search
+    }
+    document.getElementById('searchInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') doSearch();
+    });
+    function applyFilters() { console.log('Filters applied — PHP will process'); }
+    function sortProducts(val) { console.log('Sort:', val); }
+
+    // Pagination active state
+    document.querySelectorAll('.page-btn').forEach(btn => {
+      btn.addEventListener('click', function() {
+        document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
+        if (this.textContent !== '‹' && this.textContent !== '›') this.classList.add('active');
+      });
+    });
+
+    // Quick-add to cart (stopPropagation so card click doesn't navigate)
+    document.querySelectorAll('.product-card__quick-add').forEach(btn => {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        const card = this.closest('.product-card');
+        const name = card.querySelector('.product-card__name')?.textContent?.trim();
+        const town = card.querySelector('.product-card__municipality')?.textContent?.trim();
+        const priceText = card.querySelector('.product-card__price')?.textContent || '';
+        const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+        const imgWrap = card.querySelector('.product-card__img-wrap');
+        const img = imgWrap ? imgWrap.style.background : '';
+
+        if (name) {
+          addToCart({ name, town: town || '', price, img });
+          this.textContent = 'Added ✓';
+          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1500);
+        }
+      });
+    });
+  </script>
+  <script src="../scripts/cart.js"></script>
+  <script src="../scripts/nav.js"></script>
+</body>
+</html>

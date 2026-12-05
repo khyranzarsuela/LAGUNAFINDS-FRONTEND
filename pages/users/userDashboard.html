@@ -1,11 +1,368 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="userDashboard.css" />
 </head>
 <body>
-    
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar transparent" id="navbar">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../users/shops.html">Store</a>
+      <a href="../cart.html">Cart (<span id="cartCount">0</span>)</a>
+      <span class="ud-notif" title="Notifications">🔔</span>
+    </div>
+  </nav>
+
+  <!-- ===== SECTION 1 — LAGUNA HERO ===== -->
+  <section class="ud-hero">
+    <div class="ud-hero__bg"></div>
+    <div class="ud-hero__overlay"></div>
+    <div class="ud-hero__content">
+      <div class="ud-hero__greeting">Welcome back, Juan 👋</div>
+      <h1 class="ud-hero__title">Laguna</h1>
+      <p class="ud-hero__sub">The soul of every town, delivered to you.</p>
+      <a href="../../index.html" class="ud-hero__btn">Learn More</a>
+    </div>
+    <!-- User pill -->
+    <div class="ud-hero__user">
+      <div class="ud-hero__avatar">👤</div>
+      <div>
+        <div class="ud-hero__uname">Juan dela Cruz</div>
+        <div class="ud-hero__urole">Buyer · Member since 2024</div>
+      </div>
+    </div>
+    <!-- Scroll hint -->
+    <div class="ud-hero__scroll">↓ Scroll</div>
+  </section>
+
+  <!-- ===== SECTION 2 — PROMOS · TRANSACTIONS · VOUCHERS ===== -->
+  <section class="ud-section ud-section--light" id="activity">
+    <div class="ud-section__inner">
+
+      <!-- Promos -->
+      <div class="ud-block">
+        <div class="ud-block__header">
+          <h2 class="ud-block__title">🎉 Promos For You</h2>
+          <a href="promos.html" class="ud-block__link">See All</a>
+        </div>
+        <div class="ud-promos">
+          <div class="ud-promo-card ud-promo-card--green">
+            <div class="ud-promo-card__tag">Limited</div>
+            <div class="ud-promo-card__code">LAGUNA20</div>
+            <div class="ud-promo-card__desc">20% off on all Paete woodcraft orders</div>
+            <div class="ud-promo-card__expiry">Expires Dec 31, 2026</div>
+          </div>
+          <div class="ud-promo-card ud-promo-card--blue">
+            <div class="ud-promo-card__tag">New User</div>
+            <div class="ud-promo-card__code">WELCOME50</div>
+            <div class="ud-promo-card__desc">₱50 off on your first order</div>
+            <div class="ud-promo-card__expiry">Expires Jan 15, 2027</div>
+          </div>
+          <div class="ud-promo-card ud-promo-card--gold">
+            <div class="ud-promo-card__tag">Seasonal</div>
+            <div class="ud-promo-card__code">PASKO15</div>
+            <div class="ud-promo-card__desc">15% off Christmas parols & decor</div>
+            <div class="ud-promo-card__expiry">Expires Dec 25, 2026</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transactions -->
+      <div class="ud-block" id="orders">
+        <div class="ud-block__header">
+          <h2 class="ud-block__title">📦 My Transactions</h2>
+          <a href="transactions.html" class="ud-block__link">View All</a>
+        </div>
+        <div class="ud-transactions">
+
+          <div class="ud-txn">
+            <div class="ud-txn__thumb" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
+            <div class="ud-txn__info">
+              <div class="ud-txn__name">Hand-Carved Wooden Figure</div>
+              <div class="ud-txn__meta">Paete · Order #LF-48291 · Nov 27, 2026</div>
+              <div class="stepper">
+                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
+                <div class="step-line done"></div>
+                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Confirmed</div></div>
+                <div class="step-line done"></div>
+                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Packed</div></div>
+                <div class="step-line done"></div>
+                <div class="step"><div class="step__dot active">●</div><div class="step__label active">On the Way</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
+              </div>
+            </div>
+            <div class="ud-txn__price">₱ 450.00</div>
+          </div>
+
+          <div class="ud-txn">
+            <div class="ud-txn__thumb" style="background:linear-gradient(135deg,#e8c87a,#f5e4a8)"></div>
+            <div class="ud-txn__info">
+              <div class="ud-txn__name">Classic Buko Pie × 2 + Embroidered Table Runner</div>
+              <div class="ud-txn__meta">Bay / Lumban · Order #LF-48190 · Nov 25, 2026</div>
+              <div class="stepper">
+                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
+                <div class="step-line done"></div>
+                <div class="step"><div class="step__dot active">●</div><div class="step__label active">Confirmed</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step__dot">○</div><div class="step__label">Packed</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
+                <div class="step-line"></div>
+                <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
+              </div>
+            </div>
+            <div class="ud-txn__price">₱ 1,100.00</div>
+          </div>
+
+          <div class="ud-txn ud-txn--delivered">
+            <div class="ud-txn__thumb" style="background:linear-gradient(135deg,#7a5240,#c8a090)"></div>
+            <div class="ud-txn__info">
+              <div class="ud-txn__name">Arabica Coffee (200g)</div>
+              <div class="ud-txn__meta">Majayjay · Order #LF-47850 · Nov 10, 2026</div>
+              <div class="ud-txn__delivered">✓ Delivered</div>
+            </div>
+            <div class="ud-txn__price">₱ 320.00</div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Vouchers -->
+      <div class="ud-block" id="vouchers">
+        <div class="ud-block__header">
+          <h2 class="ud-block__title">🎟 My Vouchers</h2>
+          <a href="vouchers.html" class="ud-block__link">See All</a>
+        </div>
+        <div class="ud-vouchers">
+
+          <div class="ud-voucher">
+            <div class="ud-voucher__left">
+              <div class="ud-voucher__amount">₱50</div>
+              <div class="ud-voucher__type">Off</div>
+            </div>
+            <div class="ud-voucher__divider"></div>
+            <div class="ud-voucher__right">
+              <div class="ud-voucher__name">Welcome Voucher</div>
+              <div class="ud-voucher__code">WELCOME50</div>
+              <div class="ud-voucher__expiry">Valid until Jan 15, 2027</div>
+            </div>
+            <button class="ud-voucher__use">Use</button>
+          </div>
+
+          <div class="ud-voucher ud-voucher--used">
+            <div class="ud-voucher__left">
+              <div class="ud-voucher__amount">20%</div>
+              <div class="ud-voucher__type">Off</div>
+            </div>
+            <div class="ud-voucher__divider"></div>
+            <div class="ud-voucher__right">
+              <div class="ud-voucher__name">Paete Woodcraft Promo</div>
+              <div class="ud-voucher__code">LAGUNA20</div>
+              <div class="ud-voucher__expiry">Valid until Dec 31, 2026</div>
+            </div>
+            <span class="ud-voucher__used-label">Used</span>
+          </div>
+
+          <div class="ud-voucher">
+            <div class="ud-voucher__left">
+              <div class="ud-voucher__amount">15%</div>
+              <div class="ud-voucher__type">Off</div>
+            </div>
+            <div class="ud-voucher__divider"></div>
+            <div class="ud-voucher__right">
+              <div class="ud-voucher__name">Christmas Promo</div>
+              <div class="ud-voucher__code">PASKO15</div>
+              <div class="ud-voucher__expiry">Valid until Dec 25, 2026</div>
+            </div>
+            <button class="ud-voucher__use">Use</button>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== SECTION 3 — TOP SHOPS ===== -->
+  <section class="ud-section ud-section--dark" id="shops">
+    <div class="ud-section__inner">
+      <div class="ud-block__header ud-block__header--white">
+        <h2 class="ud-block__title">🏆 Top Shops</h2>
+        <a href="shops.html" class="ud-block__link ud-block__link--white">Browse All</a>
+      </div>
+
+      <div class="ud-shops-grid">
+
+        <a href="../sellers/shop.html?municipality=Paete" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#5a3e28,#8b6240)">
+            <span class="ud-shop-card__initial">P</span>
+            <span class="ud-shop-card__rank">#1</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">🛖</div>
+            <div class="ud-shop-card__name">Mang Arturo's Woodcraft</div>
+            <div class="ud-shop-card__muni">Paete, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 4.9</span>
+              <span>48 products</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../sellers/shop.html?municipality=Lumban" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#6b3a5a,#9c5e88)">
+            <span class="ud-shop-card__initial">L</span>
+            <span class="ud-shop-card__rank">#2</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">🧵</div>
+            <div class="ud-shop-card__name">Aling Nena's Embroidery</div>
+            <div class="ud-shop-card__muni">Lumban, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 5.0</span>
+              <span>31 products</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../sellers/shop.html?municipality=Los Ba%C3%B1os" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#2d5c38,#4a8f5e)">
+            <span class="ud-shop-card__initial">L</span>
+            <span class="ud-shop-card__rank">#3</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">🥧</div>
+            <div class="ud-shop-card__name">Nanay's Buko Pie</div>
+            <div class="ud-shop-card__muni">Los Baños, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 4.9</span>
+              <span>12 products</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../sellers/shop.html?municipality=Liliw" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#c8873a,#e0a85c)">
+            <span class="ud-shop-card__initial">L</span>
+            <span class="ud-shop-card__rank">#4</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">👟</div>
+            <div class="ud-shop-card__name">Liliw Footwear Co.</div>
+            <div class="ud-shop-card__muni">Liliw, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 4.6</span>
+              <span>55 products</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../sellers/shop.html?municipality=Majayjay" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#3d2b1f,#7a5240)">
+            <span class="ud-shop-card__initial">M</span>
+            <span class="ud-shop-card__rank">#5</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">☕</div>
+            <div class="ud-shop-card__name">Mt. Banahaw Coffee Farm</div>
+            <div class="ud-shop-card__muni">Majayjay, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 4.8</span>
+              <span>9 products</span>
+            </div>
+          </div>
+        </a>
+
+        <a href="../sellers/shop.html?municipality=Victoria" class="ud-shop-card">
+          <div class="ud-shop-card__banner" style="background:linear-gradient(135deg,#3a4a6b,#5e72a0)">
+            <span class="ud-shop-card__initial">V</span>
+            <span class="ud-shop-card__rank">#6</span>
+          </div>
+          <div class="ud-shop-card__info">
+            <div class="ud-shop-card__avatar">🦆</div>
+            <div class="ud-shop-card__name">Victoria Duck Farm</div>
+            <div class="ud-shop-card__muni">Victoria, Laguna</div>
+            <div class="ud-shop-card__meta">
+              <span>★ 4.8</span>
+              <span>6 products</span>
+            </div>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__grid">
+      <div class="footer__col">
+        <div class="footer__brand">LagunaFinds</div>
+        <p class="footer__tagline">Connecting you to the authentic products and heritage of Laguna province, one municipality at a time.</p>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Explore</div>
+        <ul>
+          <li><a href="../../index.html#municipalities">Municipalities</a></li>
+          <li><a href="../catalog.html">All Products</a></li>
+          <li><a href="../../index.html#about">About Laguna</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Account</div>
+        <ul>
+          <li><a href="#">My Orders</a></li>
+          <li><a href="#">My Vouchers</a></li>
+          <li><a href="../auth/login.html">Sign Out</a></li>
+        </ul>
+      </div>
+      <div class="footer__col">
+        <div class="footer__col-title">Sellers</div>
+        <ul>
+          <li><a href="../sellers/sellerDashboard.html">Seller Dashboard</a></li>
+          <li><a href="../auth/login.html">Contact Us</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer__bottom">
+      <span>© 2026 LagunaFinds. All rights reserved.</span>
+      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
+    </div>
+  </footer>
+
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    // Navbar scroll behavior
+    const navbar = document.getElementById('navbar');
+    function updateNav() {
+      if (window.scrollY > 60) {
+        navbar.classList.remove('transparent');
+        navbar.classList.add('scrolled');
+      } else {
+        navbar.classList.remove('scrolled');
+        navbar.classList.add('transparent');
+      }
+    }
+    window.addEventListener('scroll', updateNav, { passive: true });
+    updateNav();
+
+    // Voucher use button
+    document.querySelectorAll('.ud-voucher__use').forEach(btn => {
+      btn.addEventListener('click', function() {
+        const code = this.closest('.ud-voucher').querySelector('.ud-voucher__code').textContent;
+        alert(`Voucher ${code} copied! Apply it at checkout.`);
+      });
+    });
+  </script>
+
 </body>
 </html>

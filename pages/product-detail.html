@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Detail — LagunaFinds</title>
+  <link rel="stylesheet" href="../styles/global-styles.css" />
+  <link rel="stylesheet" href="product-detail.css" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="users/shops.html">Store</a>
+      <a href="auth/login.html">Account</a>
+      <a href="cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <!-- Breadcrumb -->
+  <div class="breadcrumb">
+    <a href="../index.html">Home</a><span>/</span>
+    <a href="users/shops.html">Store</a><span>/</span>
+    <a href="catalog.html?muni=paete">Paete</a><span>/</span>
+    Hand-Carved Wooden Figure
+  </div>
+
+  <div class="product-main">
+
+    <!-- Gallery -->
+    <div class="gallery">
+      <div class="gallery__main">
+        <span class="gallery__main-placeholder">Product Photo</span>
+      </div>
+      <div class="gallery__thumbs">
+        <div class="gallery__thumb active">
+          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
+        </div>
+        <div class="gallery__thumb">
+          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#b89060,#d8b888)"></div>
+        </div>
+        <div class="gallery__thumb">
+          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#8b6240,#c8a87a)"></div>
+        </div>
+        <div class="gallery__thumb">
+          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#d8c0a0,#f0e0c8)"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Product Info -->
+    <div class="product-info">
+      <div class="product-info__town">📍 Paete, Laguna · Woodcarving</div>
+      <h1 class="product-info__name">Hand-Carved Wooden Figure</h1>
+
+      <div class="product-info__rating">
+        <span class="stars">★★★★★</span>
+        <span class="rating-count">4.9 · 38 verified reviews</span>
+      </div>
+
+      <div class="product-info__price">₱ 450.00</div>
+      <div class="product-info__stock">✓ In Stock · 24 pieces available</div>
+
+      <hr class="info-divider" />
+
+      <div class="qty-row">
+        <span class="qty-label">Qty</span>
+        <div class="qty-ctrl">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="24" />
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button class="btn-cart" onclick="handleAddToCart()">Add to Cart</button>
+        <button class="btn-wishlist" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist">♡</button>
+      </div>
+
+      <!-- Fulfillment -->
+      <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">Fulfillment Option</div>
+      <div class="fulfillment-options">
+        <label class="fulfillment-opt selected" onclick="selectFulfillment(this)">
+          <input type="radio" name="fulfillment" value="pickup" checked />
+          <div>
+            <div class="fulfillment-opt__label">🏪 Store Pickup</div>
+            <div class="fulfillment-opt__sub">Pick up at the maker's shop in Paete</div>
+          </div>
+        </label>
+        <label class="fulfillment-opt" onclick="selectFulfillment(this)">
+          <input type="radio" name="fulfillment" value="rider" />
+          <div>
+            <div class="fulfillment-opt__label">🛵 Local Rider Delivery</div>
+            <div class="fulfillment-opt__sub">Same-day within Laguna · ₱ 60–120</div>
+          </div>
+        </label>
+        <label class="fulfillment-opt" onclick="selectFulfillment(this)">
+          <input type="radio" name="fulfillment" value="courier" />
+          <div>
+            <div class="fulfillment-opt__label">📦 Standard Courier</div>
+            <div class="fulfillment-opt__sub">2–5 days nationwide · ₱ 100–180</div>
+          </div>
+        </label>
+      </div>
+
+      <!-- Maker -->
+      <hr class="info-divider" />
+      <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#eaf3f7;border-radius:4px;">
+        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5a3e28,#8b6240);flex-shrink:0;"></div>
+        <div>
+          <div style="font-size:0.78rem;color:var(--color-muted);">Maker</div>
+          <div style="font-weight:600;font-size:0.9rem;">Mang Arturo's Woodcraft</div>
+          <div style="font-size:0.78rem;color:var(--color-muted);">3rd generation carver · Paete, Laguna</div>
+        </div>
+        <a href="sellers/shop.html?municipality=Paete" style="margin-left:auto;font-size:0.78rem;color:var(--color-primary);font-weight:600;white-space:nowrap;">View Shop →</a>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div class="product-tabs" style="padding: 0 40px; max-width:1200px; margin: 0 auto 60px;">
+    <div class="tab-headers">
+      <div class="tab-header active" onclick="switchTab('description', this)">Description</div>
+      <div class="tab-header" onclick="switchTab('care', this)">Care & Authenticity</div>
+      <div class="tab-header" onclick="switchTab('reviews', this)">Reviews (38)</div>
+    </div>
+
+    <div class="tab-content active" id="tab-description">
+      <p>This hand-carved wooden figure is crafted by third-generation artisans from Paete, Laguna — the Philippines' recognized Carving Capital. Each piece is individually carved from kiln-dried santol wood, ensuring durability and resistance to warping.</p>
+      <p>The intricate details are achieved entirely by hand using traditional carving tools passed down through generations. No two pieces are exactly alike, making each one a unique collectible.</p>
+      <p><strong>Dimensions:</strong> Approx. 8–10 inches tall · <strong>Material:</strong> Kiln-dried santol wood · <strong>Finish:</strong> Natural lacquer</p>
+    </div>
+
+    <div class="tab-content" id="tab-care">
+      <p><strong>Care Instructions:</strong> Keep away from direct sunlight and moisture. Wipe with a dry or slightly damp cloth. Do not submerge in water.</p>
+      <p><strong>Authenticity:</strong> This product comes with a maker's tag indicating the artisan's name, municipality, and production date. Only products sold through verified LagunaFinds sellers carry this tag.</p>
+      <p><strong>Shelf Life / Lifespan:</strong> With proper care, kiln-dried woodcarvings last for decades without cracking.</p>
+    </div>
+
+    <div class="tab-content" id="tab-reviews">
+      <div class="review-summary">
+        <div class="review-score">
+          <div class="review-score__num">4.9</div>
+          <div class="review-score__stars">★★★★★</div>
+          <div class="review-score__count">38 reviews</div>
+        </div>
+        <div class="review-bars">
+          <div class="review-bar-row"><span>5 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:88%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">33</span></div>
+          <div class="review-bar-row"><span>4 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:10%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">4</span></div>
+          <div class="review-bar-row"><span>3 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:2%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">1</span></div>
+          <div class="review-bar-row"><span>2 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:0%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">0</span></div>
+          <div class="review-bar-row"><span>1 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:0%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">0</span></div>
+        </div>
+      </div>
+
+      <div class="review-item">
+        <div class="review-item__header">
+          <span class="review-item__name">Maria S.</span>
+          <span class="review-item__date">Nov 12, 2026</span>
+        </div>
+        <div class="review-item__stars">★★★★★</div>
+        <div class="review-item__text">Beautiful craftsmanship! Bought this as a gift and my family loved it. The detail is incredible for the price. Shipping was fast too.</div>
+        <div class="review-verified">✓ Verified Buyer</div>
+      </div>
+
+      <div class="review-item">
+        <div class="review-item__header">
+          <span class="review-item__name">Carlo R.</span>
+          <span class="review-item__date">Oct 28, 2026</span>
+        </div>
+        <div class="review-item__stars">★★★★★</div>
+        <div class="review-item__text">Pasalubong ng taon! Authentic Paete quality, maayos ang packaging, at dumating ng maaga. Will order again!</div>
+        <div class="review-verified">✓ Verified Buyer</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function changeQty(delta) {
+      const input = document.getElementById('qtyInput');
+      const val = Math.max(1, Math.min(24, parseInt(input.value) + delta));
+      input.value = val;
+    }
+    function handleAddToCart() {
+      const qty = parseInt(document.getElementById('qtyInput').value) || 1;
+      const name = document.querySelector('.product-info__name')?.textContent?.trim();
+      const town = document.querySelector('.product-info__town')?.textContent
+        ?.replace(/[📍\s·].*$/, '').trim() || '';
+      const priceText = document.querySelector('.product-info__price')?.textContent || '';
+      const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+      const img = document.querySelector('.gallery__thumb-box')?.style.background || '';
+
+      if (name) {
+        addToCart({ name, town, price, img, qty });
+        alert(`Added ${qty} × ${name} to your cart!`);
+      }
+    }
+    function toggleWish() {
+      const btn = document.getElementById('wishBtn');
+      btn.classList.toggle('saved');
+      btn.textContent = btn.classList.contains('saved') ? '♥' : '♡';
+    }
+    function selectFulfillment(el) {
+      document.querySelectorAll('.fulfillment-opt').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+    }
+    function switchTab(id, el) {
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-header').forEach(t => t.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      el.classList.add('active');
+    }
+    document.querySelectorAll('.gallery__thumb').forEach(thumb => {
+      thumb.addEventListener('click', function() {
+        document.querySelectorAll('.gallery__thumb').forEach(t => t.classList.remove('active'));
+        this.classList.add('active');
+      });
+    });
+  </script>
+  <script src="../scripts/cart.js"></script>
+  <script src="../scripts/nav.js"></script>
+</body>
+</html>

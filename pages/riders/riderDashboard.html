@@ -1,11 +1,207 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Dashboard — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="riderDashboard.css" />
 </head>
 <body>
-    
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <span style="font-size:1.1rem;cursor:pointer;" title="Notifications">🔔</span>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <!-- Sidebar -->
+    <div class="dash-sidebar">
+      <div class="dash-sidebar__user">
+        <div class="dash-sidebar__avatar">🛵</div>
+        <div class="dash-sidebar__name">Kuya Mark</div>
+        <div class="dash-sidebar__role">Rider · Los Baños Area</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="#" class="active">🏠 Dashboard</a>
+        <a href="#queue">📋 Delivery Queue</a>
+        <a href="#history">📜 History</a>
+        <a href="#">👤 Profile</a>
+      </nav>
+      <div class="dash-sidebar__logout">
+        <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
+      </div>
+    </div>
+
+    <!-- Main -->
+    <div class="dash-main">
+      <h1>Rider Dashboard</h1>
+      <p class="dash-main__sub">Kuya Mark · Los Baños, Laguna Area</p>
+
+      <!-- Availability -->
+      <div class="availability-banner">
+        <div>
+          <div class="availability-banner__label">Availability Status</div>
+          <div class="availability-banner__sub">Toggle when you're ready to accept deliveries</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" checked onchange="toggleAvailability(this)" />
+          <span class="toggle-track"></span>
+        </label>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card"><div class="stat-card__icon">📋</div><div class="stat-card__num">3</div><div class="stat-card__label">Assigned Today</div></div>
+        <div class="stat-card"><div class="stat-card__icon">✅</div><div class="stat-card__num">1</div><div class="stat-card__label">Completed Today</div></div>
+        <div class="stat-card"><div class="stat-card__icon">📆</div><div class="stat-card__num">28</div><div class="stat-card__label">This Month</div></div>
+        <div class="stat-card"><div class="stat-card__icon">💰</div><div class="stat-card__num">₱2,240</div><div class="stat-card__label">Earnings</div></div>
+      </div>
+
+      <!-- Delivery Queue -->
+      <div class="dash-section" id="queue">
+        <div class="dash-section__header">
+          <div class="dash-section__title">Delivery Queue</div>
+          <select style="padding:7px 12px;border:1.5px solid #c8d8de;border-radius:3px;font-size:0.82rem;">
+            <option>All Areas</option>
+            <option>Los Baños</option><option>Bay</option><option>Calamba</option>
+            <option>Paete</option><option>Lumban</option>
+          </select>
+        </div>
+
+        <!-- Delivery 1 — Assigned -->
+        <div class="delivery-card">
+          <div class="delivery-card__top">
+            <div>
+              <div class="delivery-card__id">Order #LF-48291</div>
+              <div class="delivery-card__time">Assigned 10:45 AM</div>
+            </div>
+            <span class="status-pill status-assigned">Assigned</span>
+          </div>
+          <div class="delivery-card__info">
+            <div class="delivery-card__info-item">
+              <label>Pickup From</label>
+              <span>Mang Arturo's Woodcraft, Paete</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Deliver To</label>
+              <span>Juan dela Cruz</span>
+            </div>
+            <div class="delivery-card__info-item delivery-card__address">
+              <label>Address</label>
+              <span>Brgy. Dagatan, Los Baños, Laguna · 09XX-XXX-XXXX</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Items</label>
+              <span>Hand-Carved Wooden Figure × 1</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Payment</label>
+              <span>COD — ₱ 450.00</span>
+            </div>
+          </div>
+          <div class="delivery-actions">
+            <button class="action-btn btn-pickup" onclick="updateDelivery(this, 'picked', 'LF-48291')">📦 Picked Up</button>
+            <button class="action-btn btn-attempted" onclick="togglePOD('pod-1')">⚠️ Attempted</button>
+          </div>
+          <div class="pod-section" id="pod-1">
+            <label>Proof of Delivery</label>
+            <div class="pod-row">
+              <input type="file" accept="image/*" />
+              <input type="text" placeholder="PIN" maxlength="4" />
+              <button class="pod-submit" onclick="submitPOD('LF-48291')">Submit</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Delivery 2 — In Transit -->
+        <div class="delivery-card">
+          <div class="delivery-card__top">
+            <div>
+              <div class="delivery-card__id">Order #LF-48180</div>
+              <div class="delivery-card__time">Assigned 9:00 AM</div>
+            </div>
+            <span class="status-pill status-transit">In Transit</span>
+          </div>
+          <div class="delivery-card__info">
+            <div class="delivery-card__info-item">
+              <label>Pickup From</label>
+              <span>Bay Buko Pie House, Bay</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Deliver To</label>
+              <span>Maria Santos</span>
+            </div>
+            <div class="delivery-card__info-item delivery-card__address">
+              <label>Address</label>
+              <span>Brgy. Sto. Niño, Calamba, Laguna · 09XX-XXX-XXXX</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Items</label>
+              <span>Classic Buko Pie × 2</span>
+            </div>
+            <div class="delivery-card__info-item">
+              <label>Payment</label>
+              <span>GCash — Paid</span>
+            </div>
+          </div>
+          <div class="delivery-actions">
+            <button class="action-btn btn-delivered" onclick="togglePOD('pod-2')">✅ Mark Delivered</button>
+            <button class="action-btn btn-attempted" onclick="togglePOD('pod-2')">⚠️ Attempted</button>
+          </div>
+          <div class="pod-section" id="pod-2">
+            <label>Proof of Delivery — Upload photo or enter 4-digit PIN from buyer</label>
+            <div class="pod-row">
+              <input type="file" accept="image/*" />
+              <input type="text" placeholder="PIN" maxlength="4" />
+              <button class="pod-submit" onclick="submitPOD('LF-48180')">Confirm</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Delivery History -->
+      <div class="dash-section" id="history">
+        <div class="dash-section__header">
+          <div class="dash-section__title">Completed Today</div>
+        </div>
+        <div class="delivery-card" style="opacity:0.75;">
+          <div class="delivery-card__top">
+            <div>
+              <div class="delivery-card__id">Order #LF-48100</div>
+              <div class="delivery-card__time">Delivered 8:30 AM</div>
+            </div>
+            <span class="status-pill status-done">Delivered</span>
+          </div>
+          <div class="delivery-card__info">
+            <div class="delivery-card__info-item"><label>Buyer</label><span>Carlo Reyes</span></div>
+            <div class="delivery-card__info-item"><label>Item</label><span>Woven Bayong Basket</span></div>
+            <div class="delivery-card__info-item"><label>Total COD</label><span>₱ 290.00</span></div>
+            <div class="delivery-card__info-item"><label>Delivery Fee</label><span>₱ 80.00</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleAvailability(cb) {
+      alert(cb.checked ? 'You are now AVAILABLE for deliveries.' : 'You are now OFFLINE.');
+    }
+    function updateDelivery(btn, status, orderId) {
+      alert('Order #' + orderId + ': Status updated to ' + status);
+    }
+    function togglePOD(id) {
+      document.getElementById(id).classList.toggle('show');
+    }
+    function submitPOD(orderId) {
+      alert('Proof of delivery submitted for Order #' + orderId + '. Order marked as Delivered!');
+    }
+  </script>
+  <script src="../../scripts/nav.js"></script>
 </body>
 </html>

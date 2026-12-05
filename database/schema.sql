@@ -1,0 +1,208 @@
+-- ============================================================
+-- LagunaFinds — MySQL Database Schema
+-- Safe to re-run: drops and recreates tables.
+-- Import via phpMyAdmin/Workbench or: mysql -u root -p < schema.sql
+-- ============================================================
+
+CREATE DATABASE IF NOT EXISTS lagunafinds
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE lagunafinds;
+
+SET FOREIGN_KEY_CHECKS = 0;
+
+DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS deliveries;
+DROP TABLE IF EXISTS order_items;
+DROP TABLE IF EXISTS orders;
+DROP TABLE IF EXISTS cart_items;
+DROP TABLE IF EXISTS product_images;
+DROP TABLE IF EXISTS products;
+DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS municipalities;
+
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- ------------------------------------------------------------
+-- Municipalities of Laguna (reference table)
+-- ------------------------------------------------------------
+CREATE TABLE municipalities (
+  id            INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  name          VARCHAR(60)  NOT NULL UNIQUE,
+  signature_product VARCHAR(120) DEFAULT NULL,
+  products      TEXT,             -- comma-separated product list
+  created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- NOTE: ang mahabang history/heritage descriptions ay nasa frontend lang
+-- (scripts/municipalities.js), hindi sa database.
+
+INSERT INTO municipalities (name, signature_product, products) VALUES
+  ('Alaminos', 'Kakanin / Espasol', 'Espasol, Rice Cakes, Kakanin'),
+  ('Biñan', 'Furniture & Handicrafts', 'Furniture, Handicrafts, Local Delicacies'),
+  ('Bay', 'Monay Ba-i', 'Monay Ba-i Bread, Buko Pie, Local Baked Goods'),
+  ('Calamba', 'Coffee & Freshwater Fish', 'Coffee, Bangus, Local Delicacies'),
+  ('Calauan', 'Pineapple Products', 'Piñatuyo, Piñachampoy, Piñapie, Piña Putoseko, Piñube, Piña Atchara'),
+  ('Cabuyao', 'Fish & Food Products', 'Fresh Fish, Local Delicacies, Processed Foods'),
+  ('Cavinti', 'Sambalilo & Pandan Handicrafts', 'Sambalilo Hats, Pandan Mats, Woven Baskets'),
+  ('Famy', 'Bamboo Handicrafts', 'Salakot, Bilao, Baskets, Fans (Pamaypay)'),
+  ('Kalayaan', 'Kamoteng Kahoy (Cassava)', 'Cassava Cake, Cassava Suman, Cassava Chips'),
+  ('Liliw', 'Footwear / Tsinelas', 'Handmade Slippers, Sandals, Leather Shoes'),
+  ('Los Baños', 'Buko Pie', 'Buko Pie, Espasol, Fresh Tilapia'),
+  ('Luisiana', 'Pandan Handicrafts', 'Bayong, Banig, Pandan Hats, Handbags, Baskets'),
+  ('Lumban', 'Embroidery / Burdang Lumban', 'Barong Tagalog, Filipiniana Dresses, Terno, Wedding Gowns, Tablecloths'),
+  ('Mabitac', 'Rattan & Natural Fiber Crafts', 'Bubo (Fish Traps), Rattan Furniture, Abaca Products, Toothpicks'),
+  ('Magdalena', 'Bamboo Handicrafts', 'Bamboo Baskets, Furniture, Decorations, Accessories'),
+  ('Majayjay', 'Mountain Coffee', 'Arabica Coffee, Citrus Fruits'),
+  ('Nagcarlan', 'Underground Cemetery & Local Delicacies', 'Local Kakanin, Rice, Agricultural Products'),
+  ('Paete', 'Woodcarving & Papier-Mâché', 'Wooden Figures, Religious Images, Souvenirs'),
+  ('Pagsanjan', 'Banig Mats & Handicrafts', 'Banig Mats, Woven Products, Local Delicacies'),
+  ('Pakil', 'Kayas Wood Shavings', 'Kayas, Birhen-Birhenan Cookies, Kakanin (Espasol, Bibingka, Puto Bumbong)'),
+  ('Pangil', 'Tinuto & Woven Crafts', 'Tinuto, Yema Cakes, Cassava Cakes, Sawali, Bamboo Crafts'),
+  ('Pila', 'Salted Duck Eggs & Kesong Puti', 'Itlog na Maalat, Kesong Puti, Bibingka, Puto'),
+  ('Rizal', 'Lanzones & Homemade Sweets', 'Lanzones, Rambutan, Meringue, Walis Tingting, Coconut Products'),
+  ('San Pablo', 'Furniture', 'Furniture, Local Delicacies'),
+  ('San Pedro', 'Coffee & Agribusiness', 'Coffee, Agricultural Products, Local Delicacies'),
+  ('Santa Cruz', 'Kesong Puti', 'Kesong Puti, Bibingka de Macapuno, Uraro'),
+  ('Santa Rosa', 'Footwear & Furniture', 'Footwear, Furniture, Industrial Products'),
+  ('Siniloan', 'Ginataang Bayuko & Native Delicacies', 'Ginataang Bayuko, Yapyap Dishes, Kalamay, Puto, Latik'),
+  ('Victoria', 'Duck Products', 'Kinulob na Itik, Itlog na Pula, Balut, Penoy');
+
+-- ------------------------------------------------------------
+-- Users — buyers, sellers, riders, admins
+-- ------------------------------------------------------------
+CREATE TABLE users (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  first_name      VARCHAR(60)  NOT NULL,
+  last_name       VARCHAR(60)  NOT NULL,
+  email           VARCHAR(120) NOT NULL UNIQUE,
+  phone           VARCHAR(20)  DEFAULT NULL,
+  password_hash   VARCHAR(255) NOT NULL,
+  role            ENUM('buyer','seller','rider','admin') NOT NULL DEFAULT 'buyer',
+  municipality_id INT UNSIGNED DEFAULT NULL,
+  avatar_url      VARCHAR(255) DEFAULT NULL,
+  is_active       TINYINT(1) NOT NULL DEFAULT 1,
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_role (role),
+  FOREIGN KEY (municipality_id) REFERENCES municipalities(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Products
+-- ------------------------------------------------------------
+CREATE TABLE products (
+  id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  seller_id       INT UNSIGNED NOT NULL,
+  municipality_id INT UNSIGNED NOT NULL,
+  name            VARCHAR(160) NOT NULL,
+  description     TEXT,
+  price           DECIMAL(10,2) NOT NULL,
+  stock           INT UNSIGNED NOT NULL DEFAULT 0,
+  category        VARCHAR(60) DEFAULT NULL,
+  image_url       VARCHAR(255) DEFAULT NULL,
+  is_active       TINYINT(1) NOT NULL DEFAULT 1,
+  created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  INDEX idx_municipality (municipality_id),
+  INDEX idx_category (category),
+  FOREIGN KEY (seller_id)       REFERENCES users(id)       ON DELETE CASCADE,
+  FOREIGN KEY (municipality_id) REFERENCES municipalities(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE product_images (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id  INT UNSIGNED NOT NULL,
+  image_url   VARCHAR(255) NOT NULL,
+  sort_order  TINYINT UNSIGNED NOT NULL DEFAULT 0,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Cart
+-- ------------------------------------------------------------
+CREATE TABLE cart_items (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED NOT NULL,
+  product_id  INT UNSIGNED NOT NULL,
+  quantity    INT UNSIGNED NOT NULL DEFAULT 1,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  updated_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  UNIQUE KEY uq_user_product (user_id, product_id),
+  FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Orders
+-- ------------------------------------------------------------
+CREATE TABLE orders (
+  id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_number     VARCHAR(20) NOT NULL UNIQUE,          -- e.g. LF-2026-0001
+  buyer_id         INT UNSIGNED NOT NULL,
+  status           ENUM('pending','confirmed','preparing','out_for_delivery','delivered','cancelled')
+                   NOT NULL DEFAULT 'pending',
+  fulfillment      ENUM('pickup','rider','courier') NOT NULL DEFAULT 'pickup',
+  delivery_address VARCHAR(255) DEFAULT NULL,
+  subtotal         DECIMAL(10,2) NOT NULL DEFAULT 0,
+  delivery_fee     DECIMAL(10,2) NOT NULL DEFAULT 0,
+  discount         DECIMAL(10,2) NOT NULL DEFAULT 0,
+  total            DECIMAL(10,2) NOT NULL DEFAULT 0,
+  placed_at        TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_buyer (buyer_id),
+  INDEX idx_status (status),
+  FOREIGN KEY (buyer_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+CREATE TABLE order_items (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id    INT UNSIGNED NOT NULL,
+  product_id  INT UNSIGNED NOT NULL,
+  quantity    INT UNSIGNED NOT NULL,
+  unit_price  DECIMAL(10,2) NOT NULL,   -- snapshot ng price nung order
+  FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE RESTRICT
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Delivery assignments (rider)
+-- ------------------------------------------------------------
+CREATE TABLE deliveries (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  order_id    INT UNSIGNED NOT NULL,
+  rider_id    INT UNSIGNED DEFAULT NULL,
+  status      ENUM('assigned','picked_up','in_transit','delivered') NOT NULL DEFAULT 'assigned',
+  assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  delivered_at TIMESTAMP NULL DEFAULT NULL,
+  UNIQUE KEY uq_order (order_id),
+  FOREIGN KEY (order_id) REFERENCES orders(id) ON DELETE CASCADE,
+  FOREIGN KEY (rider_id) REFERENCES users(id)   ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Reviews
+-- ------------------------------------------------------------
+CREATE TABLE reviews (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  product_id  INT UNSIGNED NOT NULL,
+  user_id     INT UNSIGNED NOT NULL,
+  order_id    INT UNSIGNED DEFAULT NULL,
+  rating      TINYINT UNSIGNED NOT NULL,           -- 1-5
+  comment     TEXT,
+  is_verified TINYINT(1) NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_product (product_id),
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+  FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
+  FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Demo accounts (password: demo1234)
+-- password_hash values must be bcrypt — generate with:
+--   php -r "echo password_hash('demo1234', PASSWORD_DEFAULT);"
+-- or online bcrypt generator. Insert example:
+-- ------------------------------------------------------------
+-- INSERT INTO users (first_name,last_name,email,phone,password_hash,role,municipality_id) VALUES
+-- ('Demo','Buyer','buyer@demo.com','09171234567','<bcrypt-hash>','buyer',1);

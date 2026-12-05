@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="login.css" />
+</head>
+<body>
+
+<div class="auth-page">
+
+  <!-- Left Visual -->
+  <div class="auth-visual">
+    <img src="../../lagunabackground.jpg" alt="Laguna de Bay" />
+    <div class="auth-visual__overlay"></div>
+    <div class="auth-visual__text">
+      <h2>Welcome back<br>to Laguna.</h2>
+      <p>Sign in to explore authentic products from every corner of the province.</p>
+    </div>
+  </div>
+
+  <!-- Right Form -->
+  <div class="auth-form-panel">
+    <a href="../../index.html" class="auth-logo">LagunaFinds</a>
+
+    <div class="auth-box">
+      <h1>Sign In</h1>
+      <p class="auth-box__sub">Choose your role to continue</p>
+
+      <!-- Role Tabs -->
+      <div class="role-tabs">
+        <button class="role-tab active" onclick="setRole('buyer', this)">Buyer</button>
+        <button class="role-tab" onclick="setRole('seller', this)">Seller</button>
+        <button class="role-tab" onclick="setRole('rider', this)">Rider</button>
+        <button class="role-tab" onclick="setRole('admin', this)">Admin</button>
+      </div>
+
+      <form id="loginForm" onsubmit="handleLogin(event)">
+        <div class="form-group">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" placeholder="you@email.com" autocomplete="email" />
+          <div class="form-error" id="emailErr">Please enter a valid email.</div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
+          <div class="form-error" id="passErr">Password is required.</div>
+        </div>
+
+        <a href="#" class="forgot-link">Forgot password?</a>
+
+        <button type="submit" class="auth-btn" id="loginBtn">Sign In as Buyer</button>
+      </form>
+
+      <div class="auth-divider">or</div>
+
+      <div class="auth-switch">
+        Don't have an account? <a href="register.html">Create one</a>
+      </div>
+
+      <!-- Demo Credentials -->
+      <div class="demo-box">
+        <div class="demo-box__title">Demo Accounts</div>
+        <div class="demo-box__row"><span>Buyer</span><span>buyer@demo.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Seller</span><span>seller@demo.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Rider</span><span>rider@demo.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Admin</span><span>admin@demo.com / demo1234</span></div>
+        <span class="demo-fill" onclick="fillDemo()">Auto-fill current role →</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  let currentRole = 'buyer';
+  // After login, everyone lands on the homepage. The role is kept in
+  // sessionStorage so dashboards/checkout can use it later.
+  const HOME_URL     = '../../index.html';
+  const DASH_URLS = {
+    buyer:  '../../pages/users/userDashboard.html',
+    seller: '../../pages/sellers/sellerDashboard.html',
+    rider:  '../../pages/riders/riderDashboard.html',
+    admin:  '../../pages/admin/dashboard.html'
+  };
+  const demoCredentials = {
+    buyer:  { email: 'buyer@demo.com',  pass: 'demo1234' },
+    seller: { email: 'seller@demo.com', pass: 'demo1234' },
+    rider:  { email: 'rider@demo.com',  pass: 'demo1234' },
+    admin:  { email: 'admin@demo.com',  pass: 'demo1234' }
+  };
+
+  function setRole(role, btn) {
+    currentRole = role;
+    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    const label = role.charAt(0).toUpperCase() + role.slice(1);
+    document.getElementById('loginBtn').textContent = `Sign In as ${label}`;
+  }
+
+  function fillDemo() {
+    const creds = demoCredentials[currentRole];
+    document.getElementById('email').value = creds.email;
+    document.getElementById('password').value = creds.pass;
+  }
+
+  function handleLogin(e) {
+    e.preventDefault();
+    const email = document.getElementById('email').value.trim();
+    const pass  = document.getElementById('password').value.trim();
+    const emailErr = document.getElementById('emailErr');
+    const passErr  = document.getElementById('passErr');
+    const emailInput = document.getElementById('email');
+    const passInput  = document.getElementById('password');
+    let valid = true;
+
+    // Reset
+    emailErr.classList.remove('show'); emailInput.classList.remove('error');
+    passErr.classList.remove('show');  passInput.classList.remove('error');
+
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      emailErr.classList.add('show'); emailInput.classList.add('error'); valid = false;
+    }
+    if (!pass || pass.length < 6) {
+      passErr.classList.add('show'); passInput.classList.add('error'); valid = false;
+    }
+    if (!valid) return;
+
+    // Save login state (PHP/backend will replace this later)
+    // Prefer the name captured at registration; fall back to email prefix.
+    let name = email.split('@')[0];
+    try {
+      const pending = JSON.parse(sessionStorage.getItem('lagunafinds_pending_user') || 'null');
+      if (pending && pending.email === email) {
+        name = `${pending.firstName} ${pending.lastName}`.trim() || name;
+        sessionStorage.removeItem('lagunafinds_pending_user');
+      }
+    } catch { /* ignore */ }
+
+    sessionStorage.setItem('lagunafinds_user', JSON.stringify({
+      name,
+      email,
+      role: currentRole,
+      loggedIn: true
+    }));
+
+    // Redirect based on role
+    window.location.href = DASH_URLS[currentRole] || HOME_URL;
+  }
+</script>
+<script src="../../scripts/nav.js"></script>
+</body>
+</html>

@@ -1,11 +1,343 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LagunaFinds — Signature Products of Laguna</title>
+  <link rel="stylesheet" href="styles/global-styles.css" />
 </head>
 <body>
-    
+
+  <!-- ===== NAVBAR ===== -->
+  <nav class="navbar transparent" id="navbar">
+    <!-- Hamburger / Menu -->
+    <button class="navbar__hamburger" id="menuBtn" aria-label="Open menu">
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+
+    <!-- Center Logo -->
+    <a href="index.html" class="navbar__logo">LagunaFinds</a>
+
+    <!-- Right Actions -->
+    <div class="navbar__actions">
+      <a href="index.html">Home</a>
+      <a href="pages/users/shops.html">Store</a>
+      <a href="pages/catalog.html">Shop</a>
+      <a href="pages/auth/login.html" id="navLogin">Login</a>
+      <a href="pages/cart.html">Cart (<span id="cartCount">0</span>)</a>
+    </div>
+  </nav>
+
+  <!-- ===== HERO ===== -->
+  <section class="hero" id="hero">
+    <!-- Laguna de Bay + Mt. Banahaw photo -->
+    <div class="hero__bg" id="heroBg">
+      <img
+        src="pictures/lagunabackground.jpg"
+        alt="Laguna de Bay with Mt. Banahaw in the background"
+        class="hero__photo"
+        draggable="false"
+      />
+    </div>
+    <div class="hero__overlay"></div>
+
+    <div class="hero__content">
+      <p class="hero__welcome" id="heroWelcome" hidden></p>
+      <p class="hero__tag">Discover Laguna</p>
+      <h1 class="hero__title">The Soul of<br>Every Town.</h1>
+      <p class="hero__subtitle">
+        Handpicked signature products from every municipality
+        of Laguna — their history, their craft, your doorstep.
+      </p>
+      <a href="#municipalities" class="hero__cta">Explore Municipalities</a>
+    </div>
+
+
+  </section>
+
+  <!-- ===== MARQUEE STRIP ===== -->
+  <div class="marquee-strip">
+    <div class="marquee-strip__inner" aria-hidden="true">
+      <span>Paete · Woodcarving</span>
+      <span>Los Baños · Buko Pie</span>
+      <span>Bay · Buko Pie</span>
+      <span>Sta. Cruz · Longganisa</span>
+      <span>Lumban · Embroidery</span>
+      <span>Pakil · Wood Whittling</span>
+      <span>Pangil · Tinuto</span>
+      <span>Majayjay · Coffee</span>
+      <span>Nagcarlan · Underground Cemetery</span>
+      <span>Famy · Bamboo Handicrafts</span>
+      <span>Kalayaan · Kamoteng Kahoy</span>
+      <span>Liliw · Footwear</span>
+      <span>Alaminos · Kakanin</span>
+      <span>Calauan · Pineapple</span>
+      <span>Cavinti · Caliraya Falls</span>
+      <span>Luisiana · Pandan Handicrafts</span>
+      <span>Mabitac · Ratan</span>
+      <span>Magdalena · Cacao</span>
+      <span>Pila · Salted Duck Eggs</span>
+      <span>Rizal · Meringue</span>
+
+      <!-- duplicate for seamless loop -->
+      <span>Paete · Woodcarving</span>
+      <span>Los Baños · Buko Pie</span>
+      <span>Bay · Buko Pie</span>
+      <span>Sta. Cruz · Longganisa</span>
+      <span>Lumban · Embroidery</span>
+      <span>Pakil · Wood Whittling</span>
+      <span>Pangil · Tinuto</span>
+      <span>Majayjay · Coffee</span>
+      <span>Nagcarlan · Underground Cemetery</span>
+      <span>Famy · Bamboo Handicrafts</span>
+      <span>Kalayaan · Kamoteng Kahoy</span>
+      <span>Liliw · Footwear</span>
+      <span>Alaminos · Kakanin</span>
+      <span>Calauan · Pineapple</span>
+      <span>Cavinti · Caliraya Falls</span>
+      <span>Luisiana · Pandan Handicrafts</span>
+      <span>Mabitac · Ratan</span>
+      <span>Magdalena · Cacao</span>
+      <span>Pila · Salted Duck Eggs</span>
+      <span>Rizal · Meringue</span>
+    </div>
+  </div>
+
+  <!-- ===== MUNICIPALITIES ===== -->
+  <section class="section" id="municipalities">
+    <div class="section-header">
+      <p class="section-header__label">By Municipality</p>
+      <h2 class="section-header__title">Explore Every Town</h2>
+      <p class="section-header__desc">
+        Each town in Laguna carries a unique identity — a craft, a flavor, a story
+        passed down through generations. Click any town to explore its history and heritage.
+      </p>
+    </div>
+
+    <div class="municipalities-grid" id="municipalitiesGrid">
+      <!-- Cards are rendered by scripts/municipalities.js -->
+    </div>
+  </section>
+
+  <!-- ===== FEATURED PRODUCTS ===== -->
+  <section class="section" id="products" style="background: var(--color-white);">
+    <div class="section-header">
+      <p class="section-header__label">Featured Products</p>
+      <h2 class="section-header__title">Handpicked from Laguna</h2>
+      <p class="section-header__desc">
+        Authentic, locally-sourced products straight from the hands
+        of Laguna's artisans and farmers.
+      </p>
+    </div>
+
+    <div class="products-grid">
+
+      <!-- Product 1 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #c8a87a, #e8d5b0);">
+          <div class="product-card__badge">New</div>
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Paete, Laguna</span>
+          <span class="product-card__name">Hand-Carved Wooden Figure</span>
+          <span class="product-card__price">₱ 450.00</span>
+        </div>
+      </div>
+
+      <!-- Product 2 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #7a9e7e, #b8d4ba);">
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Los Baños, Laguna</span>
+          <span class="product-card__name">Fresh Tilapia Pack (1 kg)</span>
+          <span class="product-card__price">₱ 180.00</span>
+        </div>
+      </div>
+
+      <!-- Product 3 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #e8c87a, #f5e4a8);">
+          <div class="product-card__badge">Best Seller</div>
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Bay, Laguna</span>
+          <span class="product-card__name">Classic Buko Pie (9-inch)</span>
+          <span class="product-card__price">₱ 220.00</span>
+        </div>
+      </div>
+
+      <!-- Product 4 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #c8a0c0, #e8d0e4);">
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Lumban, Laguna</span>
+          <span class="product-card__name">Hand-Embroidered Table Runner</span>
+          <span class="product-card__price">₱ 680.00</span>
+        </div>
+      </div>
+
+      <!-- Product 5 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #a0b8e8, #d0ddf5);">
+          <div class="product-card__badge">Local Favorite</div>
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Sta. Cruz, Laguna</span>
+          <span class="product-card__name">Sta. Cruz Longganisa (500g)</span>
+          <span class="product-card__price">₱ 150.00</span>
+        </div>
+      </div>
+
+      <!-- Product 6 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #7a5240, #c8a090);">
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Majayjay, Laguna</span>
+          <span class="product-card__name">Majayjay Arabica Coffee (200g)</span>
+          <span class="product-card__price">₱ 320.00</span>
+        </div>
+      </div>
+
+      <!-- Product 7 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #5a8e68, #a0c8a8);">
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Pakil, Laguna</span>
+          <span class="product-card__name">Handmade Christmas Parol</span>
+          <span class="product-card__price">₱ 380.00</span>
+        </div>
+      </div>
+
+      <!-- Product 8 -->
+      <div class="product-card">
+        <div class="product-card__img-wrap" style="background: linear-gradient(135deg, #c8c080, #e8e0a8);">
+          <div class="product-card__badge">New</div>
+          <div class="product-card__quick-add">Add to Cart</div>
+        </div>
+        <div class="product-card__meta">
+          <span class="product-card__municipality">Pangil, Laguna</span>
+          <span class="product-card__name">Woven Bayong Basket</span>
+          <span class="product-card__price">₱ 290.00</span>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- ===== ABOUT LAGUNA BANNER ===== -->
+  <section class="about-banner" id="about">
+    <div class="about-banner__text-col">
+      <p class="about-banner__label">About LagunaFinds</p>
+      <h2 class="about-banner__title">Where Every Product<br>Tells a Story</h2>
+      <p class="about-banner__text">
+        LagunaFinds is your gateway to the authentic heritage of Laguna province.
+        We connect buyers directly with local artisans, farmers, and small businesses
+        from each of Laguna's 30 municipalities — bringing their signature products,
+        crafts, and flavors straight to your home.
+      </p>
+      <p class="about-banner__text">
+        Each item you purchase carries a history — a tradition rooted in the town
+        it came from, crafted with the same pride and skill passed down for generations.
+      </p>
+      <a href="#municipalities" class="about-banner__btn">Start Exploring</a>
+    </div>
+
+    <div class="about-banner__visual">
+      <div class="about-banner__img-box">
+        <img src="pictures/lagunabackground.jpg" alt="Laguna de Bay panorama" />
+      </div>
+      <div class="about-banner__img-box about-banner__img-box--left" style="background: rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center;">
+        <span style="color:rgba(255,255,255,0.35); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase;">30 Municipalities</span>
+      </div>
+      <div class="about-banner__img-box about-banner__img-box--right" style="background: rgba(255,255,255,0.06); display:flex; align-items:center; justify-content:center;">
+        <span style="color:rgba(255,255,255,0.35); font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase;">100% Local</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== NEWSLETTER ===== -->
+  <section class="newsletter">
+    <h2 class="newsletter__title">Stay in the Loop</h2>
+    <p class="newsletter__sub">
+      Get updates on new products, municipality features, and local events from Laguna.
+    </p>
+    <form class="newsletter__form" onsubmit="return false;">
+      <input
+        type="email"
+        class="newsletter__input"
+        placeholder="Enter your email address"
+        aria-label="Email address"
+      />
+      <button type="submit" class="newsletter__btn">Subscribe</button>
+    </form>
+  </section>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="footer">
+    <div class="footer__grid">
+
+      <div class="footer__col">
+        <div class="footer__brand">LagunaFinds</div>
+        <p class="footer__tagline">
+          Connecting you to the authentic products and heritage of Laguna province, one municipality at a time.
+        </p>
+      </div>
+
+      <div class="footer__col">
+        <div class="footer__col-title">Explore</div>
+        <ul>
+          <li><a href="#municipalities">Municipalities</a></li>
+          <li><a href="#products">All Products</a></li>
+          <li><a href="#about">About Laguna</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <div class="footer__col-title">Account</div>
+        <ul>
+          <li><a href="pages/users/userDashboard.html">My Dashboard</a></li>
+          <li><a href="pages/auth/register.html">Register</a></li>
+          <li><a href="pages/auth/login.html">Login</a></li>
+          <li><a href="pages/users/userDashboard.html">Order History</a></li>
+        </ul>
+      </div>
+
+      <div class="footer__col">
+        <div class="footer__col-title">Sellers</div>
+        <ul>
+          <li><a href="pages/sellers/sellerDashboard.html">Seller Dashboard</a></li>
+          <li><a href="pages/sellers/sellerDashboard.html">Become a Seller</a></li>
+          <li><a href="pages/riders/riderDashboard.html">Rider Dashboard</a></li>
+          <li><a href="pages/auth/login.html">Contact Us</a></li>
+        </ul>
+      </div>
+
+    </div>
+
+    <div class="footer__bottom">
+      <span>© 2026 LagunaFinds. All rights reserved.</span>
+      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
+    </div>
+  </footer>
+
+  <!-- ===== SCRIPTS ===== -->
+  <script src="scripts/municipalities.js"></script>
+  <script src="scripts/cart.js"></script>
+  <script src="scripts/nav.js"></script>
+  <script src="scripts/index.js"></script>
+
 </body>
 </html>

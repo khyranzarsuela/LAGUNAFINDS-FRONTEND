@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rider Dashboard — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/features.css" />
   <link rel="stylesheet" href="riderDashboard.css" />
 </head>
 <body>
@@ -13,7 +14,6 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <span style="font-size:1.1rem;cursor:pointer;" title="Notifications">🔔</span>
     </div>
   </nav>
 
@@ -22,14 +22,14 @@
     <div class="dash-sidebar">
       <div class="dash-sidebar__user">
         <div class="dash-sidebar__avatar">🛵</div>
-        <div class="dash-sidebar__name">Kuya Mark</div>
-        <div class="dash-sidebar__role">Rider · Los Baños Area</div>
+        <div class="dash-sidebar__name" id="riderName">Loading...</div>
+        <div class="dash-sidebar__role">Rider</div>
       </div>
       <nav class="dash-nav">
         <a href="#" class="active">🏠 Dashboard</a>
         <a href="#queue">📋 Delivery Queue</a>
         <a href="#history">📜 History</a>
-        <a href="#">👤 Profile</a>
+        <a href="rider-profile.html">👤 Profile</a>
       </nav>
       <div class="dash-sidebar__logout">
         <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
@@ -39,7 +39,7 @@
     <!-- Main -->
     <div class="dash-main">
       <h1>Rider Dashboard</h1>
-      <p class="dash-main__sub">Kuya Mark · Los Baños, Laguna Area</p>
+      <p class="dash-main__sub" id="riderSub">Loading...</p>
 
       <!-- Availability -->
       <div class="availability-banner">
@@ -56,7 +56,7 @@
       <!-- Stats -->
       <div class="stats-grid">
         <div class="stat-card"><div class="stat-card__icon">📋</div><div class="stat-card__num">3</div><div class="stat-card__label">Assigned Today</div></div>
-        <div class="stat-card"><div class="stat-card__icon">✅</div><div class="stat-card__num">1</div><div class="stat-card__label">Completed Today</div></div>
+        <div class="stat-card"><div class="stat-card__icon">✅</div><div class="stat-card__num" id="statDone">1</div><div class="stat-card__label">Completed Today</div></div>
         <div class="stat-card"><div class="stat-card__icon">📆</div><div class="stat-card__num">28</div><div class="stat-card__label">This Month</div></div>
         <div class="stat-card"><div class="stat-card__icon">💰</div><div class="stat-card__num">₱2,240</div><div class="stat-card__label">Earnings</div></div>
       </div>
@@ -65,21 +65,21 @@
       <div class="dash-section" id="queue">
         <div class="dash-section__header">
           <div class="dash-section__title">Delivery Queue</div>
-          <select style="padding:7px 12px;border:1.5px solid #c8d8de;border-radius:3px;font-size:0.82rem;">
-            <option>All Areas</option>
+          <select id="areaFilter" onchange="filterQueue()" style="padding:7px 12px;border:1.5px solid #c8d8de;border-radius:3px;font-size:0.82rem;">
+            <option value="">All Areas</option>
             <option>Los Baños</option><option>Bay</option><option>Calamba</option>
             <option>Paete</option><option>Lumban</option>
           </select>
         </div>
 
         <!-- Delivery 1 — Assigned -->
-        <div class="delivery-card">
+        <div class="delivery-card" data-order="LF-48291" data-area="Paete">
           <div class="delivery-card__top">
             <div>
               <div class="delivery-card__id">Order #LF-48291</div>
               <div class="delivery-card__time">Assigned 10:45 AM</div>
             </div>
-            <span class="status-pill status-assigned">Assigned</span>
+            <span class="status-pill status-assigned" id="pill-LF-48291">Assigned</span>
           </div>
           <div class="delivery-card__info">
             <div class="delivery-card__info-item">
@@ -118,13 +118,13 @@
         </div>
 
         <!-- Delivery 2 — In Transit -->
-        <div class="delivery-card">
+        <div class="delivery-card" data-order="LF-48180" data-area="Bay">
           <div class="delivery-card__top">
             <div>
               <div class="delivery-card__id">Order #LF-48180</div>
               <div class="delivery-card__time">Assigned 9:00 AM</div>
             </div>
-            <span class="status-pill status-transit">In Transit</span>
+            <span class="status-pill status-transit" id="pill-LF-48180">In Transit</span>
           </div>
           <div class="delivery-card__info">
             <div class="delivery-card__info-item">
@@ -188,19 +188,88 @@
     </div>
   </div>
 
+  <script src="../../scripts/mock-store.js"></script>
+  <script src="../../scripts/api.js"></script>
   <script>
-    function toggleAvailability(cb) {
-      alert(cb.checked ? 'You are now AVAILABLE for deliveries.' : 'You are now OFFLINE.');
+    // ===== AREA FILTER =====
+    function filterQueue() {
+      const area = document.getElementById('areaFilter').value;
+      document.querySelectorAll('#queue .delivery-card').forEach(card => {
+        card.style.display = (!area || card.dataset.area === area) ? '' : 'none';
+      });
     }
+
+    // ===== STATUS ACTIONS (syncs with buyer stepper via mock-store) =====
+    function setPill(orderId, label, cls) {
+      const pill = document.getElementById('pill-' + orderId);
+      if (pill) { pill.textContent = label; pill.className = 'status-pill ' + cls; }
+    }
+
     function updateDelivery(btn, status, orderId) {
-      alert('Order #' + orderId + ': Status updated to ' + status);
+      if (status === 'picked') {
+        LF.setOrderStatus(orderId, 'out_for_delivery');
+        setPill(orderId, 'Out for Delivery', 'status-transit');
+        btn.textContent = '🛵 On the Way';
+        btn.disabled = true;
+        btn.style.opacity = '0.5';
+      }
     }
+
     function togglePOD(id) {
       document.getElementById(id).classList.toggle('show');
     }
+
     function submitPOD(orderId) {
-      alert('Proof of delivery submitted for Order #' + orderId + '. Order marked as Delivered!');
+      const card = document.querySelector(`.delivery-card[data-order="${orderId}"]`);
+      if (!card) { alert('Delivery not found'); return; }
+
+      // Mark delivered in shared store → buyer stepper updates
+      LF.setOrderStatus(orderId, 'delivered');
+
+      // Move card to history with delivered styling
+      const history = document.getElementById('history');
+      card.style.opacity = '0.75';
+      setPill(orderId, 'Delivered', 'status-done');
+      card.querySelector('.delivery-actions')?.remove();
+      card.querySelector('.pod-section')?.remove();
+      const time = card.querySelector('.delivery-card__time');
+      if (time) time.textContent = 'Delivered ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      history.appendChild(card);
+
+      // Update completed counter
+      const done = document.getElementById('statDone');
+      done.textContent = parseInt(done.textContent, 10) + 1;
+
+      alert('Order #' + orderId + ' marked as DELIVERED! Buyer has been notified ✅');
     }
+
+    function toggleAvailability(cb) {
+      alert(cb.checked ? 'You are now AVAILABLE for deliveries.' : 'You are now OFFLINE.');
+    }
+
+    // Load rider profile name
+    async function loadRiderName() {
+      if (!window.LFAPI || !LFAPI.available()) {
+        document.getElementById('riderName').textContent = 'Kuya Mark';
+        document.getElementById('riderSub').textContent = 'Kuya Mark';
+        return;
+      }
+
+      try {
+        const res = await LFAPI.auth.me();
+        if (res.ok && res.user) {
+          const fullName = (res.user.first_name + ' ' + res.user.last_name).trim();
+          document.getElementById('riderName').textContent = fullName;
+          document.getElementById('riderSub').textContent = fullName;
+        }
+      } catch (e) {
+        console.error('Failed to load rider name:', e);
+        document.getElementById('riderName').textContent = 'Rider';
+        document.getElementById('riderSub').textContent = 'Rider';
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', loadRiderName);
   </script>
   <script src="../../scripts/nav.js"></script>
 </body>

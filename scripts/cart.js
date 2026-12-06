@@ -29,6 +29,7 @@ function addToCart(item) {
   showToast(item.name);
   return cartTotalQty();
 }
+window.addToCart = addToCart;
 
 function setCartQty(name, qty) {
   const cart = getCart();

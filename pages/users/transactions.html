@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Orders — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/features.css" />
   <link rel="stylesheet" href="userDashboard.css" />
   <style>
     /* ===== TRANSACTIONS PAGE ===== */
@@ -278,17 +279,7 @@
         <div class="tx-order__info">
           <div class="tx-order__name">Hand-Carved Wooden Figure</div>
           <div class="tx-order__meta">Paete · Order #LF-48291 · Nov 27, 2026</div>
-          <div class="stepper">
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Confirmed</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Packed</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot active">●</div><div class="step__label active">On the Way</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-          </div>
+          <div class="lf-stepper" data-order="LF-48291"></div>
         </div>
         <div class="tx-order__price">₱ 450.00</div>
       </div>
@@ -299,17 +290,7 @@
         <div class="tx-order__info">
           <div class="tx-order__name">Lambanalis Embroidered Table Runner</div>
           <div class="tx-order__meta">Lumban · Order #LF-48310 · Nov 28, 2026</div>
-          <div class="stepper">
-            <div class="step"><div class="step__dot active">●</div><div class="step__label active">Pending</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Confirmed</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Packed</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-          </div>
+          <div class="lf-stepper" data-order="LF-48310"></div>
         </div>
         <div class="tx-order__price">₱ 680.00</div>
       </div>
@@ -320,17 +301,7 @@
         <div class="tx-order__info">
           <div class="tx-order__name">Classic Buko Pie × 2</div>
           <div class="tx-order__meta">Los Baños · Order #LF-48190 · Nov 25, 2026</div>
-          <div class="stepper">
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot active">●</div><div class="step__label active">Confirmed</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Packed</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-          </div>
+          <div class="lf-stepper" data-order="LF-48190"></div>
         </div>
         <div class="tx-order__price">₱ 760.00</div>
       </div>
@@ -341,17 +312,7 @@
         <div class="tx-order__info">
           <div class="tx-order__name">Liliw Leather Slippers</div>
           <div class="tx-order__meta">Liliw · Order #LF-48225 · Nov 26, 2026</div>
-          <div class="stepper">
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Confirmed</div></div>
-            <div class="step-line done"></div>
-            <div class="step"><div class="step__dot active">●</div><div class="step__label active">Packed</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
-            <div class="step-line"></div>
-            <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-          </div>
+          <div class="lf-stepper" data-order="LF-48225"></div>
         </div>
         <div class="tx-order__price">₱ 950.00</div>
       </div>
@@ -420,7 +381,13 @@
 
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/mock-store.js"></script>
   <script>
+    // Live order steppers synced with admin/rider actions
+    document.querySelectorAll('.lf-stepper').forEach(el => {
+      LF.renderOrderStepper(el, el.dataset.order);
+    });
+
     // Filter tabs
     document.querySelectorAll('.tx-tab').forEach(tab => {
       tab.addEventListener('click', function() {

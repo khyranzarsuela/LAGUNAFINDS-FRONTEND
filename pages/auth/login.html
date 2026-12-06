@@ -64,10 +64,10 @@
       <!-- Demo Credentials -->
       <div class="demo-box">
         <div class="demo-box__title">Demo Accounts</div>
-        <div class="demo-box__row"><span>Buyer</span><span>buyer@demo.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Seller</span><span>seller@demo.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Rider</span><span>rider@demo.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Admin</span><span>admin@demo.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Buyer</span><span>buyer@lagunafinds.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Seller</span><span>seller@lagunafinds.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Rider</span><span>rider@lagunafinds.com / demo1234</span></div>
+        <div class="demo-box__row"><span>Admin</span><span>admin@lagunafinds.com / demo1234</span></div>
         <span class="demo-fill" onclick="fillDemo()">Auto-fill current role →</span>
       </div>
     </div>
@@ -87,10 +87,10 @@
     admin:  '../../pages/admin/dashboard.html'
   };
   const demoCredentials = {
-    buyer:  { email: 'buyer@demo.com',  pass: 'demo1234' },
-    seller: { email: 'seller@demo.com', pass: 'demo1234' },
-    rider:  { email: 'rider@demo.com',  pass: 'demo1234' },
-    admin:  { email: 'admin@demo.com',  pass: 'demo1234' }
+    buyer:  { email: 'buyer@lagunafinds.com',  pass: 'demo1234' },
+    seller: { email: 'seller@lagunafinds.com', pass: 'demo1234' },
+    rider:  { email: 'rider@lagunafinds.com',  pass: 'demo1234' },
+    admin:  { email: 'admin@lagunafinds.com',  pass: 'demo1234' }
   };
 
   function setRole(role, btn) {
@@ -107,7 +107,7 @@
     document.getElementById('password').value = creds.pass;
   }
 
-  function handleLogin(e) {
+  async function handleLogin(e) {
     e.preventDefault();
     const email = document.getElementById('email').value.trim();
     const pass  = document.getElementById('password').value.trim();
@@ -129,6 +129,28 @@
     }
     if (!valid) return;
 
+    // ===== REAL API LOGIN (kapag naka-serve sa http) =====
+    if (window.LFAPI && LFAPI.available()) {
+      const btn = document.getElementById('loginBtn');
+      btn.disabled = true;
+      btn.textContent = 'Signing in…';
+      try {
+        const res = await LFAPI.auth.login(email, pass);
+        const u = res.user;
+        sessionStorage.setItem('lagunafinds_user', JSON.stringify({
+          name: u.name, email: u.email, role: u.role, loggedIn: true, id: u.id
+        }));
+        window.location.href = DASH_URLS[u.role] || HOME_URL;
+        return;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = `Sign In as ${currentRole.charAt(0).toUpperCase() + currentRole.slice(1)}`;
+        alert(err.message || 'Login failed. Check your credentials.');
+        return;
+      }
+    }
+
+    // ===== MOCK LOGIN (file:// fallback) =====
     // Save login state (PHP/backend will replace this later)
     // Prefer the name captured at registration; fall back to email prefix.
     let name = email.split('@')[0];
@@ -151,6 +173,7 @@
     window.location.href = DASH_URLS[currentRole] || HOME_URL;
   }
 </script>
+<script src="../../scripts/api.js"></script>
 <script src="../../scripts/nav.js"></script>
 </body>
 </html>

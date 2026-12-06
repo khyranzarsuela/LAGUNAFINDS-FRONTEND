@@ -155,3 +155,148 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 });
+
+// ===== NOTIFICATION BELL (mock, role-aware) =====
+document.addEventListener('DOMContentLoaded', () => {
+  const actions = document.querySelector('.navbar__actions');
+  if (!actions || actions.querySelector('.lf-notif')) return;
+
+  // Load api.js + mock-store.js on demand (http mode lang para sa API)
+  const needApi = /^https?:$/.test(location.protocol) && typeof LFAPI === 'undefined';
+  const needLF = typeof LF === 'undefined';
+
+  if (needApi || needLF) {
+    let pending = (needApi ? 1 : 0) + (needLF ? 1 : 0);
+    const done = () => { if (--pending === 0) initNotifBell(actions); };
+    if (needApi) {
+      const s = document.createElement('script');
+      s.src = getRootUrl() + 'scripts/api.js';
+      s.onload = done; s.onerror = done;
+      document.head.appendChild(s);
+    }
+    if (needLF) {
+      const s = document.createElement('script');
+      s.src = getRootUrl() + 'scripts/mock-store.js';
+      s.onload = done; s.onerror = done;
+      document.head.appendChild(s);
+    }
+    return;
+  }
+  initNotifBell(actions);
+});
+
+function initNotifBell(actions) {
+  if (typeof LF === 'undefined' || actions.querySelector('.lf-notif')) return;
+
+  // Inject bell styles once
+  if (!document.getElementById('lfNotifStyle')) {
+    const st = document.createElement('style');
+    st.id = 'lfNotifStyle';
+    st.textContent = `
+      .lf-notif { position: relative; }
+      .lf-notif__btn {
+        background: none; border: none; font-size: 1.15rem; cursor: pointer;
+        position: relative; padding: 4px; line-height: 1;
+      }
+      .lf-notif__badge {
+        position: absolute; top: -4px; right: -6px; background: #d64545; color: #fff;
+        font-size: 0.6rem; font-weight: 700; min-width: 16px; height: 16px;
+        border-radius: 999px; display: flex; align-items: center; justify-content: center; padding: 0 4px;
+      }
+      .lf-notif__panel {
+        position: absolute; right: 0; top: calc(100% + 10px); width: 300px; max-width: 86vw;
+        background: #fff; border-radius: 12px; box-shadow: 0 12px 40px rgba(0,0,0,0.18);
+        border: 1px solid rgba(26,74,94,0.1); z-index: 3000; overflow: hidden;
+        display: none;
+      }
+      .lf-notif__panel.open { display: block; }
+      .lf-notif__head {
+        padding: 12px 16px; font-weight: 700; font-size: 0.85rem;
+        border-bottom: 1px solid rgba(26,74,94,0.08); display: flex; justify-content: space-between; align-items: center;
+      }
+      .lf-notif__head button { background: none; border: none; color: var(--color-primary, #1a4a5e); font-size: 0.72rem; cursor: pointer; font-weight: 600; }
+      .lf-notif__list { max-height: 300px; overflow-y: auto; }
+      .lf-notif__item { padding: 11px 16px; border-bottom: 1px solid rgba(26,74,94,0.05); font-size: 0.8rem; }
+      .lf-notif__item.unread { background: #f0f7f2; }
+      .lf-notif__item strong { display: block; font-size: 0.82rem; }
+      .lf-notif__item span { color: var(--color-muted, #5a7080); font-size: 0.72rem; }
+      .lf-notif__item time { display: block; color: #9aa8b0; font-size: 0.66rem; margin-top: 2px; }
+      .lf-notif__empty { padding: 24px; text-align: center; color: var(--color-muted, #5a7080); font-size: 0.82rem; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  // Determine role from mock login session (default buyer)
+  let role = 'buyer';
+  try {
+    const u = JSON.parse(sessionStorage.getItem('lagunafinds_user') || 'null');
+    if (u && u.role) role = u.role;
+  } catch {}
+
+  const wrap = document.createElement('span');
+  wrap.className = 'lf-notif';
+  wrap.innerHTML = `
+    <button class="lf-notif__btn" aria-label="Notifications">🔔<span class="lf-notif__badge" hidden></span></button>
+    <div class="lf-notif__panel">
+      <div class="lf-notif__head">Notifications <button class="lf-notif__markall">Mark all read</button></div>
+      <div class="lf-notif__list"></div>
+    </div>`;
+
+  // insert before the wishlist/cart area — after last link is fine
+  actions.appendChild(wrap);
+
+  const badge = wrap.querySelector('.lf-notif__badge');
+  const panel = wrap.querySelector('.lf-notif__panel');
+  const list = wrap.querySelector('.lf-notif__list');
+
+  // Real API notifications kapag naka-login; mock feed kung guest
+  let apiMode = false;
+  try {
+    const u = JSON.parse(sessionStorage.getItem('lagunafinds_user') || 'null');
+    apiMode = !!(u && u.loggedIn && window.LFAPI && LFAPI.available());
+  } catch {}
+
+  async function fetchItems() {
+    if (apiMode) {
+      try {
+        const res = await LFAPI.notifications.list();
+        if (res.ok) return res.items.map(n => ({ title: n.title, body: n.body, time: n.time, read: n.is_read }));
+      } catch { apiMode = false; }
+    }
+    return LF.getNotifications(role);
+  }
+
+  async function render() {
+    const items = await fetchItems();
+    const unread = items.filter(n => !n.read).length;
+    badge.hidden = unread === 0;
+    badge.textContent = unread;
+    list.innerHTML = items.length ? items.map(n => `
+      <div class="lf-notif__item ${n.read ? '' : 'unread'}">
+        <strong>${n.title}</strong>${n.body}<time>${n.time || ''}</time>
+      </div>`).join('')
+      : '<div class="lf-notif__empty">No notifications yet.</div>';
+  }
+
+  wrap.querySelector('.lf-notif__btn').addEventListener('click', e => {
+    e.stopPropagation();
+    const opening = !panel.classList.contains('open');
+    panel.classList.toggle('open');
+    if (opening) {
+      render();
+      if (apiMode) LFAPI.notifications.readAll().catch(() => {});
+      else LF.markNotificationsRead(role);
+      setTimeout(render, 400);
+    }
+  });
+  wrap.querySelector('.lf-notif__markall').addEventListener('click', () => {
+    if (apiMode) LFAPI.notifications.readAll().catch(() => {});
+    else LF.markNotificationsRead(role);
+    render();
+  });
+  document.addEventListener('click', e => {
+    if (!wrap.contains(e.target)) panel.classList.remove('open');
+  });
+
+  render();
+});

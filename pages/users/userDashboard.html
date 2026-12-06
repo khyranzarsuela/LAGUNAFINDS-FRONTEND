@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Dashboard — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/features.css" />
   <link rel="stylesheet" href="userDashboard.css" />
 </head>
 <body>
@@ -16,7 +17,6 @@
     <div class="navbar__actions">
       <a href="../users/shops.html">Store</a>
       <a href="../cart.html">Cart (<span id="cartCount">0</span>)</a>
-      <span class="ud-notif" title="Notifications">🔔</span>
     </div>
   </nav>
 
@@ -86,18 +86,9 @@
             <div class="ud-txn__thumb" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
             <div class="ud-txn__info">
               <div class="ud-txn__name">Hand-Carved Wooden Figure</div>
-              <div class="ud-txn__meta">Paete · Order #LF-48291 · Nov 27, 2026</div>
-              <div class="stepper">
-                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
-                <div class="step-line done"></div>
-                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Confirmed</div></div>
-                <div class="step-line done"></div>
-                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Packed</div></div>
-                <div class="step-line done"></div>
-                <div class="step"><div class="step__dot active">●</div><div class="step__label active">On the Way</div></div>
-                <div class="step-line"></div>
-                <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-              </div>
+              <div class="ud-txn__meta">Paete · Order #LF-48291 · Nov 27, 2026 · <span class="lf-eta"></span></div>
+              <div class="lf-stepper" data-order="LF-48291"></div>
+              <div class="lf-order-actions" data-order="LF-48291"></div>
             </div>
             <div class="ud-txn__price">₱ 450.00</div>
           </div>
@@ -106,18 +97,9 @@
             <div class="ud-txn__thumb" style="background:linear-gradient(135deg,#e8c87a,#f5e4a8)"></div>
             <div class="ud-txn__info">
               <div class="ud-txn__name">Classic Buko Pie × 2 + Embroidered Table Runner</div>
-              <div class="ud-txn__meta">Bay / Lumban · Order #LF-48190 · Nov 25, 2026</div>
-              <div class="stepper">
-                <div class="step"><div class="step__dot done">✓</div><div class="step__label done">Pending</div></div>
-                <div class="step-line done"></div>
-                <div class="step"><div class="step__dot active">●</div><div class="step__label active">Confirmed</div></div>
-                <div class="step-line"></div>
-                <div class="step"><div class="step__dot">○</div><div class="step__label">Packed</div></div>
-                <div class="step-line"></div>
-                <div class="step"><div class="step__dot">○</div><div class="step__label">On the Way</div></div>
-                <div class="step-line"></div>
-                <div class="step"><div class="step__dot">○</div><div class="step__label">Delivered</div></div>
-              </div>
+              <div class="ud-txn__meta">Bay / Lumban · Order #LF-48190 · Nov 25, 2026 · <span class="lf-eta"></span></div>
+              <div class="lf-stepper" data-order="LF-48190"></div>
+              <div class="lf-order-actions" data-order="LF-48190"></div>
             </div>
             <div class="ud-txn__price">₱ 1,100.00</div>
           </div>
@@ -340,6 +322,26 @@
 
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/mock-store.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/wishlist.js"></script>
+  <script>
+    // Live order steppers synced with admin/rider actions via mock-store
+    document.querySelectorAll('.lf-stepper').forEach(el => {
+      LF.renderOrderStepper(el, el.dataset.order);
+      const order = LF.getOrders().find(o => o.id === el.dataset.order);
+      const eta = el.closest('.ud-txn__info')?.querySelector('.lf-eta');
+      if (eta && order?.eta) eta.textContent = '· ' + order.eta;
+    });
+
+    // Delivered orders get a "Write a Review" shortcut
+    document.querySelectorAll('.lf-order-actions').forEach(el => {
+      const order = LF.getOrders().find(o => o.id === el.dataset.order);
+      if (order?.status === 'delivered') {
+        el.innerHTML = `<a href="../product-detail.html" style="font-size:0.75rem;font-weight:700;color:var(--color-secondary);">⭐ Write a Review</a>`;
+      }
+    });
+  </script>
   <script>
     // Navbar scroll behavior
     const navbar = document.getElementById('navbar');

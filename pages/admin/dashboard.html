@@ -5,6 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Admin Dashboard — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/features.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <link rel="stylesheet" href="dashboard.css" />
 </head>
 <body>
@@ -31,7 +33,7 @@
       <a href="#riders">🛵 Riders</a>
 
       <div class="admin-nav__section">Content</div>
-      <a href="#">🏛️ Municipality CMS</a>
+      <a href="#municipalities" onclick="setTimeout(openMuniCMS, 400)">🏛️ Municipality CMS</a>
       <a href="#">🎭 Maker Spotlights</a>
       <a href="#">🎉 Festivals & Events</a>
     </nav>
@@ -86,13 +88,27 @@
         <div class="admin-section__header">
           <div class="admin-section__title">Top Municipalities by Sales</div>
         </div>
-        <div class="chart-placeholder">📊 Chart.js bar chart will render here (PHP feeds data)</div>
+        <div style="height:230px;"><canvas id="chartMuni"></canvas></div>
       </div>
       <div class="admin-section">
         <div class="admin-section__header">
           <div class="admin-section__title">Top Categories</div>
         </div>
-        <div class="chart-placeholder">🥧 Chart.js doughnut chart will render here</div>
+        <div style="height:230px;"><canvas id="chartCat"></canvas></div>
+      </div>
+    </div>
+
+    <!-- Low Stock Alerts -->
+    <div class="admin-section">
+      <div class="admin-section__header">
+        <div class="admin-section__title">⚠️ Low-Stock Alerts <span style="font-size:0.75rem;color:#b03030;font-weight:600;">— restock soon</span></div>
+      </div>
+      <div class="lowstock-grid">
+        <div class="lowstock-card"><div class="lowstock-card__name">Hand-Carved Wooden Figure</div><div class="lowstock-card__meta">Paete · Mang Arturo's Woodcraft</div><div class="lowstock-card__stock">3 <small>left</small></div></div>
+        <div class="lowstock-card"><div class="lowstock-card__name">Classic Buko Pie (9-inch)</div><div class="lowstock-card__meta">Bay · Bay Buko Pie House</div><div class="lowstock-card__stock">4 <small>left</small></div></div>
+        <div class="lowstock-card"><div class="lowstock-card__name">Arabica Coffee Beans (200g)</div><div class="lowstock-card__meta">Majayjay · Mt. Banahaw Coffee Farm</div><div class="lowstock-card__stock">5 <small>left</small></div></div>
+        <div class="lowstock-card"><div class="lowstock-card__name">Handmade Leather Tsinelas</div><div class="lowstock-card__meta">Liliw · Liliw Footwear Co.</div><div class="lowstock-card__stock">2 <small>left</small></div></div>
+        <div class="lowstock-card"><div class="lowstock-card__name">Kesong Puti (250g)</div><div class="lowstock-card__meta">Santa Cruz · Sta. Cruz Delicacies</div><div class="lowstock-card__stock">4 <small>left</small></div></div>
       </div>
     </div>
 
@@ -206,9 +222,12 @@
             <td>₱ 450</td>
             <td><span class="badge" style="background:#fef3c7;color:#9a7000;">On the Way</span></td>
             <td>
-              <select style="padding:4px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.75rem;" onchange="adminUpdateOrder(this, 'LF-48291')">
-                <option>On the Way</option><option>Delivered</option><option>Cancelled</option>
-              </select>
+              <div class="action-cell">
+                <button class="btn-sm waybill-btn" onclick="printWaybill('LF-48291')" title="Print waybill">🖨️</button>
+                <select style="padding:4px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.75rem;" onchange="adminUpdateOrder(this, 'LF-48291')">
+                  <option>On the Way</option><option>Delivered</option><option>Cancelled</option>
+                </select>
+              </div>
             </td>
           </tr>
           <tr>
@@ -224,9 +243,12 @@
             <td>₱ 1,100</td>
             <td><span class="badge badge-active">Confirmed</span></td>
             <td>
-              <select style="padding:4px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.75rem;">
-                <option>Confirmed</option><option>Packing</option><option>Cancelled</option>
-              </select>
+              <div class="action-cell">
+                <button class="btn-sm waybill-btn" onclick="printWaybill('LF-48190')" title="Print waybill">🖨️</button>
+                <select style="padding:4px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.75rem;" onchange="adminUpdateOrder(this, 'LF-48190')">
+                  <option>Confirmed</option><option>Packing</option><option>Cancelled</option>
+                </select>
+              </div>
             </td>
           </tr>
         </tbody>
@@ -316,13 +338,152 @@
   </main>
 </div>
 
+<!-- ===== MUNICIPALITY CMS MODAL ===== -->
+<div id="muniCMS" style="display:none;position:fixed;inset:0;background:rgba(15,30,40,0.6);z-index:3000;align-items:center;justify-content:center;padding:20px;">
+  <div style="background:#fff;border-radius:14px;max-width:560px;width:100%;max-height:85vh;overflow-y:auto;padding:26px;position:relative;">
+    <button onclick="closeMuniCMS()" style="position:absolute;top:12px;right:14px;border:none;background:rgba(26,74,94,.08);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;">&times;</button>
+    <h3 style="font-family:var(--font-serif,Georgia,serif);margin-bottom:4px;">🏛️ Municipality CMS</h3>
+    <p style="font-size:0.8rem;color:var(--color-muted);margin-bottom:16px;">Edit heritage descriptions, signature crafts, and famous citizens — saved locally for the demo.</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px;">
+      <select id="cmsMuniSelect" style="flex:1;padding:9px;border:1.5px solid #c8d8de;border-radius:6px;font-size:0.85rem;"></select>
+      <button class="btn-primary btn-sm" onclick="loadCMSForm()">Load</button>
+    </div>
+    <div id="cmsForm" style="display:none;">
+      <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Signature Product / Craft</label>
+      <input id="cmsProduct" style="width:100%;padding:9px;border:1.5px solid #c8d8de;border-radius:6px;margin-bottom:12px;font-size:0.85rem;" />
+      <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Heritage Description</label>
+      <textarea id="cmsDesc" rows="4" style="width:100%;padding:9px;border:1.5px solid #c8d8de;border-radius:6px;margin-bottom:12px;font-size:0.85rem;resize:vertical;"></textarea>
+      <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Famous Citizen / Artisan</label>
+      <input id="cmsCitizen" style="width:100%;padding:9px;border:1.5px solid #c8d8de;border-radius:6px;margin-bottom:16px;font-size:0.85rem;" placeholder="e.g. Mang Arturo — master woodcarver" />
+      <label style="font-size:0.75rem;font-weight:700;display:block;margin-bottom:4px;">Heritage Trivia</label>
+      <input id="cmsTrivia" style="width:100%;padding:9px;border:1.5px solid #c8d8de;border-radius:6px;margin-bottom:16px;font-size:0.85rem;" placeholder="e.g. Home of the Turumba Festival" />
+      <div style="display:flex;gap:10px;">
+        <button class="btn-primary" style="flex:1;" onclick="saveCMS()">💾 Save Changes</button>
+        <button onclick="closeMuniCMS()" style="flex:1;padding:10px;border:1.5px solid #c8d8de;border-radius:6px;background:#fff;cursor:pointer;font-weight:600;">Cancel</button>
+      </div>
+      <p id="cmsNote" style="font-size:0.78rem;color:var(--color-secondary);margin-top:10px;display:none;">✓ Saved! (demo — stored in browser)</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WAYBILL (printable) ===== -->
+<div id="waybill"><div class="waybill" id="waybillContent"></div></div>
+
+<script src="../../scripts/municipalities.js"></script>
+<script src="../../scripts/mock-store.js"></script>
 <script>
+  // ===== ORDERS — synced with buyer/rider pages via mock-store =====
+  const STATUS_MAP = {
+    'On the Way': 'out_for_delivery', 'Delivered': 'delivered', 'Cancelled': 'cancelled',
+    'Confirmed': 'confirmed', 'Packing': 'packed', 'Pending': 'pending'
+  };
+
   function adminUpdateOrder(sel, id) {
-    alert('Order #' + id + ' updated to: ' + sel.value);
+    const st = STATUS_MAP[sel.value];
+    if (!st) return;
+    LF.setOrderStatus(id, st);
+    alert('Order #' + id + ' → ' + LF.STATUS_LABEL[st] + ' (buyer dashboard will update)');
   }
+
   function assignRider(sel, id) {
-    if (sel.value) alert('Rider "' + sel.value + '" assigned to Order #' + id);
+    if (!sel.value) return;
+    const orders = LF.getOrders();
+    const o = orders.find(x => x.id === id);
+    if (o) { o.rider = sel.value; LF.saveOrders(orders); }
+    alert('Rider "' + sel.value + '" assigned to Order #' + id);
   }
+
+  // ===== WAYBILL / PACKING SLIP =====
+  function printWaybill(orderId) {
+    const o = LF.getOrders().find(x => x.id === orderId);
+    if (!o) { alert('Order not found'); return; }
+    document.getElementById('waybillContent').innerHTML = `
+      <h2>📦 LagunaFinds — Waybill / Packing Slip</h2>
+      <p style="font-size:0.8rem;color:#555;">Order <strong>${o.id}</strong> · ${o.placed}</p>
+      <table>
+        <tr><th>Buyer</th><td>${o.buyer}</td><th>Phone</th><td>09XX-XXX-XXXX</td></tr>
+        <tr><th>Deliver To</th><td colspan="3">${o.address}</td></tr>
+        <tr><th>Items</th><td colspan="3">${o.items}</td></tr>
+        <tr><th>Origin Town(s)</th><td>${o.towns}</td><th>Seller</th><td>${o.seller}</td></tr>
+        <tr><th>Rider</th><td>${o.rider || 'Unassigned'}</td><th>Payment</th><td>${o.payment}</td></tr>
+        <tr><th>Total</th><td>₱ ${Number(o.total).toLocaleString('en-PH', { minimumFractionDigits: 2 })}</td><th>Status</th><td>${LF.STATUS_LABEL[o.status]}</td></tr>
+      </table>
+      <div class="waybill__sig">
+        <div>Packed by</div><div>Rider received</div><div>Received by buyer</div>
+      </div>`;
+    const wb = document.getElementById('waybill');
+    wb.classList.add('printing');
+    setTimeout(() => { window.print(); setTimeout(() => wb.classList.remove('printing'), 500); }, 100);
+  }
+
+  // ===== MUNICIPALITY CMS =====
+  const CMS_KEY = 'lf_muni_cms_v1';
+  function getCMS() {
+    try { return JSON.parse(localStorage.getItem(CMS_KEY)) || {}; } catch { return {}; }
+  }
+  function saveCMSStore(d) { localStorage.setItem(CMS_KEY, JSON.stringify(d)); }
+
+  function openMuniCMS() {
+    const sel = document.getElementById('cmsMuniSelect');
+    const names = [...new Set(LAGUNA_MUNICIPALITIES.map(m => m.name))].sort();
+    sel.innerHTML = names.map(n => `<option>${n}</option>`).join('');
+    document.getElementById('muniCMS').style.display = 'flex';
+    document.getElementById('cmsForm').style.display = 'none';
+    document.getElementById('cmsNote').style.display = 'none';
+    loadCMSForm();
+  }
+  function closeMuniCMS() { document.getElementById('muniCMS').style.display = 'none'; }
+  document.getElementById('muniCMS').addEventListener('click', e => {
+    if (e.target.id === 'muniCMS') closeMuniCMS();
+  });
+
+  function loadCMSForm() {
+    const name = document.getElementById('cmsMuniSelect').value;
+    const base = LAGUNA_MUNICIPALITIES.find(m => m.name === name) || {};
+    const saved = getCMS()[name] || {};
+    document.getElementById('cmsProduct').value = saved.product ?? base.product ?? '';
+    document.getElementById('cmsDesc').value = saved.desc ?? base.history ?? '';
+    document.getElementById('cmsCitizen').value = saved.citizen ?? '';
+    document.getElementById('cmsTrivia').value = saved.trivia ?? '';
+    document.getElementById('cmsForm').style.display = 'block';
+    document.getElementById('cmsNote').style.display = 'none';
+  }
+  function saveCMS() {
+    const name = document.getElementById('cmsMuniSelect').value;
+    const cms = getCMS();
+    cms[name] = {
+      product: document.getElementById('cmsProduct').value,
+      desc: document.getElementById('cmsDesc').value,
+      citizen: document.getElementById('cmsCitizen').value,
+      trivia: document.getElementById('cmsTrivia').value
+    };
+    saveCMSStore(cms);
+    document.getElementById('cmsNote').style.display = 'block';
+  }
+
+  // ===== CHARTS (Chart.js, mock data) =====
+  if (typeof Chart !== 'undefined') {
+    new Chart(document.getElementById('chartMuni'), {
+      type: 'bar',
+      data: {
+        labels: ['Los Baños', 'Paete', 'Lumban', 'Bay', 'Liliw', 'Majayjay', 'Calauan', 'Sta. Cruz'],
+        datasets: [{ label: 'Sales (₱k)', data: [182, 164, 141, 128, 119, 96, 84, 77],
+          backgroundColor: '#2d6b4a', borderRadius: 6 }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+    });
+    new Chart(document.getElementById('chartCat'), {
+      type: 'doughnut',
+      data: {
+        labels: ['Pasalubong & Delicacies', 'Handicrafts', 'Footwear', 'Embroidery', 'Woodcarving'],
+        datasets: [{ data: [38, 24, 16, 12, 10],
+          backgroundColor: ['#2d6b4a', '#4a9e7a', '#7ab8c8', '#c8873a', '#5a3e28'] }]
+      },
+      options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'right', labels: { boxWidth: 12, font: { size: 11 } } } } }
+    });
+  }
+
+  // ===== TABLE ACTIONS (mock) =====
   function addCategory() {
     const name = prompt('Enter new category name:');
     if (name) alert('Category "' + name + '" added! PHP will save to database.');

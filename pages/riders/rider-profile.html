@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Profile — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../sellers/sellerDashboard.css" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="riderDashboard.html">Dashboard</a>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <div class="dash-sidebar">
+      <div class="dash-sidebar__user">
+        <div class="dash-sidebar__avatar">🏍️</div>
+        <div class="dash-sidebar__name" id="sidebarName">Loading...</div>
+        <div class="dash-sidebar__role">Rider</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="riderDashboard.html">🏠 Dashboard</a>
+        <a href="#" class="active">✏️ Edit Profile</a>
+      </nav>
+      <div class="dash-sidebar__logout">
+        <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="dash-main">
+      <h1>Rider Profile</h1>
+      <p class="dash-main__sub">Update your contact details and delivery area</p>
+
+      <div class="dash-section">
+        <form id="riderProfileForm" style="max-width: 600px;">
+          <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" id="fullName" placeholder="e.g. Juan Dela Cruz" />
+          </div>
+
+          <div class="form-group">
+            <label>Phone Number</label>
+            <input type="tel" id="phone" placeholder="e.g. 09123456789" />
+          </div>
+
+          <div class="form-group">
+            <label>Complete Address</label>
+            <input type="text" id="address" placeholder="e.g. 123 Rizal St, Los Baños, Laguna" />
+          </div>
+
+          <div class="form-group">
+            <label>Vehicle Type</label>
+            <select id="vehicleType">
+              <option value="motorcycle">Motorcycle</option>
+              <option value="bicycle">Bicycle</option>
+              <option value="tricycle">Tricycle</option>
+              <option value="car">Car</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>License Plate / Vehicle ID</label>
+            <input type="text" id="vehicleId" placeholder="e.g. AB 1234" />
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" class="btn-cancel" onclick="location.href='riderDashboard.html'">Cancel</button>
+            <button type="submit" class="btn-primary" style="flex:1;">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    // Load current profile
+    async function loadProfile() {
+      if (!window.LFAPI || !LFAPI.available()) {
+        // Mock data
+        document.getElementById('fullName').value = 'Rider Juan';
+        document.getElementById('phone').value = '09123456789';
+        document.getElementById('address').value = '123 Rizal St, Los Baños, Laguna';
+        document.getElementById('vehicleType').value = 'motorcycle';
+        document.getElementById('vehicleId').value = 'MC 1234';
+        document.getElementById('sidebarName').textContent = 'Rider Juan';
+        return;
+      }
+
+      try {
+        const res = await LFAPI.auth.me();
+        if (res.ok && res.user) {
+          const user = res.user;
+          const fullName = (user.first_name + ' ' + user.last_name).trim();
+          document.getElementById('fullName').value = fullName;
+          document.getElementById('phone').value = user.phone || '';
+          document.getElementById('address').value = user.address || '';
+          if (user.vehicle_type) {
+            document.getElementById('vehicleType').value = user.vehicle_type;
+          }
+          if (user.vehicle_id) {
+            document.getElementById('vehicleId').value = user.vehicle_id;
+          }
+          document.getElementById('sidebarName').textContent = fullName;
+        }
+      } catch (e) {
+        console.error('Failed to load profile:', e);
+      }
+    }
+
+    // Save profile
+    document.getElementById('riderProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const fullName = document.getElementById('fullName').value.trim();
+      const [first, ...lastParts] = fullName.split(' ');
+      const last_name = lastParts.join(' ');
+      const first_name = first || '';
+
+      const data = {
+        first_name,
+        last_name,
+        phone: document.getElementById('phone').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        vehicle_type: document.getElementById('vehicleType').value,
+        vehicle_id: document.getElementById('vehicleId').value.trim()
+      };
+
+      if (!window.LFAPI || !LFAPI.available()) {
+        alert('Profile saved! (mock mode)');
+        location.href = 'riderDashboard.html';
+        return;
+      }
+
+      try {
+        const res = await LFAPI.auth.updateProfile(data);
+        if (res.ok) {
+          alert('Profile saved successfully!');
+          location.href = 'riderDashboard.html';
+        }
+      } catch (e) {
+        alert('Failed to save profile: ' + (e.data?.error || e.message));
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', loadProfile);
+  </script>
+</body>
+</html>

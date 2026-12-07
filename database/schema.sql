@@ -13,6 +13,8 @@ USE lagunafinds;
 SET FOREIGN_KEY_CHECKS = 0;
 
 DROP TABLE IF EXISTS reviews;
+DROP TABLE IF EXISTS notifications;
+DROP TABLE IF EXISTS wishlists;
 DROP TABLE IF EXISTS deliveries;
 DROP TABLE IF EXISTS order_items;
 DROP TABLE IF EXISTS orders;
@@ -196,6 +198,43 @@ CREATE TABLE reviews (
   FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
   FOREIGN KEY (user_id)    REFERENCES users(id)    ON DELETE CASCADE,
   FOREIGN KEY (order_id)   REFERENCES orders(id)   ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Wishlist / Save for Later
+-- ------------------------------------------------------------
+CREATE TABLE wishlists (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED DEFAULT NULL,
+  guest_token VARCHAR(64)  DEFAULT NULL,      -- para sa hindi naka-login
+  product_key VARCHAR(190) NOT NULL,          -- "name|town" o product_id kapag may products na
+  product_id  INT UNSIGNED DEFAULT NULL,
+  name        VARCHAR(160) NOT NULL,
+  town        VARCHAR(60)  DEFAULT NULL,
+  price       DECIMAL(10,2) DEFAULT NULL,
+  img         TEXT,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_guest (guest_token),
+  UNIQUE KEY uq_user_item (user_id, product_key),
+  UNIQUE KEY uq_guest_item (guest_token, product_key),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+  FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE SET NULL
+) ENGINE=InnoDB;
+
+-- ------------------------------------------------------------
+-- Notifications (per user, role-based feed)
+-- ------------------------------------------------------------
+CREATE TABLE notifications (
+  id          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id     INT UNSIGNED DEFAULT NULL,
+  role        ENUM('buyer','seller','rider','admin') NOT NULL,
+  title       VARCHAR(160) NOT NULL,
+  body        TEXT,
+  link        VARCHAR(255) DEFAULT NULL,
+  is_read     TINYINT(1) NOT NULL DEFAULT 0,
+  created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_user (user_id, is_read),
+  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------

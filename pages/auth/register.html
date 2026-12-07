@@ -179,7 +179,7 @@
     bar.style.background = strength > 0 ? colors[strength-1] : '';
   }
 
-  function handleRegister(e) {
+  async function handleRegister(e) {
     e.preventDefault();
     let valid = true;
 
@@ -223,6 +223,43 @@
 
     if (!valid) return;
 
+    // ===== REAL API REGISTER (kapag naka-serve sa http) =====
+    if (window.LFAPI && LFAPI.available()) {
+      const btn = document.getElementById('registerBtn');
+      btn.disabled = true;
+      btn.textContent = 'Creating account…';
+      try {
+        const res = await LFAPI.auth.register({
+          first_name: document.getElementById('firstName').value.trim(),
+          last_name:  document.getElementById('lastName').value.trim(),
+          email:      document.getElementById('email').value.trim(),
+          phone:      document.getElementById('phone').value.trim(),
+          password:   pass,
+          role:       currentRole,
+          municipality: document.getElementById('municipality').value
+        });
+        const u = res.user;
+        sessionStorage.setItem('lagunafinds_user', JSON.stringify({
+          name: u.name, email: u.email, role: u.role, loggedIn: true, id: u.id
+        }));
+        const dash = {
+          buyer: '../../pages/users/userDashboard.html',
+          seller: '../../pages/sellers/sellerDashboard.html',
+          rider: '../../pages/riders/riderDashboard.html',
+          admin: '../../pages/admin/dashboard.html'
+        };
+        alert('Account created! Welcome, ' + u.name + '!');
+        window.location.href = dash[u.role] || '../../index.html';
+        return;
+      } catch (err) {
+        btn.disabled = false;
+        btn.textContent = `Create ${currentRole.charAt(0).toUpperCase() + currentRole.slice(1)} Account`;
+        alert(err.message || 'Registration failed.');
+        return;
+      }
+    }
+
+    // ===== MOCK REGISTER (file:// fallback) =====
     // Stash the name so the login page can greet the user after sign-in
     sessionStorage.setItem('lagunafinds_pending_user', JSON.stringify({
       firstName: document.getElementById('firstName').value.trim(),
@@ -236,6 +273,7 @@
     window.location.href = 'login.html';
   }
 </script>
+<script src="../../scripts/api.js"></script>
 <script src="../../scripts/nav.js"></script>
 </body>
 </html>

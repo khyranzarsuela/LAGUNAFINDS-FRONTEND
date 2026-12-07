@@ -29,6 +29,7 @@
       </div>
       <nav class="dash-nav">
         <a href="#" class="active">🏠 Dashboard</a>
+        <a href="shop-profile.html">✏️ Edit Profile</a>
         <a href="#products">📦 My Products</a>
         <a href="#orders">🧾 Incoming Orders</a>
       </nav>
@@ -182,9 +183,8 @@
         </div>
         <div class="form-group">
           <label>Municipality</label>
-          <select>
-            <option>Paete</option><option>Los Baños</option><option>Bay</option>
-            <option>Lumban</option><option>Liliw</option><option>Sta. Cruz</option>
+          <select id="municipalitySelect">
+            <!-- Populated by JS -->
           </select>
         </div>
       </div>
@@ -206,19 +206,27 @@
     </div>
   </div>
 
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/municipalities.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/seller-dashboard.js"></script>
   <script>
-    function updateOrderStatus(sel, orderId) {
-      console.log('Order', orderId, 'updated to:', sel.value);
-      alert('Order #' + orderId + ' status updated to: ' + sel.value);
-    }
-    function submitProduct() {
-      alert('Product added! PHP will save it to the database.');
-      document.getElementById('addModal').classList.remove('show');
+    // Populate municipality dropdown
+    if (window.LAGUNA_MUNICIPALITIES) {
+      const select = document.getElementById('municipalitySelect');
+      if (select) {
+        LAGUNA_MUNICIPALITIES.forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.name;
+          opt.textContent = m.name;
+          select.appendChild(opt);
+        });
+      }
     }
     document.getElementById('addModal').addEventListener('click', function(e) {
       if (e.target === this) this.classList.remove('show');
     });
   </script>
-  <script src="../../scripts/nav.js"></script>
 </body>
 </html>

@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product Detail — LagunaFinds</title>
   <link rel="stylesheet" href="../styles/global-styles.css" />
+  <link rel="stylesheet" href="../styles/features.css" />
   <link rel="stylesheet" href="product-detail.css" />
 </head>
 <body>
@@ -175,6 +176,27 @@
         <div class="review-item__text">Pasalubong ng taon! Authentic Paete quality, maayos ang packaging, at dumating ng maaga. Will order again!</div>
         <div class="review-verified">✓ Verified Buyer</div>
       </div>
+
+      <!-- Write a Review (verified buyers only — mock gate) -->
+      <div class="review-form" id="reviewForm">
+        <h4 class="review-form__title">Write a Review</h4>
+        <p class="review-form__gate">🔒 Only buyers with a <strong>Delivered</strong> order can review — keeps reviews authentic.</p>
+        <div class="review-form__stars" id="reviewStars">
+          <button type="button" data-v="1">★</button><button type="button" data-v="2">★</button>
+          <button type="button" data-v="3">★</button><button type="button" data-v="4">★</button>
+          <button type="button" data-v="5">★</button>
+          <span id="starLabel">Tap to rate</span>
+        </div>
+        <textarea id="reviewText" rows="3" maxlength="500" placeholder="Share your experience with this product..."></textarea>
+        <div class="review-form__photo">
+          <label class="review-form__photo-btn">📷 Add Photo
+            <input type="file" id="reviewPhoto" accept="image/*" hidden />
+          </label>
+          <img id="reviewPhotoPreview" alt="" hidden />
+        </div>
+        <button class="review-form__submit" id="reviewSubmit" disabled>Submit Review</button>
+        <p class="review-form__note" id="reviewNote"></p>
+      </div>
     </div>
   </div>
 
@@ -187,8 +209,9 @@
     function handleAddToCart() {
       const qty = parseInt(document.getElementById('qtyInput').value) || 1;
       const name = document.querySelector('.product-info__name')?.textContent?.trim();
-      const town = document.querySelector('.product-info__town')?.textContent
-        ?.replace(/[📍\s·].*$/, '').trim() || '';
+      const townRaw = document.querySelector('.product-info__town')?.textContent || '';
+      const town = townRaw.replace(/^[^A-Za-zÀ-ÿ]*/, '').split('·')[0]
+        .replace(/,?\s*Laguna\.?$/i, '').trim();
       const priceText = document.querySelector('.product-info__price')?.textContent || '';
       const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
       const img = document.querySelector('.gallery__thumb-box')?.style.background || '';
@@ -198,10 +221,26 @@
         alert(`Added ${qty} × ${name} to your cart!`);
       }
     }
-    function toggleWish() {
+    async function toggleWish() {
       const btn = document.getElementById('wishBtn');
-      btn.classList.toggle('saved');
-      btn.textContent = btn.classList.contains('saved') ? '♥' : '♡';
+      const name = document.querySelector('.product-info__name')?.textContent?.trim() || 'Product';
+      const townRaw = document.querySelector('.product-info__town')?.textContent || '';
+      const town = townRaw.replace(/^[^A-Za-zÀ-ÿ]*/, '').split('·')[0]
+        .replace(/,?\s*Laguna\.?$/i, '').trim();
+      const priceText = document.querySelector('.product-info__price')?.textContent || '';
+      const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
+      const img = document.querySelector('.gallery__thumb-box')?.style.background || '';
+      const key = name + '|' + town;
+
+      if (window.LFWishlist) {
+        const wished = await LFWishlist.toggleWishItem({ key, name, town, price, img });
+        btn.classList.toggle('saved', wished);
+        btn.textContent = wished ? '♥' : '♡';
+        btn.title = wished ? 'Saved to Wishlist' : 'Save to Wishlist';
+      } else {
+        btn.classList.toggle('saved');
+        btn.textContent = btn.classList.contains('saved') ? '♥' : '♡';
+      }
     }
     function selectFulfillment(el) {
       document.querySelectorAll('.fulfillment-opt').forEach(o => o.classList.remove('selected'));
@@ -213,6 +252,81 @@
       document.getElementById('tab-' + id).classList.add('active');
       el.classList.add('active');
     }
+    // ===== REVIEW FORM (mock verified-buyer gate) =====
+    (function initReviewForm() {
+      const stars = document.getElementById('reviewStars');
+      const text = document.getElementById('reviewText');
+      const submit = document.getElementById('reviewSubmit');
+      const note = document.getElementById('reviewNote');
+      const photoInput = document.getElementById('reviewPhoto');
+      const photoPreview = document.getElementById('reviewPhotoPreview');
+      let rating = 0;
+
+      // Mock eligibility: pretend the demo buyer has a delivered order
+      // (in production: check orders table for status='delivered')
+      const eligible = true; // demo mode — flip to check LF.getOrders()
+
+      stars.querySelectorAll('button').forEach(btn => {
+        btn.addEventListener('click', () => {
+          rating = +btn.dataset.v;
+          stars.querySelectorAll('button').forEach(b => {
+            b.classList.toggle('on', +b.dataset.v <= rating);
+          });
+          document.getElementById('starLabel').textContent = rating + ' / 5 stars';
+          updateSubmit();
+        });
+      });
+      text.addEventListener('input', updateSubmit);
+
+      function updateSubmit() {
+        submit.disabled = !(eligible && rating > 0 && text.value.trim().length >= 10);
+      }
+
+      photoInput.addEventListener('change', () => {
+        const f = photoInput.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = e => {
+          photoPreview.src = e.target.result;
+          photoPreview.hidden = false;
+        };
+        reader.readAsDataURL(f);
+      });
+
+      submit.addEventListener('click', () => {
+        const name = 'You (Verified Buyer)';
+        const starsStr = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+        const photoHtml = photoPreview.src ? `<img src="${photoPreview.src}" alt="review photo" style="max-width:120px;border-radius:8px;margin-top:8px;display:block;" />` : '';
+        const item = document.createElement('div');
+        item.className = 'review-item';
+        item.innerHTML = `
+          <div class="review-item__header">
+            <span class="review-item__name">${name}</span>
+            <span class="review-item__date">Just now</span>
+          </div>
+          <div class="review-item__stars">${starsStr}</div>
+          <div class="review-item__text"></div>
+          ${photoHtml}
+          <div class="review-verified">✓ Verified Buyer</div>`;
+        item.querySelector('.review-item__text').textContent = text.value.trim();
+        // insert after the last existing review item, before the form
+        const form = document.getElementById('reviewForm');
+        form.parentNode.insertBefore(item, form);
+        note.textContent = 'Thanks! Your review is pending moderation.';
+        note.style.color = 'var(--color-secondary)';
+        rating = 0; text.value = ''; photoPreview.hidden = true; photoPreview.src = '';
+        photoInput.value = '';
+        stars.querySelectorAll('button').forEach(b => b.classList.remove('on'));
+        document.getElementById('starLabel').textContent = 'Tap to rate';
+        updateSubmit();
+      });
+
+      if (!eligible) {
+        submit.disabled = true;
+        note.textContent = 'You need a delivered order to review this product.';
+      }
+    })();
+
     document.querySelectorAll('.gallery__thumb').forEach(thumb => {
       thumb.addEventListener('click', function() {
         document.querySelectorAll('.gallery__thumb').forEach(t => t.classList.remove('active'));
@@ -222,5 +336,8 @@
   </script>
   <script src="../scripts/cart.js"></script>
   <script src="../scripts/nav.js"></script>
+  <script src="../scripts/mock-store.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/wishlist.js"></script>
 </body>
 </html>

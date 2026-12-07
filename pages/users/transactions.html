@@ -421,6 +421,14 @@
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
   <script>
+    (function() {
+      const current = location.pathname;
+      document.querySelectorAll('.navbar__links a').forEach(a => {
+        try { if (new URL(a.href).pathname === current) a.classList.add('nav--active'); } catch(e) {}
+      });
+    })();
+  </script>
+  <script>
     // Filter tabs
     document.querySelectorAll('.tx-tab').forEach(tab => {
       tab.addEventListener('click', function() {

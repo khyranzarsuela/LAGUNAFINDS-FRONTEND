@@ -29,6 +29,7 @@ const SHOP_DATA = {
       { name: 'Barong Tagalog (Hand-embroidered)', cat: 'barong',      price: 2800, badge: 'Best Seller', bg: 'linear-gradient(135deg,#9a7a9a,#c8a8c8)' },
       { name: 'Embroidered Table Runner',          cat: 'table-linens',price: 680,  badge: '',            bg: 'linear-gradient(135deg,#c8a0c0,#e8d0e4)' },
       { name: 'Filipiniana Dress (Custom)',        cat: 'filipiniana', price: 4500, badge: 'New',         bg: 'linear-gradient(135deg,#b88ab8,#d8b8d8)' },
+      { name: 'Terno Dress (Butterfly Sleeves)',   cat: 'filipiniana', price: 3800, badge: '',            bg: 'linear-gradient(135deg,#a080a0,#c8a8c8)' },
       { name: 'Embroidered Handkerchief Set',      cat: 'accessories', price: 320,  badge: 'Popular',     bg: 'linear-gradient(135deg,#d8c0d8,#f0e0f0)' },
       { name: 'Wedding Gown (Burdang Lumban)',     cat: 'filipiniana', price: 12000,badge: '',            bg: 'linear-gradient(135deg,#e0d0e0,#f8f0f8)' },
       { name: 'Embroidered Pillowcase Pair',       cat: 'table-linens',price: 850,  badge: '',            bg: 'linear-gradient(135deg,#c0a8c8,#e0c8e0)' },

@@ -5,138 +5,59 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Municipality — LagunaFinds</title>
   <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="municipality.css" />
+  <link rel="stylesheet" href="../styles/users-styles/municipality.css?v=2" />
 </head>
 <body>
 
-  <!-- ===== NAVBAR ===== -->
-  <nav class="navbar transparent" id="navbar">
-    <button class="navbar__hamburger" id="menuBtn" aria-label="Open menu">
-      <span></span>
-      <span></span>
-      <span></span>
-    </button>
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="users/shops.html">Store</a>
+      <a href="users/userShops.html">Store</a>
       <a href="catalog.html">Shop</a>
       <a href="auth/login.html">Login</a>
-      <a href="cart.html">Cart (<span id="cartCount">0</span>)</a>
+      <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <!-- ===== MUNICIPALITY HERO ===== -->
-  <section class="muni-hero" id="muniHero">
-    <div class="muni-hero__visual" id="muniHeroVisual">
-      <span class="muni-hero__initial" id="muniHeroInitial"></span>
-    </div>
-    <div class="muni-hero__overlay"></div>
-    <div class="muni-hero__content">
-      <a href="../index.html#municipalities" class="muni-hero__back">← All Municipalities</a>
-      <p class="muni-hero__label" id="muniHeroProduct"></p>
-      <h1 class="muni-hero__title" id="muniHeroName"></h1>
+  <section id="muniHero" style="padding:120px 40px 64px;color:#fff;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);">
+    <div style="max-width:1100px;margin:0 auto;">
+      <p style="font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.85;margin-bottom:8px;">Laguna Municipality Spotlight</p>
+      <h1 id="muniTitle" style="font-family:var(--font-serif);font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:10px;">Loading…</h1>
+      <p id="muniSig" style="font-size:1.05rem;opacity:0.92;"></p>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
+        <a id="muniShopAll" href="catalog.html" class="btn-secondary" style="padding:10px 22px;border-radius:4px;text-decoration:none;font-size:0.85rem;">Shop Town Products →</a>
+        <a href="../index.html#municipalities" style="padding:10px 22px;border:1.5px solid rgba(255,255,255,0.7);color:#fff;border-radius:4px;font-weight:600;text-decoration:none;font-size:0.85rem;">← All Towns</a>
+      </div>
     </div>
   </section>
 
-  <!-- ===== MAIN CONTENT ===== -->
-  <main class="muni-main">
+  <div style="max-width:1100px;margin:48px auto;padding:0 24px;">
+    <section id="muniHistoryBox" class="lf-card" style="padding:32px;margin-bottom:40px;display:none;">
+      <h2 style="font-family:var(--font-serif);margin-bottom:12px;color:var(--color-primary);">Heritage & History</h2>
+      <p id="muniHistoryText" style="line-height:1.8;color:var(--color-text);"></p>
+      <div id="muniChips" style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;"></div>
+    </section>
 
-    <!-- History & Heritage -->
-    <article class="muni-article">
-      <header class="muni-article__header">
-        <h2 class="muni-article__title" id="muniArticleTitle"></h2>
-      </header>
-
-      <p class="muni-section__body" id="muniHistory"></p>
-
-      <!-- ── Photo gallery placeholder ── -->
-      <div class="muni-gallery" id="muniGallery">
-        <div class="muni-gallery__slot muni-gallery__slot--main">
-          <span class="muni-gallery__hint">Photo coming soon</span>
-        </div>
-        <div class="muni-gallery__slot">
-          <span class="muni-gallery__hint">Photo coming soon</span>
-        </div>
-        <div class="muni-gallery__slot">
-          <span class="muni-gallery__hint">Photo coming soon</span>
-        </div>
+    <section style="margin-bottom:48px;">
+      <h2 id="muniProductsHeading" style="font-family:var(--font-serif);margin-bottom:20px;">Products</h2>
+      <div class="products-grid" id="muniProductsGrid">
+        <p style="color:var(--color-muted);">Loading products…</p>
       </div>
+    </section>
 
-      <!-- ── Extra content blocks (add more sections below as needed) ── -->
-      <div class="muni-extra" id="muniExtra">
-        <!-- Additional paragraphs / sections go here -->
-      </div>
-    </article>
+    <section id="muniShopsSection" style="margin-bottom:48px;display:none;">
+      <h2 id="muniShopsHeading" style="font-family:var(--font-serif);margin-bottom:20px;">Local Makers</h2>
+      <div id="muniShopsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;"></div>
+    </section>
+  </div>
 
-  </main>
-
-  <!-- ===== LOCAL SELLERS ===== -->
-  <section class="muni-sellers" id="muniSellers">
-    <div class="muni-sellers__header">
-      <p class="section-header__label">Local Sellers</p>
-      <h2 class="section-header__title">Shops from <span id="muniSellersName"></span></h2>
-      <p class="section-header__desc">Browse verified sellers and artisans from this municipality.</p>
-    </div>
-    <div class="muni-sellers__grid" id="muniSellersGrid"></div>
-  </section>
-
-  <!-- ===== OTHER MUNICIPALITIES ===== -->
-  <section class="muni-others">
-    <div class="muni-others__header">
-      <p class="section-header__label">Explore More</p>
-      <h2 class="section-header__title">Other Municipalities</h2>
-    </div>
-    <div class="municipalities-grid" id="muniOthersGrid"></div>
-  </section>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="footer__grid">
-      <div class="footer__col">
-        <div class="footer__brand">LagunaFinds</div>
-        <p class="footer__tagline">
-          Connecting you to the authentic products and heritage of Laguna province, one municipality at a time.
-        </p>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Explore</div>
-        <ul>
-          <li><a href="../index.html#municipalities">Municipalities</a></li>
-          <li><a href="catalog.html">All Products</a></li>
-          <li><a href="../index.html#history">History</a></li>
-          <li><a href="../index.html#about">About Laguna</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Account</div>
-        <ul>
-          <li><a href="users/userDashboard.html">My Dashboard</a></li>
-          <li><a href="auth/register.html">Register</a></li>
-          <li><a href="auth/login.html">Login</a></li>
-          <li><a href="users/userDashboard.html">Order History</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Sellers</div>
-        <ul>
-          <li><a href="sellers/sellerDashboard.html">Seller Dashboard</a></li>
-          <li><a href="sellers/sellerDashboard.html">Become a Seller</a></li>
-          <li><a href="riders/riderDashboard.html">Rider Dashboard</a></li>
-          <li><a href="auth/login.html">Contact Us</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© 2026 LagunaFinds. All rights reserved.</span>
-      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
-    </div>
-  </footer>
-
-  <!-- ===== SCRIPTS ===== -->
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
   <script src="../scripts/municipalities.js"></script>
   <script src="../scripts/cart.js"></script>
   <script src="../scripts/nav.js"></script>
+  <script src="../scripts/wishlist.js"></script>
   <script src="../scripts/municipality-page.js"></script>
-
 </body>
 </html>

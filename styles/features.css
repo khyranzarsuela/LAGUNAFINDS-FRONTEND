@@ -6,8 +6,9 @@
 
 /* --- Review form --- */
 .review-form {
-  margin-top: 28px; background: #fff; border: 1px solid rgba(26,74,94,0.1);
-  border-radius: 12px; padding: 20px 22px;
+  margin-top: 28px; background: #fff; border: var(--border-card, 1px solid rgba(26,74,94,0.08));
+  border-radius: var(--radius-card, 14px); padding: 24px;
+  box-shadow: var(--shadow-card, 0 4px 16px rgba(15, 38, 52, 0.07));
 }
 .review-form__title { font-family: var(--font-serif, Georgia, serif); font-size: 1.05rem; }
 .review-form__gate { font-size: 0.78rem; color: var(--color-muted, #5a7080); margin-top: 4px; }
@@ -31,18 +32,18 @@
 .review-form__photo-btn:hover { background: rgba(26,74,94,0.05); }
 .review-form__photo img { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; }
 .review-form__submit {
-  margin-top: 14px; background: var(--color-secondary, #2d6b4a); color: #fff; border: none;
+  margin-top: 14px; background: var(--color-secondary, #5CFF8A); color: var(--color-secondary-text, #0e2b1d); border: none;
   font-size: 0.85rem; font-weight: 700; padding: 11px 22px; border-radius: 8px; cursor: pointer;
   transition: background .25s ease;
 }
-.review-form__submit:hover:not(:disabled) { background: var(--color-primary, #1a4a5e); }
+.review-form__submit:hover:not(:disabled) { background: var(--color-secondary-hover, #B8FFCC); }
 .review-form__submit:disabled { opacity: 0.45; cursor: default; }
 .review-form__note { font-size: 0.75rem; margin-top: 8px; min-height: 1em; }
 
 /* --- Order stepper terminal states --- */
 .stepper--delivered {
   display: inline-flex; align-items: center; gap: 6px;
-  background: #e8f5ec; color: #2d6b4a; font-weight: 700; font-size: 0.82rem;
+  background: var(--color-secondary-hover, #B8FFCC); color: var(--color-secondary-text, #0e2b1d); font-weight: 700; font-size: 0.82rem;
   padding: 6px 14px; border-radius: 999px;
 }
 .stepper--cancelled {
@@ -54,8 +55,14 @@
 /* --- Admin low-stock alerts --- */
 .lowstock-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
 .lowstock-card {
-  background: #fff; border: 1px solid rgba(26,74,94,0.1); border-left: 4px solid #d64545;
-  border-radius: 10px; padding: 14px 16px;
+  background: #fff; border: var(--border-card, 1px solid rgba(26,74,94,0.08)); border-left: 4px solid #d64545;
+  border-radius: 12px; padding: 16px 18px;
+  box-shadow: var(--shadow-card, 0 4px 16px rgba(15, 38, 52, 0.07));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+.lowstock-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(15, 38, 52, 0.14));
 }
 .lowstock-card__name { font-weight: 700; font-size: 0.88rem; }
 .lowstock-card__meta { font-size: 0.74rem; color: var(--color-muted, #5a7080); margin-top: 2px; }

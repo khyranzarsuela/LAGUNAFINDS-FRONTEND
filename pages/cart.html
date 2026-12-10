@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Cart — LagunaFinds</title>
-  <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="cart.css" />
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/cart.css?v=2" />
 </head>
 <body>
 
@@ -13,8 +13,8 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="users/shops.html">Store</a>
-      <a href="auth/login.html">Account</a>
+      <a href="users/userShops.html">Store</a>
+      <a href="auth/login.html">Login</a>
       <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
@@ -25,69 +25,69 @@
   </div>
 
   <div class="cart-layout">
-
-    <!-- Cart Items -->
     <div class="cart-items" id="cartItems">
-      <p id="emptyCart" style="display:none; color: var(--color-muted); padding: 40px 0; text-align:center;">
-        Your cart is empty. <a href="catalog.html" style="color: var(--color-primary); font-weight:600;">Start shopping →</a>
-      </p>
+      <div id="emptyCart" class="cart-empty-card" style="display:none;">
+        <div class="cart-sidebar__empty-icon"><i data-icon="shopping-cart" data-size="28"></i></div>
+        <h3>Your cart is empty</h3>
+        <p>Explore authentic handcrafted and local products from across Laguna.</p>
+        <a href="catalog.html" class="btn-secondary" style="display:inline-block;padding:10px 24px;border-radius:10px;text-decoration:none;font-size:0.86rem;">Start Shopping →</a>
+      </div>
     </div>
 
-    <!-- Summary -->
     <div class="cart-summary">
       <h2>Order Summary</h2>
       <div class="summary-row"><span>Subtotal (<span id="itemCount">0</span> items)</span><span id="subtotal">₱ 0.00</span></div>
-      <div class="summary-row"><span>Delivery Fee</span><span>₱ 80.00</span></div>
-      <div class="summary-row"><span>Discount</span><span style="color:#3a8e5a;">— ₱ 0.00</span></div>
-      <div class="summary-row total"><span>Total</span><span id="grandtotal">₱ 1,650.00</span></div>
+      <div class="summary-row"><span>Estimated Delivery</span><span id="deliveryFee">₱ 0.00</span></div>
+      <div class="summary-row"><span>Discount</span><span id="discountAmt" style="color:#3a8e5a;">— ₱ 0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="grandtotal">₱ 0.00</span></div>
 
       <div class="coupon-row">
-        <input type="text" placeholder="Promo code" id="couponInput" />
-        <button onclick="applyCoupon()">Apply</button>
+        <input type="text" placeholder="Promo code (e.g. LAGUNA10)" id="couponInput" />
+        <button type="button" onclick="applyCoupon()">Apply</button>
       </div>
+      <div id="couponMsg" style="font-size:0.78rem;margin:-8px 0 12px;min-height:16px;"></div>
 
-      <button class="btn-checkout" onclick="location.href='checkout.html'">Proceed to Checkout</button>
+      <button class="btn-checkout" id="checkoutBtn" onclick="goCheckout()">Proceed to Checkout</button>
       <button class="btn-continue" onclick="location.href='catalog.html'">Continue Shopping</button>
-      <p class="secure-note">🔒 Secure checkout · Your info is protected</p>
+      <p class="secure-note"><i data-icon="lock" data-size="13"></i> Secure checkout · Your info is protected</p>
     </div>
-
   </div>
 
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
   <script src="../scripts/cart.js"></script>
   <script>
-    const peso = n => '₱ ' + n.toLocaleString('en-PH', {minimumFractionDigits: 2});
+    let appliedVoucher = null;
+    let appliedDiscount = 0;
+
+    function cssEscape(s) { return String(s ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'"); }
 
     function renderCart() {
       const cart = getCart();
       const wrap = document.getElementById('cartItems');
       const empty = document.getElementById('emptyCart');
-
-      // remove previously rendered items (keep emptyCart <p>)
       wrap.querySelectorAll('.cart-item').forEach(el => el.remove());
 
       const totalQty = cartTotalQty();
       empty.style.display = cart.length ? 'none' : 'block';
-      document.getElementById('cartSub').textContent =
-        `${totalQty} item${totalQty === 1 ? '' : 's'} from ${cart.length} different Laguna maker${cart.length === 1 ? '' : 's'}`;
+      document.getElementById('cartSub').textContent = `${totalQty} item${totalQty === 1 ? '' : 's'} (${cart.length} product${cart.length === 1 ? '' : 's'})`;
 
-      cart.forEach((item, idx) => {
+      cart.forEach(item => {
         const div = document.createElement('div');
         div.className = 'cart-item';
+        const bgStyle = item.img ? `background:${item.img};` : 'background:linear-gradient(135deg,#c8a87a,#e8d5b0);';
         div.innerHTML = `
-          <div class="cart-item__img">
-            <div class="cart-item__img-box" style="${item.img || ''}"></div>
-          </div>
+          <div class="cart-item__img"><div class="cart-item__img-box" style="${bgStyle}"></div></div>
           <div>
-            <div class="cart-item__town">${escapeHtml(item.town)}</div>
-            <div class="cart-item__name">${escapeHtml(item.name)}</div>
-            <div class="cart-item__price">${peso(item.price)} each</div>
+            <div class="cart-item__town">${LFAPI.esc(item.town || 'Laguna')}</div>
+            <div class="cart-item__name">${LFAPI.esc(item.name)}</div>
+            <div class="cart-item__price">${LFAPI.formatPeso(item.price)} each</div>
           </div>
           <div class="cart-item__right">
-            <div class="cart-item__total">${peso(item.price * item.qty)}</div>
+            <div class="cart-item__total">${LFAPI.formatPeso(item.price * item.qty)}</div>
             <div class="qty-ctrl">
               <button class="qty-btn" onclick="changeQty('${cssEscape(item.name)}',-1)">−</button>
-              <input class="qty-input" type="number" value="${item.qty}" min="1" max="99"
-                onchange="setQty('${cssEscape(item.name)}', this.value)" />
+              <input class="qty-input" type="number" value="${item.qty}" min="1" max="${item.stock || 99}" onchange="setQty('${cssEscape(item.name)}', this.value)" />
               <button class="qty-btn" onclick="changeQty('${cssEscape(item.name)}',1)">+</button>
             </div>
             <button class="remove-btn" onclick="removeItem('${cssEscape(item.name)}')">Remove</button>
@@ -95,50 +95,70 @@
         wrap.insertBefore(div, empty);
       });
 
+      document.getElementById('checkoutBtn').disabled = cart.length === 0;
       updateSummary();
     }
 
-    function escapeHtml(s) {
-      return String(s).replace(/[&<>"']/g, c =>
-        ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
-    // names may contain quotes — escape for use inside HTML attributes
-    function cssEscape(s) {
-      return String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
-    }
-
-    function changeQty(name, delta) {
-      const item = getCart().find(i => i.name === name);
-      if (item) setCartQty(name, item.qty + delta);
-      renderCart();
-    }
-
-    function setQty(name, value) {
-      setCartQty(name, Math.max(1, parseInt(value) || 1));
-      renderCart();
-    }
-
-    function removeItem(name) {
-      removeFromCart(name);
-      renderCart();
-    }
+    function changeQty(name, delta) { const item = getCart().find(i => i.name === name); if (item) setCartQty(name, item.qty + delta); renderCart(); revalidateVoucher(); }
+    function setQty(name, val) { setCartQty(name, Math.max(1, parseInt(val, 10) || 1)); renderCart(); revalidateVoucher(); }
+    function removeItem(name) { removeFromCart(name); renderCart(); revalidateVoucher(); }
 
     function updateSummary() {
       const sub = cartSubtotal();
       const qty = cartTotalQty();
+      const delivery = qty > 0 ? 80 : 0;
+      const disc = qty > 0 ? Math.min(sub, appliedDiscount) : 0;
       document.getElementById('itemCount').textContent = qty;
-      document.getElementById('subtotal').textContent = peso(sub);
-      document.getElementById('grandtotal').textContent = peso(sub + 80);
+      document.getElementById('subtotal').textContent = LFAPI.formatPeso(sub);
+      document.getElementById('deliveryFee').textContent = LFAPI.formatPeso(delivery);
+      document.getElementById('discountAmt').textContent = '— ' + LFAPI.formatPeso(disc);
+      document.getElementById('grandtotal').textContent = LFAPI.formatPeso(Math.max(0, sub + delivery - disc));
     }
 
-    function applyCoupon() {
+    async function revalidateVoucher() {
+      if (!appliedVoucher) return;
+      try {
+        const res = await LFAPI.vouchers.validate(appliedVoucher, cartSubtotal());
+        appliedDiscount = res.discount || 0;
+      } catch {
+        appliedVoucher = null; appliedDiscount = 0;
+        sessionStorage.removeItem('lagunafinds_voucher');
+        document.getElementById('couponMsg').textContent = '';
+      }
+      updateSummary();
+    }
+
+    async function applyCoupon() {
+      const msg = document.getElementById('couponMsg');
       const code = document.getElementById('couponInput').value.trim().toUpperCase();
-      if (code === 'LAGUNA10') alert('Promo code applied! 10% off.');
-      else alert('Invalid promo code.');
+      if (!code) { appliedVoucher = null; appliedDiscount = 0; sessionStorage.removeItem('lagunafinds_voucher'); msg.textContent = ''; updateSummary(); return; }
+      try {
+        const res = await LFAPI.vouchers.validate(code, cartSubtotal());
+        appliedVoucher = res.voucher.code;
+        appliedDiscount = res.discount;
+        sessionStorage.setItem('lagunafinds_voucher', appliedVoucher);
+        msg.style.color = 'var(--color-secondary-dark)';
+        msg.innerHTML = `${LFIcons.svg('check', 14)} ${LFAPI.esc(res.voucher.code)} applied (−${LFAPI.formatPeso(res.discount)})`;
+        updateSummary();
+      } catch (err) {
+        appliedVoucher = null; appliedDiscount = 0;
+        sessionStorage.removeItem('lagunafinds_voucher');
+        msg.style.color = '#a62626';
+        msg.textContent = err.message || 'Invalid promo code.';
+        updateSummary();
+      }
     }
 
-    renderCart();
+    function goCheckout() { if (getCart().length) location.href = 'checkout.html'; }
+    window.addEventListener('lf:cart-updated', renderCart);
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      renderCart();
+      await syncCartWithServer();
+      renderCart();
+      const saved = sessionStorage.getItem('lagunafinds_voucher');
+      if (saved && getCart().length) { document.getElementById('couponInput').value = saved; applyCoupon(); }
+    });
   </script>
   <script src="../scripts/nav.js"></script>
 </body>

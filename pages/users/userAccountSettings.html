@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Account Settings — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
+  <style>
+    .acct-wrap {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 108px 24px 72px;
+    }
+    .acct-header {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+    .acct-avatar-lg {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #1a4a5e, #2d6b4a);
+      color: #fff;
+      font-weight: 700;
+      font-size: 1.35rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      flex-shrink: 0;
+      box-shadow: 0 6px 18px rgba(26,74,94,0.18);
+    }
+    .acct-avatar-lg::after {
+      content: '';
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #10b981;
+      border: 2.5px solid #fff;
+    }
+    .acct-header h1 {
+      font-family: var(--font-serif);
+      font-size: 1.85rem;
+      margin: 0 0 4px;
+      color: var(--color-text);
+    }
+    .acct-header p {
+      font-size: 0.88rem;
+      color: var(--color-muted);
+      margin: 0;
+    }
+    .acct-card {
+      background: #fff;
+      border-radius: var(--radius-card, 14px);
+      border: 1px solid rgba(26,74,94,0.08);
+      box-shadow: var(--shadow-card, 0 8px 24px rgba(15,40,54,0.07));
+      padding: 28px 30px;
+      margin-bottom: 24px;
+    }
+    .acct-card__head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid rgba(26,74,94,0.08);
+    }
+    .acct-card__icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: #e6fff0;
+      color: #15803d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .acct-card__title {
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      margin: 0 0 2px;
+      color: var(--color-text);
+    }
+    .acct-card__sub {
+      font-size: 0.8rem;
+      color: var(--color-muted);
+      margin: 0;
+    }
+    .acct-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .acct-field {
+      margin-bottom: 16px;
+    }
+    .acct-field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--color-muted);
+      margin-bottom: 6px;
+    }
+    .acct-field input,
+    .acct-field select,
+    .acct-field textarea {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #d2e0e6;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      font-family: inherit;
+      color: var(--color-text);
+      background: #fff;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+    .acct-field input:focus,
+    .acct-field select:focus,
+    .acct-field textarea:focus {
+      outline: none;
+      border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(26,74,94,0.1);
+    }
+    .acct-field input[readonly] {
+      background: #f4f8fa;
+      color: var(--color-muted);
+      cursor: not-allowed;
+    }
+    .acct-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-top: 8px;
+    }
+    .acct-btn {
+      padding: 11px 24px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: background 0.2s, transform 0.15s;
+    }
+    .acct-btn:active { transform: translateY(1px); }
+    .acct-status {
+      font-size: 0.82rem;
+      font-weight: 600;
+      display: none;
+    }
+    .acct-status.ok { color: #15803d; display: inline-flex; align-items: center; gap: 5px; }
+    .acct-status.err { color: #c0392b; display: inline-flex; align-items: center; gap: 5px; }
+    @media (max-width: 640px) {
+      .acct-grid { grid-template-columns: 1fr; }
+      .acct-card { padding: 22px 18px; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar scrolled" data-user-nav="clean">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../cart.html">Cart (<span id="cartCount">0</span>)</a>
+    </div>
+  </nav>
+
+  <main class="acct-wrap">
+    <div class="acct-header" style="justify-content:space-between;flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:18px;">
+        <div class="acct-avatar-lg" id="acctAvatar">LF</div>
+        <div>
+          <h1 id="acctHeading">Account Settings</h1>
+          <p id="acctSub">Manage your personal details, contact info, and password.</p>
+        </div>
+      </div>
+      <a id="backDashLink" href="userDashboard.html" style="font-size:0.82rem;font-weight:600;color:var(--color-primary);padding:8px 14px;border:1.5px solid rgba(26,74,94,0.2);border-radius:8px;white-space:nowrap;">← Back to Dashboard</a>
+    </div>
+
+    <!-- Personal Info Form -->
+    <section class="acct-card">
+      <div class="acct-card__head">
+        <div class="acct-card__icon"><i data-icon="user" data-size="20"></i></div>
+        <div>
+          <h2 class="acct-card__title">Personal Information</h2>
+          <p class="acct-card__sub">Update your name, email, phone number, and default Laguna address</p>
+        </div>
+      </div>
+
+      <form id="profileForm">
+        <div class="acct-grid">
+          <div class="acct-field">
+            <label for="firstName">First Name</label>
+            <input type="text" id="firstName" required />
+          </div>
+          <div class="acct-field">
+            <label for="lastName">Last Name</label>
+            <input type="text" id="lastName" required />
+          </div>
+        </div>
+
+        <div class="acct-grid">
+          <div class="acct-field">
+            <label for="usernameField">Username</label>
+            <input type="text" id="usernameField" readonly />
+          </div>
+          <div class="acct-field">
+            <label for="emailField">Email Address</label>
+            <input type="email" id="emailField" required />
+          </div>
+        </div>
+
+        <div class="acct-grid">
+          <div class="acct-field">
+            <label for="phoneField">Phone Number</label>
+            <input type="tel" id="phoneField" placeholder="09XX XXX XXXX" />
+          </div>
+          <div class="acct-field">
+            <label for="muniSelect">Municipality</label>
+            <select id="muniSelect">
+              <option value="">Select Municipality</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="acct-field">
+          <label for="addressField">Default Address</label>
+          <textarea id="addressField" rows="2" placeholder="House/Unit, Street, Barangay, Laguna"></textarea>
+        </div>
+
+        <div class="acct-actions">
+          <button type="submit" class="acct-btn btn-secondary" id="saveProfileBtn">
+            <i data-icon="check" data-size="16"></i> Save Changes
+          </button>
+          <span class="acct-status" id="profileStatus"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- Security / Password Form -->
+    <section class="acct-card">
+      <div class="acct-card__head">
+        <div class="acct-card__icon"><i data-icon="lock" data-size="20"></i></div>
+        <div>
+          <h2 class="acct-card__title">Password & Security</h2>
+          <p class="acct-card__sub">Use at least 8 characters with both letters and numbers</p>
+        </div>
+      </div>
+
+      <form id="passwordForm">
+        <div class="acct-field">
+          <label for="currentPass">Current Password</label>
+          <input type="password" id="currentPass" autocomplete="current-password" required />
+        </div>
+        <div class="acct-grid">
+          <div class="acct-field">
+            <label for="newPass">New Password</label>
+            <input type="password" id="newPass" autocomplete="new-password" minlength="8" required />
+          </div>
+          <div class="acct-field">
+            <label for="confirmPass">Confirm New Password</label>
+            <input type="password" id="confirmPass" autocomplete="new-password" minlength="8" required />
+          </div>
+        </div>
+
+        <div class="acct-actions">
+          <button type="submit" class="acct-btn btn-secondary" id="savePassBtn">
+            <i data-icon="shield" data-size="16"></i> Update Password
+          </button>
+          <span class="acct-status" id="passStatus"></span>
+        </div>
+      </form>
+    </section>
+  </main>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    function getInitials(u) {
+      const a = (u.first_name || u.name || 'L').trim()[0] || 'L';
+      const b = (u.last_name || '').trim()[0] || (u.name || '').trim().split(/\s+/)[1]?.[0] || '';
+      return (a + b).toUpperCase();
+    }
+
+    function setStatus(el, ok, msg) {
+      el.className = 'acct-status ' + (ok ? 'ok' : 'err');
+      el.innerHTML = (window.LFIcons ? LFIcons.svg(ok ? 'check-circle' : 'alert-triangle', 15) : '') + ' ' + LFAPI.esc(msg);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth();
+      if (!user) return;
+      const backEl = document.getElementById('backDashLink');
+      if (backEl) backEl.href = LFAPI.dashboardUrl(user.role_id);
+
+      const muniSelect = document.getElementById('muniSelect');
+      try {
+        const mRes = await LFAPI.municipalities.list();
+        (mRes.municipalities || []).forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id;
+          opt.textContent = m.name;
+          muniSelect.appendChild(opt);
+        });
+      } catch {}
+
+      function populate(u) {
+        document.getElementById('acctAvatar').textContent = getInitials(u);
+        document.getElementById('acctHeading').textContent = u.name || 'Account Settings';
+        document.getElementById('acctSub').textContent = `${u.role_name || 'Member'} · ${u.email || ''}`;
+        document.getElementById('firstName').value = u.first_name || '';
+        document.getElementById('lastName').value = u.last_name || '';
+        document.getElementById('usernameField').value = u.username || '';
+        document.getElementById('emailField').value = u.email || '';
+        document.getElementById('phoneField').value = u.phone || '';
+        document.getElementById('addressField').value = u.address || '';
+        if (u.municipality_id) muniSelect.value = String(u.municipality_id);
+      }
+
+      populate(user);
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('profileStatus');
+        const btn = document.getElementById('saveProfileBtn');
+        btn.disabled = true;
+        try {
+          const res = await LFAPI.auth.updateProfile({
+            first_name: document.getElementById('firstName').value.trim(),
+            last_name: document.getElementById('lastName').value.trim(),
+            email: document.getElementById('emailField').value.trim(),
+            phone: document.getElementById('phoneField').value.trim(),
+            municipality_id: parseInt(muniSelect.value, 10) || 0,
+            address: document.getElementById('addressField').value.trim()
+          });
+          if (res.ok && res.user) {
+            LFAPI.syncSessionUser(res.user);
+            populate(res.user);
+            setStatus(status, true, 'Profile updated successfully.');
+            if (window.LFNavRefresh) window.LFNavRefresh(res.user);
+          }
+        } catch (err) {
+          setStatus(status, false, err.message || 'Could not update profile.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      document.getElementById('passwordForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const status = document.getElementById('passStatus');
+        const current_password = document.getElementById('currentPass').value;
+        const new_password = document.getElementById('newPass').value;
+        const confirm = document.getElementById('confirmPass').value;
+        if (new_password !== confirm) {
+          setStatus(status, false, 'New passwords do not match.');
+          return;
+        }
+        const btn = document.getElementById('savePassBtn');
+        btn.disabled = true;
+        try {
+          await LFAPI.auth.changePassword({ current_password, new_password });
+          document.getElementById('passwordForm').reset();
+          setStatus(status, true, 'Password updated successfully.');
+        } catch (err) {
+          setStatus(status, false, err.message || 'Failed to update password.');
+        } finally {
+          btn.disabled = false;
+        }
+      });
+    });
+  </script>
+</body>
+</html>

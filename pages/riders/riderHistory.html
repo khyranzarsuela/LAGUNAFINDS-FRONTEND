@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Delivery History — Rider · LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../../styles/riders-styles/riderDashboard.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions"></div>
+  </nav>
+
+  <div class="dash-layout">
+    <div class="dash-main">
+      <h1>Completed Deliveries</h1>
+      <p class="dash-main__sub" id="riderSub">Your completed delivery logs and earnings</p>
+
+      <div class="stats-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="check-circle" data-size="22"></i></div><div class="stat-card__num" id="statDone">0</div><div class="stat-card__label">Completed Today</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="calendar" data-size="22"></i></div><div class="stat-card__num" id="statMonth">0</div><div class="stat-card__label">This Month</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="banknote" data-size="22"></i></div><div class="stat-card__num" id="statEarnings">₱0</div><div class="stat-card__label">Total Earnings</div></div>
+      </div>
+
+      <div class="dash-section">
+        <div class="dash-section__header">
+          <div class="dash-section__title">Delivery History</div>
+          <input type="text" id="historySearch" oninput="LFRider.filterHistory()" placeholder="Search order #, buyer, or town..." style="padding:8px 14px;border:1.5px solid #d0dde2;border-radius:9px;background:#fff;font-size:0.82rem;width:260px;" />
+        </div>
+        <div id="historyList"><p style="color:var(--color-muted);">Loading completed deliveries…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/rider-pages.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => LFRider.init('history'));
+  </script>
+</body>
+</html>

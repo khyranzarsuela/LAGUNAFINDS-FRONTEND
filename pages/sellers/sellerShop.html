@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shop Storefront — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/sellers-styles/shop.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../users/userShops.html">All Shops</a>
+      <a href="../auth/login.html">Login</a>
+      <a href="../cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <section class="shop-banner">
+    <div class="shop-banner__bg"></div>
+    <div class="shop-banner__overlay"></div>
+    <div class="shop-banner__content">
+      <div class="shop-banner__main">
+        <div class="shop-banner__avatar"><i data-icon="store" data-size="34"></i></div>
+        <div class="shop-banner__info">
+          <div class="shop-banner__meta">
+            <span class="shop-banner__badge">Verified Maker</span>
+            <span class="shop-banner__location" id="shopLocation"><i data-icon="map-pin" data-size="14"></i> Laguna</span>
+          </div>
+          <h1 class="shop-banner__name" id="shopName">Loading shop…</h1>
+          <p class="shop-banner__tagline" id="shopTagline"></p>
+          <div class="shop-banner__stats">
+            <div class="shop-banner__stat">
+              <strong class="shop-banner__stat-num" id="shopProducts">0</strong>
+              <span class="shop-banner__stat-label">Products</span>
+            </div>
+            <div class="shop-banner__stat">
+              <strong class="shop-banner__stat-num" id="shopRating">0.0</strong>
+              <span class="shop-banner__stat-label">Rating</span>
+            </div>
+            <div class="shop-banner__stat">
+              <strong class="shop-banner__stat-num" id="shopJoined">—</strong>
+              <span class="shop-banner__stat-label">Joined</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="shop-layout">
+    <aside class="shop-sidebar">
+      <div class="shop-sidebar__card">
+        <div class="shop-sidebar__section">
+          <div class="shop-sidebar__title">About This Maker</div>
+          <p class="shop-sidebar__body" id="shopAbout">Loading maker details…</p>
+        </div>
+        <div class="shop-sidebar__section" style="margin-bottom:0;">
+          <div class="shop-sidebar__title">Store Info</div>
+          <ul class="shop-sidebar__details">
+            <li><i data-icon="map-pin" data-size="16"></i><div><span class="shop-detail-label">Location</span><strong id="shopDetailLocation">—</strong></div></li>
+            <li><i data-icon="store" data-size="16"></i><div><span class="shop-detail-label">Pickup Address</span><strong id="shopPickup">—</strong></div></li>
+          </ul>
+        </div>
+      </div>
+    </aside>
+
+    <main class="shop-main">
+      <div class="shop-cats-bar">
+        <span class="shop-cats-bar__label">Categories</span>
+        <div class="shop-cats" id="shopCats"></div>
+      </div>
+      <div class="catalog-grid" id="shopGrid">
+        <p style="color:var(--color-muted);">Loading products…</p>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/wishlist.js"></script>
+  <script>
+    let allProducts = [];
+
+    function renderShopProducts(list) {
+      const grid = document.getElementById('shopGrid');
+      if (!list.length) {
+        grid.innerHTML = '<p style="color:var(--color-muted);">No products in this category yet.</p>';
+        return;
+      }
+      grid.innerHTML = list.map(p => {
+        const bgStyle = p.image_url
+          ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
+          : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+        return `
+          <div class="product-card" data-id="${p.id}" onclick="location.href='../product-detail.html?id=${p.id}'">
+            <div class="product-card__img-wrap" style="${bgStyle}">
+              ${p.badge ? `<span class="product-card__badge">${LFAPI.esc(p.badge)}</span>` : ''}
+              <div class="product-card__quick-add" data-id="${p.id}">Add to Cart</div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">${LFAPI.esc(p.municipality_name)}</span>
+              <div class="product-card__name">${LFAPI.esc(p.name)}</div>
+              <div class="product-card__price">${LFAPI.formatPeso(p.price)}</div>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.product-card__quick-add').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const p = allProducts.find(x => x.id === Number(this.dataset.id));
+          if (!p) return;
+          addToCart({
+            id: p.id, product_id: p.id, name: p.name, town: p.municipality_name, price: Number(p.price),
+            img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+          });
+          this.innerHTML = LFIcons.svg('check', 14) + ' Added';
+          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
+        });
+      });
+
+      if (window.LFWishlist) LFWishlist.enhanceCards();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      let sellerId = parseInt(params.get('id') || '0', 10);
+      const muni = params.get('municipality') || '';
+
+      try {
+        if (!sellerId) {
+          const listRes = await LFAPI.shops.list(muni ? { municipality: muni } : {});
+          sellerId = listRes.shops?.[0]?.id || 0;
+        }
+        if (!sellerId) {
+          document.getElementById('shopName').textContent = 'Shop not found';
+          document.getElementById('shopGrid').innerHTML = '<p style="color:var(--color-muted);">No verified shop available.</p>';
+          return;
+        }
+
+        const res = await LFAPI.shops.get(sellerId);
+        const shop = res.shop;
+        allProducts = res.products || [];
+
+        document.title = `${shop.shop_name} — LagunaFinds`;
+        document.getElementById('shopLocation').innerHTML = `${LFIcons.svg('map-pin', 14)} ${LFAPI.esc(shop.municipality_name || 'Laguna')}`;
+        document.getElementById('shopName').textContent = shop.shop_name;
+        document.getElementById('shopTagline').textContent = shop.maker_story || '';
+        document.getElementById('shopProducts').textContent = shop.product_count;
+        document.getElementById('shopRating').innerHTML = `${Number(shop.avg_rating || 0).toFixed(1)} ${LFIcons.svg('star-filled', 14, 'lf-star--on')}`;
+        document.getElementById('shopJoined').textContent = shop.joined || '2026';
+        document.getElementById('shopAbout').textContent = shop.maker_story || 'Verified LagunaFinds seller.';
+        document.getElementById('shopDetailLocation').textContent = shop.municipality_name || 'Laguna';
+        document.getElementById('shopPickup').textContent = shop.pickup_address || 'Available upon confirmation';
+
+        const catsEl = document.getElementById('shopCats');
+        (shop.categories || ['All']).forEach((cat, idx) => {
+          const btn = document.createElement('button');
+          btn.className = 'shop-cat-btn' + (idx === 0 ? ' active' : '');
+          btn.textContent = cat;
+          btn.onclick = () => {
+            catsEl.querySelectorAll('.shop-cat-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderShopProducts(cat === 'All' ? allProducts : allProducts.filter(p => (p.category || '').toLowerCase() === cat.toLowerCase()));
+          };
+          catsEl.appendChild(btn);
+        });
+
+        renderShopProducts(allProducts);
+      } catch (err) {
+        document.getElementById('shopName').textContent = err.message || 'Shop not found';
+      }
+    });
+  </script>
+</body>
+</html>

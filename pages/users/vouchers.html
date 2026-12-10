@@ -5,393 +5,58 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>My Vouchers — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
-  <link rel="stylesheet" href="userDashboard.css" />
-  <style>
-    /* ===== VOUCHERS PAGE ===== */
-    body { background: var(--color-bg); }
-
-    .vc-page-header {
-      background: var(--color-primary);
-      color: var(--color-white);
-      padding: 84px 24px 36px;
-    }
-
-    .vc-page-header__inner {
-      max-width: 1080px;
-      margin: 0 auto;
-    }
-
-    .vc-breadcrumb {
-      font-size: 0.75rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0.7;
-      margin-bottom: 10px;
-    }
-
-    .vc-breadcrumb a { color: var(--color-white); text-decoration: none; }
-    .vc-breadcrumb a:hover { text-decoration: underline; }
-    .vc-breadcrumb span { opacity: 0.5; margin: 0 6px; }
-
-    .vc-page-header__title {
-      font-family: var(--font-serif);
-      font-size: 2.6rem;
-      font-weight: 700;
-      letter-spacing: 0.04em;
-      line-height: 1.1;
-    }
-
-    .vc-page-header__sub {
-      font-size: 0.85rem;
-      opacity: 0.75;
-      margin-top: 8px;
-    }
-
-    /* ===== LAYOUT ===== */
-    .vc-section {
-      max-width: 1080px;
-      margin: 0 auto;
-      padding: 36px 24px 64px;
-    }
-
-    .vc-back {
-      display: inline-block;
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--color-primary);
-      text-decoration: none;
-      letter-spacing: 0.04em;
-      margin-bottom: 24px;
-    }
-
-    .vc-back:hover { text-decoration: underline; }
-
-    .vc-section__title {
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: var(--color-primary);
-      margin: 28px 0 14px;
-    }
-
-    .vc-list {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      margin-bottom: 8px;
-    }
-
-    /* ===== VOUCHER TICKET ===== */
-    .vc-ticket {
-      background: var(--color-white);
-      border: 1.5px solid #d8e4e8;
-      border-radius: 6px;
-      display: flex;
-      align-items: center;
-      overflow: hidden;
-    }
-
-    .vc-ticket--used {
-      opacity: 0.55;
-      filter: grayscale(0.4);
-    }
-
-    .vc-ticket__left {
-      color: var(--color-white);
-      padding: 20px 24px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-      min-width: 96px;
-      text-align: center;
-    }
-
-    .vc-ticket__left--teal { background: var(--color-primary); }
-    .vc-ticket__left--blue { background: #3a5a8c; }
-    .vc-ticket__left--gold { background: #b08a3a; }
-    .vc-ticket__left--green { background: var(--color-accent); }
-
-    .vc-ticket__amount {
-      font-family: var(--font-serif);
-      font-size: 1.5rem;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .vc-ticket__type {
-      font-size: 0.65rem;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      opacity: 0.75;
-      margin-top: 4px;
-    }
-
-    .vc-ticket__divider {
-      width: 2px;
-      align-self: stretch;
-      border-left: 2px dashed #d8e4e8;
-      margin: 0 2px;
-    }
-
-    .vc-ticket__right {
-      flex: 1;
-      padding: 14px 16px;
-      min-width: 0;
-    }
-
-    .vc-ticket__name {
-      font-weight: 700;
-      font-size: 0.88rem;
-      margin-bottom: 2px;
-    }
-
-    .vc-ticket__code {
-      font-size: 0.8rem;
-      color: var(--color-primary);
-      font-weight: 700;
-      letter-spacing: 0.1em;
-      margin-bottom: 4px;
-    }
-
-    .vc-ticket__desc {
-      font-size: 0.75rem;
-      color: var(--color-muted);
-      margin-bottom: 4px;
-    }
-
-    .vc-ticket__expiry {
-      font-size: 0.7rem;
-      color: var(--color-muted);
-    }
-
-    .vc-ticket__use {
-      margin-right: 20px;
-      padding: 9px 22px;
-      background: var(--color-primary);
-      color: var(--color-white);
-      border: none;
-      border-radius: 3px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-      letter-spacing: 0.04em;
-      white-space: nowrap;
-      transition: background var(--transition);
-    }
-
-    .vc-ticket__use:hover { background: #133a4a; }
-
-    .vc-ticket__used-label {
-      margin-right: 20px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--color-muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
-
-    /* ===== RESPONSIVE ===== */
-    @media (max-width: 720px) {
-      .vc-ticket { flex-wrap: wrap; }
-      .vc-ticket__left { width: 100%; padding: 14px; flex-direction: row; gap: 8px; }
-      .vc-ticket__divider { width: 100%; height: 0; border-left: none; border-top: 2px dashed #d8e4e8; margin: 0; }
-      .vc-ticket__use, .vc-ticket__used-label { margin: 0 16px 14px; }
-      .vc-ticket__right { padding-bottom: 6px; }
-    }
-  </style>
+  <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
 </head>
 <body>
 
-  <!-- ===== NAVBAR ===== -->
-  <nav class="navbar scrolled" id="navbar">
+  <nav class="navbar scrolled" data-user-nav="clean">
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="../users/shops.html">Store</a>
-      <a href="../cart.html">Cart (<span id="cartCount">0</span>)</a>
-      <a href="../users/userDashboard.html">My Account</a>
+      <a href="../cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <!-- ===== PAGE HEADER ===== -->
-  <header class="vc-page-header">
-    <div class="vc-page-header__inner">
-      <div class="vc-breadcrumb">
-        <a href="../users/userDashboard.html">My Account</a><span>→</span>My Vouchers
-      </div>
-      <h1 class="vc-page-header__title">My Vouchers</h1>
-      <p class="vc-page-header__sub">Save more on every Laguna find.</p>
-    </div>
-  </header>
+  <div style="padding:110px 24px 64px;max-width:1050px;margin:0 auto;">
+    <h1 style="font-family:var(--font-serif);margin-bottom:6px;">My Vouchers</h1>
+    <p style="color:var(--color-muted);margin-bottom:28px;">Active promo codes from the database — click to apply directly to your cart</p>
+    <div class="ud-promos" id="vouchersGrid"><p style="color:var(--color-muted);">Loading vouchers…</p></div>
+  </div>
 
-  <!-- ===== VOUCHERS ===== -->
-  <main class="vc-section">
-
-    <a href="userDashboard.html" class="vc-back">← Back to Dashboard</a>
-
-    <!-- Available -->
-    <h2 class="vc-section__title">🎟 Available Vouchers</h2>
-    <div class="vc-list">
-
-      <div class="vc-ticket">
-        <div class="vc-ticket__left vc-ticket__left--teal">
-          <div class="vc-ticket__amount">₱50</div>
-          <div class="vc-ticket__type">Off</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">Welcome Voucher</div>
-          <div class="vc-ticket__code">WELCOME50</div>
-          <div class="vc-ticket__desc">₱50 off on your first order from any Laguna shop</div>
-          <div class="vc-ticket__expiry">Expires Jan 15, 2027</div>
-        </div>
-        <button class="vc-ticket__use">Use Now</button>
-      </div>
-
-      <div class="vc-ticket">
-        <div class="vc-ticket__left vc-ticket__left--green">
-          <div class="vc-ticket__amount">20%</div>
-          <div class="vc-ticket__type">Off</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">Paete Woodcraft Promo</div>
-          <div class="vc-ticket__code">LAGUNA20</div>
-          <div class="vc-ticket__desc">20% off on all Paete woodcraft orders</div>
-          <div class="vc-ticket__expiry">Expires Dec 31, 2026</div>
-        </div>
-        <button class="vc-ticket__use">Use Now</button>
-      </div>
-
-      <div class="vc-ticket">
-        <div class="vc-ticket__left vc-ticket__left--gold">
-          <div class="vc-ticket__amount">15%</div>
-          <div class="vc-ticket__type">Off</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">Christmas Promo</div>
-          <div class="vc-ticket__code">PASKO15</div>
-          <div class="vc-ticket__desc">15% off Christmas parols &amp; holiday decor</div>
-          <div class="vc-ticket__expiry">Expires Dec 25, 2026</div>
-        </div>
-        <button class="vc-ticket__use">Use Now</button>
-      </div>
-
-      <div class="vc-ticket">
-        <div class="vc-ticket__left vc-ticket__left--blue">
-          <div class="vc-ticket__amount">FREE</div>
-          <div class="vc-ticket__type">Shipping</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">Free Shipping Voucher</div>
-          <div class="vc-ticket__code">FREESHIP</div>
-          <div class="vc-ticket__desc">Free delivery on orders ₱500 and above</div>
-          <div class="vc-ticket__expiry">Expires Feb 1, 2027</div>
-        </div>
-        <button class="vc-ticket__use">Use Now</button>
-      </div>
-
-    </div>
-
-    <!-- Used -->
-    <h2 class="vc-section__title">✔ Used Vouchers</h2>
-    <div class="vc-list">
-
-      <div class="vc-ticket vc-ticket--used">
-        <div class="vc-ticket__left vc-ticket__left--teal">
-          <div class="vc-ticket__amount">10%</div>
-          <div class="vc-ticket__type">Off</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">Lumban Embroidery Promo</div>
-          <div class="vc-ticket__code">LAGUNA10</div>
-          <div class="vc-ticket__desc">10% off on Lumban embroidered items</div>
-          <div class="vc-ticket__expiry">Used Nov 20, 2026</div>
-        </div>
-        <span class="vc-ticket__used-label">Used</span>
-      </div>
-
-      <div class="vc-ticket vc-ticket--used">
-        <div class="vc-ticket__left vc-ticket__left--gold">
-          <div class="vc-ticket__amount">25%</div>
-          <div class="vc-ticket__type">Off</div>
-        </div>
-        <div class="vc-ticket__divider"></div>
-        <div class="vc-ticket__right">
-          <div class="vc-ticket__name">November Flash Sale</div>
-          <div class="vc-ticket__code">NOV25</div>
-          <div class="vc-ticket__desc">25% off on selected products</div>
-          <div class="vc-ticket__expiry">Expired Nov 30, 2026</div>
-        </div>
-        <span class="vc-ticket__used-label">Expired</span>
-      </div>
-
-    </div>
-
-  </main>
-
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer">
-    <div class="footer__grid">
-      <div class="footer__col">
-        <div class="footer__brand">LagunaFinds</div>
-        <p class="footer__tagline">Connecting you to the authentic products and heritage of Laguna province, one municipality at a time.</p>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Explore</div>
-        <ul>
-          <li><a href="../../index.html#municipalities">Municipalities</a></li>
-          <li><a href="../catalog.html">All Products</a></li>
-          <li><a href="../../index.html#about">About Laguna</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Account</div>
-        <ul>
-          <li><a href="transactions.html">My Orders</a></li>
-          <li><a href="vouchers.html">My Vouchers</a></li>
-          <li><a href="../auth/login.html">Sign Out</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Sellers</div>
-        <ul>
-          <li><a href="../sellers/sellerDashboard.html">Seller Dashboard</a></li>
-          <li><a href="../auth/login.html">Contact Us</a></li>
-        </ul>
-      </div>
-    </div>
-    <div class="footer__bottom">
-      <span>© 2026 LagunaFinds. All rights reserved.</span>
-      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
-    </div>
-  </footer>
-
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
   <script>
-    (function() {
-      const current = location.pathname;
-      document.querySelectorAll('.navbar__links a').forEach(a => {
-        try { if (new URL(a.href).pathname === current) a.classList.add('nav--active'); } catch(e) {}
-      });
-    })();
-  </script>
-  <script>
-    // Use Now buttons
-    document.querySelectorAll('.vc-ticket__use').forEach(btn => {
-      btn.addEventListener('click', function() {
-        const code = this.closest('.vc-ticket').querySelector('.vc-ticket__code').textContent;
-        alert(`Voucher ${code} copied! Apply it at checkout.`);
-      });
+    function useVoucher(code, goCart) {
+      sessionStorage.setItem('lagunafinds_voucher', code);
+      navigator.clipboard?.writeText(code).catch(() => {});
+      if (goCart) location.href = '../cart.html';
+      else alert(`Voucher ${code} saved and copied! It will auto-apply in your Cart.`);
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('vouchersGrid');
+      try {
+        const res = await LFAPI.vouchers.list();
+        const list = res.vouchers || [];
+        grid.innerHTML = list.length
+          ? list.map((v, i) => `
+              <div class="ud-promo-card ${i % 3 === 0 ? 'ud-promo-card--green' : i % 3 === 1 ? 'ud-promo-card--blue' : 'ud-promo-card--gold'}">
+                <div class="ud-promo-card__tag">${v.discount_type === 'percent' ? v.discount_value + '% OFF' : '₱' + v.discount_value + ' OFF'}</div>
+                <div class="ud-promo-card__code">${LFAPI.esc(v.code)}</div>
+                <div class="ud-promo-card__desc">${LFAPI.esc(v.description)}</div>
+                <div class="ud-promo-card__expiry">${v.min_spend > 0 ? 'Min. spend ' + LFAPI.formatPeso(v.min_spend) : 'No minimum spend'}</div>
+                <div style="display:flex;gap:8px;margin-top:14px;">
+                  <button type="button" class="btn-secondary" onclick="useVoucher('${LFAPI.esc(v.code)}', false)" style="padding:7px 14px;border-radius:4px;font-size:0.78rem;">Apply Voucher</button>
+                  <button type="button" onclick="useVoucher('${LFAPI.esc(v.code)}', true)" style="padding:7px 14px;background:rgba(255,255,255,0.2);color:#fff;border:1px solid #fff;border-radius:4px;font-weight:600;font-size:0.78rem;cursor:pointer;">Go to Cart →</button>
+                </div>
+              </div>`).join('')
+          : '<p style="color:var(--color-muted);">No active vouchers right now.</p>';
+      } catch (err) {
+        grid.innerHTML = `<p style="color:#a62626;">${LFAPI.esc(err.message)}</p>`;
+      }
     });
   </script>
-
 </body>
 </html>

@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Edit Shop Profile — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/sellers-styles/sellerDashboard.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="sellerDashboard.html">Dashboard</a>
+      <a href="sellerShop.html">View Store</a>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <div class="dash-sidebar">
+      <div class="dash-sidebar__user">
+        <div class="dash-sidebar__avatar"><i data-icon="store" data-size="24"></i></div>
+        <div class="dash-sidebar__name" id="sidebarShopName">Loading…</div>
+        <div class="dash-sidebar__role">Seller</div>
+      </div>
+      <nav class="dash-nav">
+        <a href="sellerDashboard.html"><i data-icon="home" data-size="17"></i> Dashboard</a>
+        <a href="#" class="active"><i data-icon="edit" data-size="17"></i> Edit Profile</a>
+        <a href="sellerShop.html"><i data-icon="eye" data-size="17"></i> View Store</a>
+      </nav>
+      <div class="dash-sidebar__logout">
+        <button class="logout-btn" onclick="LFAPI.logout()">Sign Out</button>
+      </div>
+    </div>
+
+    <div class="dash-main">
+      <h1>Edit Shop Profile</h1>
+      <p class="dash-main__sub">Update your shop details and maker story</p>
+      <div class="dash-section">
+        <div class="profile-card">
+          <div class="profile-card__head">
+            <div class="profile-card__icon"><i data-icon="store" data-size="22"></i></div>
+            <div>
+              <div class="profile-card__title">Shop Details & Maker Story</div>
+              <div class="profile-card__sub">Visible to buyers on your public store page and product listings</div>
+            </div>
+          </div>
+          <form id="shopProfileForm">
+            <div class="form-row">
+              <div class="form-group"><label>Shop Name</label><input type="text" id="shopName" placeholder="e.g. Mang Arturo's Woodcraft" /></div>
+              <div class="form-group"><label>Municipality</label><select id="municipalitySelect"></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-group"><label>Pickup Address</label><input type="text" id="pickupAddress" placeholder="Street, Barangay, Town" /></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="09XX-XXX-XXXX" /></div>
+            </div>
+            <div class="form-group"><label>Maker Story</label><textarea id="makerStory" rows="5" placeholder="Tell buyers about your craft, heritage, and local products..."></textarea></div>
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" onclick="location.href='sellerDashboard.html'">Cancel</button>
+              <button type="submit" class="btn-primary" style="flex:1;">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.SELLER]);
+      if (!user) return;
+      document.querySelectorAll('a[href="sellerShop.html"]').forEach(a => {
+        a.href = `sellerShop.html?id=${user.id}`;
+      });
+
+      const select = document.getElementById('municipalitySelect');
+      try {
+        const mRes = await LFAPI.municipalities.list();
+        (mRes.municipalities || []).forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.id; opt.textContent = m.name;
+          select.appendChild(opt);
+        });
+      } catch {}
+
+      try {
+        const res = await LFAPI.shop.get();
+        if (res.ok && res.shop) {
+          const s = res.shop;
+          document.getElementById('shopName').value = s.shop_name || '';
+          document.getElementById('pickupAddress').value = s.pickup_address || '';
+          document.getElementById('phone').value = s.phone || '';
+          document.getElementById('makerStory').value = s.maker_story || '';
+          if (s.municipality_id) select.value = s.municipality_id;
+          document.getElementById('sidebarShopName').textContent = s.shop_name || s.name;
+        }
+      } catch {}
+    });
+
+    document.getElementById('shopProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        await LFAPI.shop.update({
+          shop_name: document.getElementById('shopName').value.trim(),
+          municipality_id: parseInt(document.getElementById('municipalitySelect').value, 10) || 0,
+          pickup_address: document.getElementById('pickupAddress').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          maker_story: document.getElementById('makerStory').value.trim()
+        });
+        alert('Shop profile saved!');
+        location.href = 'sellerDashboard.html';
+      } catch (err) {
+        alert(err.message || 'Failed to save profile.');
+      }
+    });
+  </script>
+</body>
+</html>

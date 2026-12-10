@@ -10,18 +10,15 @@
 <body>
 
 <div class="auth-page">
-
-  <!-- Left Visual -->
   <div class="auth-visual">
-    <img src="../../lagunabackground.jpg" alt="Laguna de Bay" />
+    <img src="../../pictures/lagunabackground.jpg" alt="Laguna de Bay" />
     <div class="auth-visual__overlay"></div>
     <div class="auth-visual__text">
       <h2>Join the<br>Laguna community.</h2>
-      <p>Register as a Buyer, Seller, or Rider and be part of Laguna's local marketplace.</p>
+      <p>Register as a User, Seller, or Rider and be part of Laguna's local marketplace.</p>
     </div>
   </div>
 
-  <!-- Right Form -->
   <div class="auth-form-panel">
     <a href="../../index.html" class="auth-logo">LagunaFinds</a>
 
@@ -30,250 +27,106 @@
       <p class="auth-box__sub">Select your role to get started</p>
 
       <div class="role-tabs">
-        <button class="role-tab active" onclick="setRole('buyer', this)">Buyer</button>
-        <button class="role-tab" onclick="setRole('seller', this)">Seller</button>
-        <button class="role-tab" onclick="setRole('rider', this)">Rider</button>
+        <button type="button" class="role-tab active" onclick="setRole('buyer', this)">User</button>
+        <button type="button" class="role-tab" onclick="setRole('seller', this)">Seller</button>
+        <button type="button" class="role-tab" onclick="setRole('rider', this)">Rider</button>
       </div>
 
-      <form id="registerForm" onsubmit="handleRegister(event)">
+      <div id="regAlert" style="display:none;padding:11px 14px;border-radius:4px;font-size:0.82rem;margin-bottom:16px;border:1px solid #f0b7b7;background:#fdf0f0;color:#a62626;"></div>
 
-        <!-- Basic Info -->
+      <form id="registerForm" onsubmit="handleRegister(event)" novalidate>
         <div class="form-row">
-          <div class="form-group">
-            <label>First Name</label>
-            <input type="text" id="firstName" placeholder="Juan" />
-            <div class="form-error" id="firstNameErr">Required.</div>
-          </div>
-          <div class="form-group">
-            <label>Last Name</label>
-            <input type="text" id="lastName" placeholder="dela Cruz" />
-            <div class="form-error" id="lastNameErr">Required.</div>
-          </div>
+          <div class="form-group"><label>First Name</label><input type="text" id="firstName" placeholder="Juan" /></div>
+          <div class="form-group"><label>Last Name</label><input type="text" id="lastName" placeholder="Dela Cruz" /></div>
         </div>
-
-        <div class="form-group">
-          <label>Email Address</label>
-          <input type="email" id="email" placeholder="you@email.com" />
-          <div class="form-error" id="emailErr">Enter a valid email address.</div>
-        </div>
-
-        <div class="form-group">
-          <label>Phone Number</label>
-          <input type="tel" id="phone" placeholder="09XX XXX XXXX" />
-          <div class="form-error" id="phoneErr">Enter a valid PH number.</div>
-        </div>
-
+        <div class="form-group"><label>Username</label><input type="text" id="username" placeholder="e.g. juandelacruz" autocomplete="username" /></div>
+        <div class="form-group"><label>Email Address</label><input type="email" id="email" placeholder="you@email.com" /></div>
+        <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="09XX XXX XXXX" /></div>
         <div class="form-group">
           <label>Municipality / City</label>
-          <select id="municipality">
-            <option value="">— Select your town —</option>
-            <option>Alaminos</option><option>Bay</option><option>Biñan</option>
-            <option>Cabuyao</option><option>Calamba</option><option>Calauan</option>
-            <option>Cavinti</option><option>Famy</option><option>Kalayaan</option>
-            <option>Liliw</option><option>Los Baños</option><option>Luisiana</option>
-            <option>Lumban</option><option>Mabitac</option><option>Magdalena</option>
-            <option>Majayjay</option><option>Nagcarlan</option><option>Paete</option>
-            <option>Pagsanjan</option><option>Pakil</option><option>Pangil</option>
-            <option>Pila</option><option>Rizal</option><option>San Pablo</option>
-            <option>Santa Cruz</option><option>Santa Maria</option><option>Santa Rosa</option>
-            <option>Siniloan</option><option>Victoria</option>
-          </select>
-          <div class="form-error" id="muniErr">Please select your municipality.</div>
+          <select id="municipality"><option value="">— Select your town —</option></select>
         </div>
-
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" id="password" placeholder="Min. 8 characters" oninput="checkStrength(this.value)" />
-          <div class="password-strength"><div class="password-strength__bar" id="strengthBar"></div></div>
-          <div class="form-error" id="passErr">Password must be at least 8 characters.</div>
-        </div>
-
-        <div class="form-group">
-          <label>Confirm Password</label>
-          <input type="password" id="confirmPass" placeholder="Repeat password" />
-          <div class="form-error" id="confirmErr">Passwords do not match.</div>
-        </div>
-
-        <!-- Seller Extra Fields -->
-        <div class="seller-fields" id="sellerFields">
-          <div class="section-label">Shop / Maker Info</div>
-          <div class="form-group">
-            <label>Shop Name</label>
-            <input type="text" id="shopName" placeholder="e.g. Paete Woodcraft Studio" />
-          </div>
-          <div class="form-group">
-            <label>Short Maker Story</label>
-            <input type="text" id="makerStory" placeholder="Tell us about your craft..." />
-          </div>
-          <div class="form-group">
-            <label>Pickup Address</label>
-            <input type="text" id="pickupAddr" placeholder="Barangay, Municipality" />
-          </div>
-        </div>
-
-        <!-- Rider Extra Fields -->
-        <div class="rider-fields" id="riderFields" style="display:none;">
-          <div class="section-label">Rider Info</div>
-          <div class="form-group">
-            <label>Vehicle Type</label>
-            <select id="vehicle">
-              <option value="">— Select vehicle —</option>
-              <option>Motorcycle</option>
-              <option>Bicycle</option>
-              <option>Tricycle</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Delivery Area (Municipality)</label>
-            <select id="deliveryArea">
-              <option value="">— Select area —</option>
-              <option>Paete</option><option>Los Baños</option><option>Bay</option>
-              <option>Lumban</option><option>Sta. Cruz</option><option>Calamba</option>
-              <option>Biñan</option><option>Santa Rosa</option><option>Liliw</option>
-            </select>
-          </div>
-        </div>
+        <div class="form-group"><label>Password</label><input type="password" id="password" placeholder="Min. 8 chars with letters & numbers" /></div>
+        <div class="form-group"><label>Confirm Password</label><input type="password" id="confirmPass" placeholder="Repeat password" /></div>
 
         <div class="terms-row">
           <input type="checkbox" id="terms" />
-          <label for="terms">
-            I agree to the <a href="#">Terms of Service</a> and
-            <a href="#">Privacy Policy</a> of LagunaFinds.
-          </label>
+          <label for="terms">I agree to the Terms of Service and Privacy Policy of LagunaFinds.</label>
         </div>
-        <div class="form-error" id="termsErr" style="margin-top:-10px; margin-bottom:14px;">You must agree to continue.</div>
 
-        <button type="submit" class="auth-btn" id="registerBtn">Create Buyer Account</button>
+        <button type="submit" class="auth-btn" id="registerBtn">Create User Account</button>
       </form>
 
-      <div class="auth-switch">
-        Already have an account? <a href="login.html">Sign in</a>
-      </div>
+      <div class="auth-switch">Already have an account? <a href="login.html">Sign in</a></div>
     </div>
   </div>
 </div>
 
+<script src="../../scripts/api.js"></script>
 <script>
   let currentRole = 'buyer';
+  const alertEl = document.getElementById('regAlert');
+
+  function showErr(msg) { alertEl.textContent = msg; alertEl.style.display = 'block'; }
+  function hideErr() { alertEl.textContent = ''; alertEl.style.display = 'none'; }
 
   function setRole(role, btn) {
     currentRole = role;
     document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
     btn.classList.add('active');
-    const label = role.charAt(0).toUpperCase() + role.slice(1);
+    const label = role === 'buyer' ? 'User' : role.charAt(0).toUpperCase() + role.slice(1);
     document.getElementById('registerBtn').textContent = `Create ${label} Account`;
-    document.getElementById('sellerFields').style.display = role === 'seller' ? 'block' : 'none';
-    document.getElementById('riderFields').style.display  = role === 'rider'  ? 'block' : 'none';
   }
 
-  function checkStrength(val) {
-    const bar = document.getElementById('strengthBar');
-    let strength = 0;
-    if (val.length >= 8) strength++;
-    if (/[A-Z]/.test(val)) strength++;
-    if (/[0-9]/.test(val)) strength++;
-    if (/[^A-Za-z0-9]/.test(val)) strength++;
-    const colors = ['#e05555','#e0a000','#4a9e7a','#1a4a5e'];
-    const widths  = ['25%','50%','75%','100%'];
-    bar.style.width = strength > 0 ? widths[strength-1] : '0%';
-    bar.style.background = strength > 0 ? colors[strength-1] : '';
-  }
+  document.addEventListener('DOMContentLoaded', async () => {
+    const sel = document.getElementById('municipality');
+    try {
+      const res = await LFAPI.municipalities.list();
+      (res.municipalities || []).forEach(m => {
+        const opt = document.createElement('option');
+        opt.value = m.name;
+        opt.textContent = m.name;
+        sel.appendChild(opt);
+      });
+    } catch {}
+  });
 
   async function handleRegister(e) {
     e.preventDefault();
-    let valid = true;
+    hideErr();
 
-    const fields = [
-      { id:'firstName',  errId:'firstNameErr',  check: v => v.trim().length > 0,     msg:'Required.' },
-      { id:'lastName',   errId:'lastNameErr',   check: v => v.trim().length > 0,     msg:'Required.' },
-      { id:'email',      errId:'emailErr',      check: v => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), msg:'Enter a valid email.' },
-      { id:'phone',      errId:'phoneErr',      check: v => /^(09|\+639)\d{9}$/.test(v.replace(/\s/g,'')), msg:'Enter a valid PH number.' },
-      { id:'municipality', errId:'muniErr',     check: v => v !== '',                msg:'Please select your municipality.' },
-      { id:'password',   errId:'passErr',       check: v => v.length >= 8,           msg:'Min. 8 characters.' },
-    ];
-
-    // Reset all
-    document.querySelectorAll('.form-error').forEach(el => el.classList.remove('show'));
-    document.querySelectorAll('input, select').forEach(el => el.classList.remove('error'));
-
-    fields.forEach(f => {
-      const el = document.getElementById(f.id);
-      if (!el) return;
-      if (!f.check(el.value)) {
-        document.getElementById(f.errId).classList.add('show');
-        el.classList.add('error');
-        valid = false;
-      }
-    });
-
-    // Confirm password
+    const first = document.getElementById('firstName').value.trim();
+    const last = document.getElementById('lastName').value.trim();
+    const username = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const municipality = document.getElementById('municipality').value;
     const pass = document.getElementById('password').value;
     const conf = document.getElementById('confirmPass').value;
-    if (pass !== conf) {
-      document.getElementById('confirmErr').classList.add('show');
-      document.getElementById('confirmPass').classList.add('error');
-      valid = false;
+
+    if (!first || !last) return showErr('First and last name are required.');
+    if (!/^[a-zA-Z0-9._-]{3,50}$/.test(username)) return showErr('Username must be 3–50 characters (letters, numbers, ., _, -).');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr('Please enter a valid email address.');
+    if (pass.length < 8 || !/[A-Za-z]/.test(pass) || !/\d/.test(pass)) return showErr('Password must be at least 8 characters with letters and numbers.');
+    if (pass !== conf) return showErr('Passwords do not match.');
+    if (!document.getElementById('terms').checked) return showErr('Please accept the Terms of Service.');
+
+    const btn = document.getElementById('registerBtn');
+    btn.disabled = true;
+    btn.textContent = 'Creating account…';
+
+    try {
+      const res = await LFAPI.auth.register({ first_name: first, last_name: last, username, email, phone, password: pass, role: currentRole, municipality });
+      LFAPI.syncSessionUser(res.user);
+      window.location.href = LFAPI.postLoginUrl(res.user.role_id);
+    } catch (err) {
+      btn.disabled = false;
+      const label = currentRole === 'buyer' ? 'User' : currentRole.charAt(0).toUpperCase() + currentRole.slice(1);
+      btn.textContent = `Create ${label} Account`;
+      showErr(err.message || 'Registration failed.');
     }
-
-    // Terms
-    if (!document.getElementById('terms').checked) {
-      document.getElementById('termsErr').classList.add('show');
-      valid = false;
-    }
-
-    if (!valid) return;
-
-    // ===== REAL API REGISTER (kapag naka-serve sa http) =====
-    if (window.LFAPI && LFAPI.available()) {
-      const btn = document.getElementById('registerBtn');
-      btn.disabled = true;
-      btn.textContent = 'Creating account…';
-      try {
-        const res = await LFAPI.auth.register({
-          first_name: document.getElementById('firstName').value.trim(),
-          last_name:  document.getElementById('lastName').value.trim(),
-          email:      document.getElementById('email').value.trim(),
-          phone:      document.getElementById('phone').value.trim(),
-          password:   pass,
-          role:       currentRole,
-          municipality: document.getElementById('municipality').value
-        });
-        const u = res.user;
-        sessionStorage.setItem('lagunafinds_user', JSON.stringify({
-          name: u.name, email: u.email, role: u.role, loggedIn: true, id: u.id
-        }));
-        const dash = {
-          buyer: '../../pages/users/userDashboard.html',
-          seller: '../../pages/sellers/sellerDashboard.html',
-          rider: '../../pages/riders/riderDashboard.html',
-          admin: '../../pages/admin/dashboard.html'
-        };
-        alert('Account created! Welcome, ' + u.name + '!');
-        window.location.href = dash[u.role] || '../../index.html';
-        return;
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = `Create ${currentRole.charAt(0).toUpperCase() + currentRole.slice(1)} Account`;
-        alert(err.message || 'Registration failed.');
-        return;
-      }
-    }
-
-    // ===== MOCK REGISTER (file:// fallback) =====
-    // Stash the name so the login page can greet the user after sign-in
-    sessionStorage.setItem('lagunafinds_pending_user', JSON.stringify({
-      firstName: document.getElementById('firstName').value.trim(),
-      lastName:  document.getElementById('lastName').value.trim(),
-      email:     document.getElementById('email').value.trim(),
-      role:      currentRole
-    }));
-
-    // Redirect to login (PHP will handle real registration)
-    alert('Account created! Please sign in.');
-    window.location.href = 'login.html';
   }
 </script>
-<script src="../../scripts/api.js"></script>
 <script src="../../scripts/nav.js"></script>
 </body>
 </html>

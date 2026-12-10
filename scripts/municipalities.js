@@ -189,52 +189,44 @@ const MUNI_GRADIENTS = [
   'linear-gradient(135deg, #7a3a3a 0%, #a85c5c 100%)'
 ];
 
-// Render municipality cards into #municipalitiesGrid
-function renderMunicipalities() {
+// Render municipality cards into #municipalitiesGrid from MySQL `municipalities`
+async function renderMunicipalities() {
   const grid = document.getElementById('municipalitiesGrid');
   if (!grid) return;
 
-  const sorted = [...LAGUNA_MUNICIPALITIES].sort((a, b) =>
-    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
-  );
+  if (!window.LFAPI || !LFAPI.available()) {
+    grid.innerHTML = '<p style="color:var(--color-muted);padding:20px;">Open via XAMPP (http://localhost/LAGUNAFINDS-FRONTEND/) to load municipalities from the database.</p>';
+    return;
+  }
 
-  grid.innerHTML = sorted.map((m, i) => `
-    <div class="muni-card" data-index="${i}" title="${escapeHtml(m.history)}"
-         style="background: ${MUNI_GRADIENTS[i % MUNI_GRADIENTS.length]};">
-      <div class="muni-card__overlay"></div>
-      <div class="muni-card__info">
-        <div class="muni-card__name">${escapeHtml(m.name)}</div>
-        <div class="muni-card__product">${escapeHtml(m.product)}</div>
-      </div>
-    </div>
-  `).join('');
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c =>
-    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-}
-
-// Card click → navigate to municipality detail page
-const sortedMunicipalities = [...LAGUNA_MUNICIPALITIES].sort((a, b) =>
-  a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
-);
-
-// Detect whether we're on the root index or inside /pages/
-const isRoot = !window.location.pathname.includes('/pages/');
-const muniPagePath = isRoot ? 'pages/municipality.html' : 'municipality.html';
-
-const grid = document.getElementById('municipalitiesGrid');
-if (grid) {
-  grid.addEventListener('click', (e) => {
-    const card = e.target.closest('.muni-card');
-    if (!card) return;
-    const idx = parseInt(card.dataset.index, 10);
-    if (!isNaN(idx) && sortedMunicipalities[idx]) {
-      const name = sortedMunicipalities[idx].name;
-      window.location.href = `${muniPagePath}?name=${encodeURIComponent(name)}`;
+  grid.innerHTML = '<p style="color:var(--color-muted);padding:20px;">Loading municipalities…</p>';
+  try {
+    const res = await LFAPI.municipalities.list();
+    const list = (res && res.ok && Array.isArray(res.municipalities)) ? res.municipalities : [];
+    if (!list.length) {
+      grid.innerHTML = '<p style="color:var(--color-muted);padding:20px;">No municipalities found in database.</p>';
+      return;
     }
-  });
+
+    const isRoot = !window.location.pathname.includes('/pages/');
+    const muniPagePath = isRoot ? 'pages/municipality.html' : 'municipality.html';
+
+    grid.innerHTML = list.map((m, i) => `
+      <a class="muni-card" href="${muniPagePath}?name=${encodeURIComponent(m.name)}"
+         style="background: ${MUNI_GRADIENTS[i % MUNI_GRADIENTS.length]}; text-decoration:none;">
+        ${m.image_url ? `<img src="${LFAPI.esc(m.image_url)}" alt="${LFAPI.esc(m.name)}" class="muni-card__img" loading="lazy" />` : '<div class="muni-card__placeholder"></div>'}
+        <div class="muni-card__overlay"></div>
+        <div class="muni-card__info">
+          <div class="muni-card__name">${LFAPI.esc(m.name)}</div>
+          <div class="muni-card__product">${LFAPI.esc(m.signature_product || 'Laguna Heritage')}</div>
+          ${m.product_count > 0 ? `<div style="font-size:0.7rem;opacity:0.85;margin-top:4px;">${m.product_count} product${m.product_count === 1 ? '' : 's'}</div>` : ''}
+        </div>
+        <span class="muni-card__arrow">→</span>
+      </a>
+    `).join('');
+  } catch (err) {
+    grid.innerHTML = `<p style="color:#a62626;padding:20px;">${LFAPI.esc(err.message || 'Unable to load municipalities.')}</p>`;
+  }
 }
 
-renderMunicipalities();
+document.addEventListener('DOMContentLoaded', renderMunicipalities);

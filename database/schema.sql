@@ -22,6 +22,7 @@ DROP TABLE IF EXISTS cart_items;
 DROP TABLE IF EXISTS product_images;
 DROP TABLE IF EXISTS products;
 DROP TABLE IF EXISTS users;
+DROP TABLE IF EXISTS roles;
 DROP TABLE IF EXISTS municipalities;
 
 SET FOREIGN_KEY_CHECKS = 1;
@@ -72,22 +73,45 @@ INSERT INTO municipalities (name, signature_product, products) VALUES
   ('Victoria', 'Duck Products', 'Kinulob na Itik, Itlog na Pula, Balut, Penoy');
 
 -- ------------------------------------------------------------
--- Users — buyers, sellers, riders, admins
+-- Roles (1=Admin, 2=Seller, 3=User, 4=Rider)
+-- ------------------------------------------------------------
+CREATE TABLE roles (
+  id   TINYINT UNSIGNED PRIMARY KEY,
+  name VARCHAR(30) NOT NULL UNIQUE,
+  slug VARCHAR(30) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+INSERT INTO roles (id, name, slug) VALUES
+  (1, 'Admin',  'admin'),
+  (2, 'Seller', 'seller'),
+  (3, 'User',   'buyer'),
+  (4, 'Rider',  'rider');
+
+-- ------------------------------------------------------------
+-- Users — buyers (User), sellers, riders, admins
 -- ------------------------------------------------------------
 CREATE TABLE users (
   id              INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   first_name      VARCHAR(60)  NOT NULL,
   last_name       VARCHAR(60)  NOT NULL,
+  username        VARCHAR(50)  NOT NULL UNIQUE,
   email           VARCHAR(120) NOT NULL UNIQUE,
   phone           VARCHAR(20)  DEFAULT NULL,
   password_hash   VARCHAR(255) NOT NULL,
-  role            ENUM('buyer','seller','rider','admin') NOT NULL DEFAULT 'buyer',
+  role_id         TINYINT UNSIGNED NOT NULL DEFAULT 3,
   municipality_id INT UNSIGNED DEFAULT NULL,
+  address         VARCHAR(255) DEFAULT NULL,
+  vehicle_type    VARCHAR(40)  DEFAULT NULL,
+  vehicle_id      VARCHAR(60)  DEFAULT NULL,
+  shop_name       VARCHAR(120) DEFAULT NULL,
+  pickup_address  VARCHAR(255) DEFAULT NULL,
+  maker_story     TEXT         DEFAULT NULL,
   avatar_url      VARCHAR(255) DEFAULT NULL,
   is_active       TINYINT(1) NOT NULL DEFAULT 1,
   created_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   updated_at      TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-  INDEX idx_role (role),
+  INDEX idx_role_id (role_id),
+  FOREIGN KEY (role_id)         REFERENCES roles(id)          ON DELETE RESTRICT,
   FOREIGN KEY (municipality_id) REFERENCES municipalities(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
@@ -143,7 +167,7 @@ CREATE TABLE orders (
   id               INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
   order_number     VARCHAR(20) NOT NULL UNIQUE,          -- e.g. LF-2026-0001
   buyer_id         INT UNSIGNED NOT NULL,
-  status           ENUM('pending','confirmed','preparing','out_for_delivery','delivered','cancelled')
+  status           ENUM('pending','confirmed','packed','out_for_delivery','delivered','cancelled')
                    NOT NULL DEFAULT 'pending',
   fulfillment      ENUM('pickup','rider','courier') NOT NULL DEFAULT 'pickup',
   delivery_address VARCHAR(255) DEFAULT NULL,
@@ -238,10 +262,31 @@ CREATE TABLE notifications (
 ) ENGINE=InnoDB;
 
 -- ------------------------------------------------------------
--- Demo accounts (password: demo1234)
--- password_hash values must be bcrypt — generate with:
---   php -r "echo password_hash('demo1234', PASSWORD_DEFAULT);"
--- or online bcrypt generator. Insert example:
+-- Demo accounts (password for all: demo1234)
+-- role_id: 1 = Admin, 2 = Seller, 3 = User, 4 = Rider
 -- ------------------------------------------------------------
--- INSERT INTO users (first_name,last_name,email,phone,password_hash,role,municipality_id) VALUES
--- ('Demo','Buyer','buyer@demo.com','09171234567','<bcrypt-hash>','buyer',1);
+INSERT INTO users
+  (first_name, last_name, username, email, phone, password_hash, role_id, municipality_id, address, vehicle_type, vehicle_id, shop_name, pickup_address, maker_story)
+VALUES
+  (
+    'LagunaFinds', 'Admin', 'admin', 'admin@lagunafinds.com', '09170000001',
+    '$2y$10$.SUO9.b2i7QZhIkxm9zvvOmZXImKY590ZZ0QEEZ5Gn/nunk/F8UXe',
+    1, 26, 'Capitol Compound, Santa Cruz, Laguna', NULL, NULL, NULL, NULL, NULL
+  ),
+  (
+    'Arturo', 'Mendoza', 'seller', 'seller@lagunafinds.com', '09170000002',
+    '$2y$10$.SUO9.b2i7QZhIkxm9zvvOmZXImKY590ZZ0QEEZ5Gn/nunk/F8UXe',
+    2, 18, '123 Rizal St, Paete, Laguna', NULL, NULL,
+    'Mang Arturo''s Woodcraft', '123 Rizal St, Paete, Laguna',
+    'Three generations of traditional Paete woodcarving craftsmanship.'
+  ),
+  (
+    'Juan', 'Dela Cruz', 'buyer', 'buyer@lagunafinds.com', '09170000003',
+    '$2y$10$.SUO9.b2i7QZhIkxm9zvvOmZXImKY590ZZ0QEEZ5Gn/nunk/F8UXe',
+    3, 26, '45 P. Burgos St, Santa Cruz, Laguna', NULL, NULL, NULL, NULL, NULL
+  ),
+  (
+    'Mark', 'Villanueva', 'rider', 'rider@lagunafinds.com', '09170000004',
+    '$2y$10$.SUO9.b2i7QZhIkxm9zvvOmZXImKY590ZZ0QEEZ5Gn/nunk/F8UXe',
+    4, 11, '88 Lopez Ave, Los Baños, Laguna', 'motorcycle', 'MC 1234', NULL, NULL, NULL
+  );

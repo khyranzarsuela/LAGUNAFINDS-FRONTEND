@@ -4,262 +4,371 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Explore Products — LagunaFinds</title>
-  <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="catalog.css" />
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/catalog.css?v=2" />
 </head>
 <body>
 
-  <!-- NAVBAR -->
   <nav class="navbar scrolled" id="navbar">
-    <button class="navbar__hamburger" aria-label="Menu">
-      <span></span><span></span><span></span>
-    </button>
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="users/shops.html">Store</a>
-      <a href="../pages/auth/login.html">Account</a>
+      <a href="users/userShops.html">Store</a>
+      <a href="auth/login.html">Login</a>
       <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <!-- PAGE HEADER -->
   <div class="catalog-header">
-    <p class="catalog-header__label">Browse All</p>
-    <h1 class="catalog-header__title">Explore Laguna Products</h1>
-    <div class="search-bar">
-      <input type="text" id="searchInput" placeholder="Search by product name, town, or craft..." />
-      <button onclick="doSearch()">Search</button>
+    <div class="catalog-header__inner">
+      <p class="catalog-header__label">Browse All</p>
+      <h1 class="catalog-header__title">Explore Laguna Products</h1>
+      <div class="search-bar">
+        <span class="search-bar__icon"><i data-icon="search" data-size="18"></i></span>
+        <input type="text" id="searchInput" placeholder="Search by product name, town, or craft..." />
+        <button type="button" onclick="doSearch()">Search</button>
+      </div>
     </div>
   </div>
 
-  <!-- LAYOUT -->
   <div class="catalog-layout">
-
-    <!-- SIDEBAR FILTERS -->
     <aside class="filters">
-
-      <div class="filter-block">
-        <div class="filter-block__title">Municipality</div>
-        <div class="filter-option"><input type="checkbox" id="f-paete"><label for="f-paete">Paete</label><span class="filter-option__count">12</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-losbanos"><label for="f-losbanos">Los Baños</label><span class="filter-option__count">8</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-bay"><label for="f-bay">Bay</label><span class="filter-option__count">6</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-lumban"><label for="f-lumban">Lumban</label><span class="filter-option__count">9</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-liliw"><label for="f-liliw">Liliw</label><span class="filter-option__count">7</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-stacr"><label for="f-stacr">Sta. Cruz</label><span class="filter-option__count">5</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-nagcarlan"><label for="f-nagcarlan">Nagcarlan</label><span class="filter-option__count">4</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-majayjay"><label for="f-majayjay">Majayjay</label><span class="filter-option__count">3</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-pakil"><label for="f-pakil">Pakil</label><span class="filter-option__count">5</span></div>
-        <div class="filter-option"><input type="checkbox" id="f-pangil"><label for="f-pangil">Pangil</label><span class="filter-option__count">4</span></div>
+      <div class="filters__head">
+        <span class="filters__heading">
+          <i data-icon="sliders" data-size="16"></i>
+          Filters
+          <span class="filters__badge" id="activeFilterCount">0</span>
+        </span>
+        <button type="button" class="filters__clear-link" onclick="clearFilters()">Clear all</button>
       </div>
 
-      <div class="filter-block">
-        <div class="filter-block__title">Category</div>
-        <div class="filter-option"><input type="checkbox" id="c-footwear"><label for="c-footwear">Footwear / Tsinelas</label><span class="filter-option__count">7</span></div>
-        <div class="filter-option"><input type="checkbox" id="c-woodcarving"><label for="c-woodcarving">Woodcarving</label><span class="filter-option__count">12</span></div>
-        <div class="filter-option"><input type="checkbox" id="c-embroidery"><label for="c-embroidery">Embroidery / Barong</label><span class="filter-option__count">9</span></div>
-        <div class="filter-option"><input type="checkbox" id="c-pasalubong"><label for="c-pasalubong">Pasalubong & Delicacies</label><span class="filter-option__count">14</span></div>
-        <div class="filter-option"><input type="checkbox" id="c-handicrafts"><label for="c-handicrafts">Handicrafts</label><span class="filter-option__count">11</span></div>
-        <div class="filter-option"><input type="checkbox" id="c-agri"><label for="c-agri">Local Agri Products</label><span class="filter-option__count">8</span></div>
-      </div>
-
-      <div class="filter-block">
-        <div class="filter-block__title">Price Range (₱)</div>
-        <div class="price-range">
-          <input type="number" id="priceMin" placeholder="Min" min="0" />
-          <span>—</span>
-          <input type="number" id="priceMax" placeholder="Max" min="0" />
+      <div class="filter-block" id="blockMuni">
+        <button type="button" class="filter-block__toggle" onclick="toggleFilterBlock('blockMuni')">
+          <span class="filter-block__title"><i data-icon="map-pin" data-size="14"></i> Municipality</span>
+          <span class="filter-block__chev"><i data-icon="chevron-down" data-size="15"></i></span>
+        </button>
+        <div class="filter-block__body filter-block__list--scroll" id="muniFilters">
+          <p style="font-size:0.8rem;color:var(--color-muted);padding:4px 6px;">Loading…</p>
         </div>
       </div>
 
-      <button class="filter-apply" onclick="applyFilters()">Apply Filters</button>
+      <div class="filter-block" id="blockCat">
+        <button type="button" class="filter-block__toggle" onclick="toggleFilterBlock('blockCat')">
+          <span class="filter-block__title"><i data-icon="folder" data-size="14"></i> Category</span>
+          <span class="filter-block__chev"><i data-icon="chevron-down" data-size="15"></i></span>
+        </button>
+        <div class="filter-block__body" id="catFilters">
+          <p style="font-size:0.8rem;color:var(--color-muted);padding:4px 6px;">Loading…</p>
+        </div>
+      </div>
 
+      <div class="filter-block" id="blockPrice">
+        <button type="button" class="filter-block__toggle" onclick="toggleFilterBlock('blockPrice')">
+          <span class="filter-block__title"><i data-icon="banknote" data-size="14"></i> Price Range</span>
+          <span class="filter-block__chev"><i data-icon="chevron-down" data-size="15"></i></span>
+        </button>
+        <div class="filter-block__body">
+          <div class="price-range">
+            <div class="price-field">
+              <span class="price-field__currency">₱</span>
+              <input type="number" id="priceMin" placeholder="Min" min="0" />
+            </div>
+            <span class="price-range__dash">–</span>
+            <div class="price-field">
+              <span class="price-field__currency">₱</span>
+              <input type="number" id="priceMax" placeholder="Max" min="0" />
+            </div>
+          </div>
+          <div class="price-presets" id="pricePresets">
+            <button type="button" class="price-chip" data-min="" data-max="200" onclick="pickPricePreset('', '200')">Under ₱200</button>
+            <button type="button" class="price-chip" data-min="200" data-max="500" onclick="pickPricePreset('200', '500')">₱200 – ₱500</button>
+            <button type="button" class="price-chip" data-min="500" data-max="" onclick="pickPricePreset('500', '')">₱500+</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filters__actions">
+        <button type="button" class="filter-apply" onclick="applyFilters()">Apply Filters</button>
+        <button type="button" class="filter-reset" onclick="clearFilters()">Reset Filters</button>
+      </div>
     </aside>
 
-    <!-- PRODUCT GRID -->
     <main class="catalog-main">
-
       <div class="catalog-toolbar">
-        <span class="catalog-toolbar__count" id="productCount">Showing 24 products</span>
-        <select class="catalog-toolbar__sort" onchange="sortProducts(this.value)">
-          <option value="default">Sort: Default</option>
-          <option value="price-asc">Price: Low to High</option>
-          <option value="price-desc">Price: High to Low</option>
-          <option value="newest">Newest First</option>
-          <option value="popular">Most Popular</option>
-        </select>
+        <span class="catalog-toolbar__count" id="productCount">Loading products…</span>
+        <div class="catalog-toolbar__right">
+          <label for="sortSelect" class="catalog-toolbar__sort-label">Sort by</label>
+          <select class="catalog-toolbar__sort" id="sortSelect" onchange="sortProducts(this.value)">
+            <option value="default">Featured</option>
+            <option value="price-asc">Price: Low to High</option>
+            <option value="price-desc">Price: High to Low</option>
+            <option value="newest">Newest First</option>
+            <option value="popular">Most Popular</option>
+          </select>
+        </div>
       </div>
 
-      <div class="catalog-grid" id="catalogGrid">
+      <div class="active-chips" id="activeFilterChips"></div>
 
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Paete'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)">
-            <span class="product-card__badge">New</span>
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Paete</span></div>
-          <div class="product-card__name">Hand-Carved Wooden Figure</div>
-          <div class="product-card__price">₱ 450.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Los Ba%C3%B1os'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#b8d4ba,#7a9e7e)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Los Baños</span></div>
-          <div class="product-card__name">Fresh Tilapia Pack (1 kg)</div>
-          <div class="product-card__price">₱ 180.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Bay'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#e8c87a,#f5e4a8)">
-            <span class="product-card__badge">Best Seller</span>
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Bay</span></div>
-          <div class="product-card__name">Classic Buko Pie (9-inch)</div>
-          <div class="product-card__price">₱ 220.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Lumban'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8a0c0,#e8d0e4)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Lumban</span></div>
-          <div class="product-card__name">Hand-Embroidered Table Runner</div>
-          <div class="product-card__price">₱ 680.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Liliw'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#d4b896,#f0d8bc)">
-            <span class="product-card__badge">Local Fave</span>
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Liliw</span></div>
-          <div class="product-card__name">Handmade Leather Tsinelas</div>
-          <div class="product-card__price">₱ 350.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Santa Cruz'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#a0b8e8,#d0ddf5)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Sta. Cruz</span></div>
-          <div class="product-card__name">Sta. Cruz Longganisa (500g)</div>
-          <div class="product-card__price">₱ 150.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Majayjay'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#7a5240,#c8a090)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Majayjay</span></div>
-          <div class="product-card__name">Arabica Coffee (200g)</div>
-          <div class="product-card__price">₱ 320.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pakil'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#5a8e68,#a0c8a8)">
-            <span class="product-card__badge">New</span>
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Pakil</span></div>
-          <div class="product-card__name">Handmade Christmas Parol</div>
-          <div class="product-card__price">₱ 380.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pangil'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#c8c080,#e8e0a8)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Pangil</span></div>
-          <div class="product-card__name">Woven Bayong Basket</div>
-          <div class="product-card__price">₱ 290.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Nagcarlan'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#8e7a5a,#c8b090)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Nagcarlan</span></div>
-          <div class="product-card__name">Espasol (12 pcs)</div>
-          <div class="product-card__price">₱ 120.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Pagsanjan'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#4a7a8a,#8ab8c8)">
-            <span class="product-card__badge">Heritage</span>
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Pagsanjan</span></div>
-          <div class="product-card__name">Handwoven Banig Mat</div>
-          <div class="product-card__price">₱ 540.00</div>
-        </div>
-
-        <div class="product-card" onclick="location.href='sellers/shop.html?municipality=Lumban'">
-          <div class="product-card__img-wrap" style="background:linear-gradient(135deg,#9a7a9a,#c8a8c8)">
-            <div class="product-card__quick-add">Add to Cart</div>
-          </div>
-          <div><span class="product-card__municipality">Lumban</span></div>
-          <div class="product-card__name">Barong Tagalog (Hand-embroidered)</div>
-          <div class="product-card__price">₱ 2,800.00</div>
-        </div>
-
-      </div><!-- end catalog-grid -->
-
-      <!-- Pagination -->
-      <div class="pagination">
-        <button class="page-btn">‹</button>
-        <button class="page-btn active">1</button>
-        <button class="page-btn">2</button>
-        <button class="page-btn">3</button>
-        <button class="page-btn">›</button>
-      </div>
-
+      <div class="catalog-grid" id="catalogGrid"></div>
+      <div class="pagination" id="pagination"></div>
     </main>
-  </div><!-- end catalog-layout -->
+  </div>
 
-  <script>
-    function doSearch() {
-      const q = document.getElementById('searchInput').value.trim();
-      if (q) console.log('Searching:', q); // PHP will handle real search
-    }
-    document.getElementById('searchInput').addEventListener('keydown', e => {
-      if (e.key === 'Enter') doSearch();
-    });
-    function applyFilters() { console.log('Filters applied — PHP will process'); }
-    function sortProducts(val) { console.log('Sort:', val); }
-
-    // Pagination active state
-    document.querySelectorAll('.page-btn').forEach(btn => {
-      btn.addEventListener('click', function() {
-        document.querySelectorAll('.page-btn').forEach(b => b.classList.remove('active'));
-        if (this.textContent !== '‹' && this.textContent !== '›') this.classList.add('active');
-      });
-    });
-
-    // Quick-add to cart (stopPropagation so card click doesn't navigate)
-    document.querySelectorAll('.product-card__quick-add').forEach(btn => {
-      btn.addEventListener('click', function(e) {
-        e.stopPropagation();
-        const card = this.closest('.product-card');
-        const name = card.querySelector('.product-card__name')?.textContent?.trim();
-        const town = card.querySelector('.product-card__municipality')?.textContent?.trim();
-        const priceText = card.querySelector('.product-card__price')?.textContent || '';
-        const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
-        const imgWrap = card.querySelector('.product-card__img-wrap');
-        const img = imgWrap ? imgWrap.style.background : '';
-
-        if (name) {
-          addToCart({ name, town: town || '', price, img });
-          this.textContent = 'Added ✓';
-          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1500);
-        }
-      });
-    });
-  </script>
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
   <script src="../scripts/cart.js"></script>
   <script src="../scripts/nav.js"></script>
-  <script src="../scripts/api.js"></script>
   <script src="../scripts/wishlist.js"></script>
+  <script>
+    const state = { q: '', municipalities: [], categories: [], min_price: '', max_price: '', sort: 'default', page: 1, limit: 12, facetsLoaded: false };
+
+    function toggleFilterBlock(id) {
+      document.getElementById(id)?.classList.toggle('is-collapsed');
+    }
+
+    function syncOptionHighlights() {
+      document.querySelectorAll('.filter-option').forEach(opt => {
+        const cb = opt.querySelector('input[type="checkbox"]');
+        opt.classList.toggle('is-checked', !!cb?.checked);
+      });
+      document.querySelectorAll('#pricePresets .price-chip').forEach(btn => {
+        const match = String(btn.dataset.min) === String(state.min_price) && String(btn.dataset.max) === String(state.max_price) && (state.min_price !== '' || state.max_price !== '');
+        btn.classList.toggle('active', match);
+      });
+    }
+
+    function renderActiveChips() {
+      const wrap = document.getElementById('activeFilterChips');
+      const badge = document.getElementById('activeFilterCount');
+      const chips = [];
+
+      if (state.q) {
+        chips.push({ label: `Search: "${state.q}"`, onRemove: "removeFilter('q')" });
+      }
+      state.municipalities.forEach(m => {
+        chips.push({ label: m, onRemove: `removeFilter('muni', '${LFAPI.esc(m).replace(/'/g, "\\'")}')` });
+      });
+      state.categories.forEach(c => {
+        chips.push({ label: c, onRemove: `removeFilter('cat', '${LFAPI.esc(c).replace(/'/g, "\\'")}')` });
+      });
+      if (state.min_price !== '' || state.max_price !== '') {
+        const pLabel = state.min_price !== '' && state.max_price !== ''
+          ? `₱${state.min_price} – ₱${state.max_price}`
+          : state.min_price !== '' ? `₱${state.min_price}+` : `Under ₱${state.max_price}`;
+        chips.push({ label: pLabel, onRemove: "removeFilter('price')" });
+      }
+
+      badge.textContent = String(chips.length);
+      badge.classList.toggle('show', chips.length > 0);
+
+      if (!chips.length) {
+        wrap.innerHTML = '';
+        wrap.classList.remove('show');
+        return;
+      }
+
+      wrap.innerHTML = chips.map(ch =>
+        `<span class="filter-chip">${LFAPI.esc(ch.label)} <button type="button" onclick="${ch.onRemove}" aria-label="Remove filter">×</button></span>`
+      ).join('');
+      wrap.classList.add('show');
+    }
+
+    function removeFilter(type, val = '') {
+      if (type === 'q') {
+        state.q = '';
+        document.getElementById('searchInput').value = '';
+      } else if (type === 'muni') {
+        state.municipalities = state.municipalities.filter(x => x.toLowerCase() !== val.toLowerCase());
+        document.querySelectorAll('input[name="muni"]').forEach(cb => {
+          if (cb.value.toLowerCase() === val.toLowerCase()) cb.checked = false;
+        });
+      } else if (type === 'cat') {
+        state.categories = state.categories.filter(x => x.toLowerCase() !== val.toLowerCase());
+        document.querySelectorAll('input[name="cat"]').forEach(cb => {
+          if (cb.value.toLowerCase() === val.toLowerCase()) cb.checked = false;
+        });
+      } else if (type === 'price') {
+        state.min_price = '';
+        state.max_price = '';
+        document.getElementById('priceMin').value = '';
+        document.getElementById('priceMax').value = '';
+      }
+      state.page = 1;
+      syncOptionHighlights();
+      loadCatalog();
+    }
+
+    function pickPricePreset(min, max) {
+      const same = String(state.min_price) === String(min) && String(state.max_price) === String(max);
+      state.min_price = same ? '' : min;
+      state.max_price = same ? '' : max;
+      document.getElementById('priceMin').value = state.min_price;
+      document.getElementById('priceMax').value = state.max_price;
+      state.page = 1;
+      syncOptionHighlights();
+      loadCatalog();
+    }
+
+    function renderFacets(facets) {
+      if (!facets) return;
+      document.getElementById('muniFilters').innerHTML = facets.municipalities.length
+        ? facets.municipalities.map(m => {
+            const checked = state.municipalities.some(s => s.toLowerCase() === m.name.toLowerCase());
+            return `<label class="filter-option ${checked ? 'is-checked' : ''}">
+              <input type="checkbox" name="muni" value="${LFAPI.esc(m.name)}" ${checked ? 'checked' : ''} onchange="applyFilters()">
+              <span class="filter-option__label">${LFAPI.esc(m.name)}</span>
+              <span class="filter-option__count">${m.product_count}</span>
+            </label>`;
+          }).join('')
+        : '<p style="font-size:0.8rem;color:var(--color-muted);padding:4px 6px;">No municipalities yet.</p>';
+
+      document.getElementById('catFilters').innerHTML = facets.categories.length
+        ? facets.categories.map(c => {
+            const checked = state.categories.some(s => s.toLowerCase() === c.name.toLowerCase());
+            return `<label class="filter-option ${checked ? 'is-checked' : ''}">
+              <input type="checkbox" name="cat" value="${LFAPI.esc(c.name)}" ${checked ? 'checked' : ''} onchange="applyFilters()">
+              <span class="filter-option__label">${LFAPI.esc(c.name)}</span>
+              <span class="filter-option__count">${c.product_count}</span>
+            </label>`;
+          }).join('')
+        : '<p style="font-size:0.8rem;color:var(--color-muted);padding:4px 6px;">No categories yet.</p>';
+    }
+
+    function renderProducts(products, pagination) {
+      const grid = document.getElementById('catalogGrid');
+      document.getElementById('productCount').textContent = pagination.total === 1
+        ? 'Showing 1 product'
+        : `Showing ${products.length} of ${pagination.total} products`;
+
+      if (!products.length) {
+        grid.innerHTML = `<div class="catalog-empty">
+          <div class="catalog-empty__icon">${LFIcons.svg('search', 24)}</div>
+          <h3>No matching products found</h3>
+          <p>Try adjusting your municipality, category, or price filters.</p>
+          <button type="button" class="btn-secondary" onclick="clearFilters()" style="padding:10px 22px;border-radius:10px;font-size:0.84rem;">Show All Products</button>
+        </div>`;
+        return;
+      }
+
+      grid.innerHTML = products.map(p => {
+        const bgStyle = p.image_url
+          ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
+          : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+        const ratingHtml = p.review_count > 0
+          ? `<span class="product-card__rating">${LFIcons.svg('star-filled', 12, 'lf-star--on')} ${Number(p.avg_rating).toFixed(1)}</span>`
+          : '';
+        const stockHtml = p.stock <= 5 && p.stock > 0
+          ? `<span class="product-card__stock-tag product-card__stock-tag--low">${p.stock} left</span>`
+          : p.stock > 0
+            ? `<span class="product-card__stock-tag">In stock</span>`
+            : `<span class="product-card__stock-tag product-card__stock-tag--low">Sold out</span>`;
+
+        return `
+          <div class="product-card" data-id="${p.id}" onclick="location.href='product-detail.html?id=${p.id}'">
+            <div class="product-card__img-wrap" style="${bgStyle}">
+              ${p.badge ? `<span class="product-card__badge">${LFAPI.esc(p.badge)}</span>` : ''}
+              <div class="product-card__quick-add" data-id="${p.id}">Add to Cart</div>
+            </div>
+            <div class="product-card__meta">
+              <div class="product-card__top-row">
+                <span class="product-card__municipality">${LFIcons.svg('map-pin', 11)} ${LFAPI.esc(p.municipality_name)}</span>
+                ${ratingHtml}
+              </div>
+              <div class="product-card__name">${LFAPI.esc(p.name)}</div>
+              ${p.shop_name ? `<div class="product-card__shop">${LFAPI.esc(p.shop_name)}</div>` : ''}
+              <div class="product-card__footer">
+                <div class="product-card__price">${LFAPI.formatPeso(p.price)}</div>
+                ${stockHtml}
+              </div>
+            </div>
+          </div>`;
+      }).join('');
+
+      grid.querySelectorAll('.product-card__quick-add').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const p = products.find(x => x.id === Number(this.dataset.id));
+          if (!p) return;
+          addToCart({
+            id: p.id, product_id: p.id, name: p.name, town: p.municipality_name || '',
+            price: Number(p.price),
+            img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+          });
+          this.innerHTML = LFIcons.svg('check', 14) + ' Added';
+          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
+        });
+      });
+
+      if (window.LFWishlist) LFWishlist.enhanceCards();
+    }
+
+    function renderPagination(pg) {
+      const wrap = document.getElementById('pagination');
+      if (!pg || pg.total_pages <= 1) { wrap.innerHTML = ''; return; }
+      let html = `<button class="page-btn" ${pg.page <= 1 ? 'disabled' : ''} onclick="goPage(${pg.page - 1})">‹</button>`;
+      for (let i = 1; i <= pg.total_pages; i++) {
+        html += `<button class="page-btn ${i === pg.page ? 'active' : ''}" onclick="goPage(${i})">${i}</button>`;
+      }
+      html += `<button class="page-btn" ${pg.page >= pg.total_pages ? 'disabled' : ''} onclick="goPage(${pg.page + 1})">›</button>`;
+      wrap.innerHTML = html;
+    }
+
+    async function loadCatalog() {
+      const grid = document.getElementById('catalogGrid');
+      renderActiveChips();
+      try {
+        const res = await LFAPI.catalog.list({
+          q: state.q, municipality: state.municipalities.join(','), category: state.categories.join(','),
+          min_price: state.min_price, max_price: state.max_price, sort: state.sort, page: state.page, limit: state.limit
+        });
+        if (!state.facetsLoaded) { renderFacets(res.facets); state.facetsLoaded = true; }
+        syncOptionHighlights();
+        renderProducts(res.products, res.pagination);
+        renderPagination(res.pagination);
+      } catch (err) {
+        document.getElementById('productCount').textContent = 'Unable to load catalog.';
+        grid.innerHTML = `<div style="grid-column:1/-1;text-align:center;padding:40px;color:#a62626;">${LFAPI.esc(err.message)}</div>`;
+      }
+    }
+
+    function doSearch() { state.q = document.getElementById('searchInput').value.trim(); state.page = 1; loadCatalog(); }
+    function applyFilters() {
+      state.municipalities = Array.from(document.querySelectorAll('input[name="muni"]:checked')).map(i => i.value);
+      state.categories = Array.from(document.querySelectorAll('input[name="cat"]:checked')).map(i => i.value);
+      state.min_price = document.getElementById('priceMin').value.trim();
+      state.max_price = document.getElementById('priceMax').value.trim();
+      state.page = 1;
+      syncOptionHighlights();
+      loadCatalog();
+    }
+    function clearFilters() {
+      Object.assign(state, { q: '', municipalities: [], categories: [], min_price: '', max_price: '', sort: 'default', page: 1 });
+      document.getElementById('searchInput').value = '';
+      document.getElementById('priceMin').value = '';
+      document.getElementById('priceMax').value = '';
+      document.getElementById('sortSelect').value = 'default';
+      document.querySelectorAll('input[name="muni"], input[name="cat"]').forEach(cb => { cb.checked = false; });
+      syncOptionHighlights();
+      loadCatalog();
+    }
+    function sortProducts(val) { state.sort = val; state.page = 1; loadCatalog(); }
+    function goPage(p) { state.page = Math.max(1, p); loadCatalog(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+
+    document.getElementById('searchInput').addEventListener('keydown', e => { if (e.key === 'Enter') doSearch(); });
+    document.getElementById('priceMin').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+    document.getElementById('priceMax').addEventListener('keydown', e => { if (e.key === 'Enter') applyFilters(); });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      const muni = params.get('municipality') || params.get('muni');
+      const cat = params.get('category');
+      if (q) { state.q = q; document.getElementById('searchInput').value = q; }
+      if (muni) state.municipalities = muni.split(',').map(s => s.trim()).filter(Boolean);
+      if (cat) state.categories = cat.split(',').map(s => s.trim()).filter(Boolean);
+      loadCatalog();
+    });
+  </script>
 </body>
 </html>

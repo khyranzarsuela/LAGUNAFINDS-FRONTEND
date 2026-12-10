@@ -6,7 +6,7 @@
   <title>Product Detail — LagunaFinds</title>
   <link rel="stylesheet" href="../styles/global-styles.css" />
   <link rel="stylesheet" href="../styles/features.css" />
-  <link rel="stylesheet" href="product-detail.css" />
+  <link rel="stylesheet" href="../styles/users-styles/product-detail.css?v=2" />
 </head>
 <body>
 
@@ -14,55 +14,38 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="users/shops.html">Store</a>
-      <a href="auth/login.html">Account</a>
+      <a href="users/userShops.html">Store</a>
+      <a href="auth/login.html">Login</a>
       <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <!-- Breadcrumb -->
   <div class="breadcrumb">
     <a href="../index.html">Home</a><span>/</span>
-    <a href="users/shops.html">Store</a><span>/</span>
-    <a href="catalog.html?muni=paete">Paete</a><span>/</span>
-    Hand-Carved Wooden Figure
+    <a href="catalog.html">Catalog</a><span>/</span>
+    <a id="bcMuni" href="catalog.html">Laguna</a><span>/</span>
+    <span id="bcName">Loading…</span>
   </div>
 
   <div class="product-main">
-
-    <!-- Gallery -->
     <div class="gallery">
-      <div class="gallery__main">
-        <span class="gallery__main-placeholder">Product Photo</span>
+      <div class="gallery__main" id="galleryMain">
+        <span class="gallery__main-placeholder">Loading…</span>
       </div>
-      <div class="gallery__thumbs">
-        <div class="gallery__thumb active">
-          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
-        </div>
-        <div class="gallery__thumb">
-          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#b89060,#d8b888)"></div>
-        </div>
-        <div class="gallery__thumb">
-          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#8b6240,#c8a87a)"></div>
-        </div>
-        <div class="gallery__thumb">
-          <div class="gallery__thumb-box" style="background:linear-gradient(135deg,#d8c0a0,#f0e0c8)"></div>
-        </div>
-      </div>
+      <div class="gallery__thumbs" id="galleryThumbs"></div>
     </div>
 
-    <!-- Product Info -->
     <div class="product-info">
-      <div class="product-info__town">📍 Paete, Laguna · Woodcarving</div>
-      <h1 class="product-info__name">Hand-Carved Wooden Figure</h1>
+      <div class="product-info__town" id="prodTown"><i data-icon="map-pin" data-size="14"></i> Laguna</div>
+      <h1 class="product-info__name" id="prodName">Loading product…</h1>
 
       <div class="product-info__rating">
-        <span class="stars">★★★★★</span>
-        <span class="rating-count">4.9 · 38 verified reviews</span>
+        <span class="stars" id="prodStars"></span>
+        <span class="rating-count" id="prodRatingCount">No reviews yet</span>
       </div>
 
-      <div class="product-info__price">₱ 450.00</div>
-      <div class="product-info__stock">✓ In Stock · 24 pieces available</div>
+      <div class="product-info__price" id="prodPrice">₱ 0.00</div>
+      <div class="product-info__stock" id="prodStock">Checking stock…</div>
 
       <hr class="info-divider" />
 
@@ -70,274 +53,293 @@
         <span class="qty-label">Qty</span>
         <div class="qty-ctrl">
           <button class="qty-btn" onclick="changeQty(-1)">−</button>
-          <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="24" />
+          <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="99" />
           <button class="qty-btn" onclick="changeQty(1)">+</button>
         </div>
       </div>
 
       <div class="action-row">
-        <button class="btn-cart" onclick="handleAddToCart()">Add to Cart</button>
-        <button class="btn-wishlist" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist">♡</button>
+        <button class="btn-cart" id="addCartBtn" onclick="handleAddToCart()">Add to Cart</button>
+        <button class="btn-wishlist" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist" aria-label="Save to Wishlist"><i data-icon="heart" data-size="20"></i></button>
       </div>
 
-      <!-- Fulfillment -->
       <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">Fulfillment Option</div>
       <div class="fulfillment-options">
         <label class="fulfillment-opt selected" onclick="selectFulfillment(this)">
           <input type="radio" name="fulfillment" value="pickup" checked />
           <div>
-            <div class="fulfillment-opt__label">🏪 Store Pickup</div>
-            <div class="fulfillment-opt__sub">Pick up at the maker's shop in Paete</div>
+            <div class="fulfillment-opt__label"><i data-icon="store" data-size="15"></i> Store Pickup</div>
+            <div class="fulfillment-opt__sub" id="pickupSub">Pick up at the maker's shop</div>
           </div>
         </label>
         <label class="fulfillment-opt" onclick="selectFulfillment(this)">
           <input type="radio" name="fulfillment" value="rider" />
           <div>
-            <div class="fulfillment-opt__label">🛵 Local Rider Delivery</div>
-            <div class="fulfillment-opt__sub">Same-day within Laguna · ₱ 60–120</div>
+            <div class="fulfillment-opt__label"><i data-icon="bike" data-size="15"></i> Local Rider Delivery</div>
+            <div class="fulfillment-opt__sub">Same-day within Laguna · ₱ 80</div>
           </div>
         </label>
         <label class="fulfillment-opt" onclick="selectFulfillment(this)">
           <input type="radio" name="fulfillment" value="courier" />
           <div>
-            <div class="fulfillment-opt__label">📦 Standard Courier</div>
-            <div class="fulfillment-opt__sub">2–5 days nationwide · ₱ 100–180</div>
+            <div class="fulfillment-opt__label"><i data-icon="package" data-size="15"></i> Standard Courier</div>
+            <div class="fulfillment-opt__sub">2–5 days nationwide · ₱ 120</div>
           </div>
         </label>
       </div>
 
-      <!-- Maker -->
       <hr class="info-divider" />
       <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#eaf3f7;border-radius:4px;">
         <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5a3e28,#8b6240);flex-shrink:0;"></div>
         <div>
           <div style="font-size:0.78rem;color:var(--color-muted);">Maker</div>
-          <div style="font-weight:600;font-size:0.9rem;">Mang Arturo's Woodcraft</div>
-          <div style="font-size:0.78rem;color:var(--color-muted);">3rd generation carver · Paete, Laguna</div>
+          <div style="font-weight:600;font-size:0.9rem;" id="makerShopName">Laguna Artisan</div>
+          <div style="font-size:0.78rem;color:var(--color-muted);" id="makerMeta">Verified Seller</div>
         </div>
-        <a href="sellers/shop.html?municipality=Paete" style="margin-left:auto;font-size:0.78rem;color:var(--color-primary);font-weight:600;white-space:nowrap;">View Shop →</a>
+        <a id="makerShopLink" href="users/userShops.html" style="margin-left:auto;font-size:0.78rem;color:var(--color-primary);font-weight:600;white-space:nowrap;">View Shop →</a>
       </div>
-
     </div>
   </div>
 
-  <!-- TABS -->
-  <div class="product-tabs" style="padding: 0 40px; max-width:1200px; margin: 0 auto 60px;">
+  <div class="product-tabs" style="padding:0 40px;max-width:1200px;margin:0 auto 60px;">
     <div class="tab-headers">
       <div class="tab-header active" onclick="switchTab('description', this)">Description</div>
       <div class="tab-header" onclick="switchTab('care', this)">Care & Authenticity</div>
-      <div class="tab-header" onclick="switchTab('reviews', this)">Reviews (38)</div>
+      <div class="tab-header" id="reviewsTabHeader" onclick="switchTab('reviews', this)">Reviews (0)</div>
     </div>
 
     <div class="tab-content active" id="tab-description">
-      <p>This hand-carved wooden figure is crafted by third-generation artisans from Paete, Laguna — the Philippines' recognized Carving Capital. Each piece is individually carved from kiln-dried santol wood, ensuring durability and resistance to warping.</p>
-      <p>The intricate details are achieved entirely by hand using traditional carving tools passed down through generations. No two pieces are exactly alike, making each one a unique collectible.</p>
-      <p><strong>Dimensions:</strong> Approx. 8–10 inches tall · <strong>Material:</strong> Kiln-dried santol wood · <strong>Finish:</strong> Natural lacquer</p>
+      <p id="prodDesc">Loading description…</p>
+      <p id="makerStoryPara" style="margin-top:12px;color:var(--color-muted);"></p>
     </div>
 
     <div class="tab-content" id="tab-care">
-      <p><strong>Care Instructions:</strong> Keep away from direct sunlight and moisture. Wipe with a dry or slightly damp cloth. Do not submerge in water.</p>
-      <p><strong>Authenticity:</strong> This product comes with a maker's tag indicating the artisan's name, municipality, and production date. Only products sold through verified LagunaFinds sellers carry this tag.</p>
-      <p><strong>Shelf Life / Lifespan:</strong> With proper care, kiln-dried woodcarvings last for decades without cracking.</p>
+      <p><strong>Authenticity:</strong> Sold through verified LagunaFinds local sellers across Laguna.</p>
+      <p><strong>Care:</strong> Keep in a cool, dry place unless specified otherwise on the maker's packaging.</p>
     </div>
 
     <div class="tab-content" id="tab-reviews">
       <div class="review-summary">
         <div class="review-score">
-          <div class="review-score__num">4.9</div>
-          <div class="review-score__stars">★★★★★</div>
-          <div class="review-score__count">38 reviews</div>
+          <div class="review-score__num" id="revAvg">0.0</div>
+          <div class="review-score__stars" id="revStars"></div>
+          <div class="review-score__count" id="revCount">0 reviews</div>
         </div>
-        <div class="review-bars">
-          <div class="review-bar-row"><span>5 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:88%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">33</span></div>
-          <div class="review-bar-row"><span>4 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:10%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">4</span></div>
-          <div class="review-bar-row"><span>3 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:2%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">1</span></div>
-          <div class="review-bar-row"><span>2 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:0%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">0</span></div>
-          <div class="review-bar-row"><span>1 ★</span><div class="review-bar"><div class="review-bar__fill" style="width:0%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">0</span></div>
-        </div>
+        <div class="review-bars" id="revBars"></div>
       </div>
 
-      <div class="review-item">
-        <div class="review-item__header">
-          <span class="review-item__name">Maria S.</span>
-          <span class="review-item__date">Nov 12, 2026</span>
-        </div>
-        <div class="review-item__stars">★★★★★</div>
-        <div class="review-item__text">Beautiful craftsmanship! Bought this as a gift and my family loved it. The detail is incredible for the price. Shipping was fast too.</div>
-        <div class="review-verified">✓ Verified Buyer</div>
-      </div>
+      <div id="reviewsList"></div>
 
-      <div class="review-item">
-        <div class="review-item__header">
-          <span class="review-item__name">Carlo R.</span>
-          <span class="review-item__date">Oct 28, 2026</span>
-        </div>
-        <div class="review-item__stars">★★★★★</div>
-        <div class="review-item__text">Pasalubong ng taon! Authentic Paete quality, maayos ang packaging, at dumating ng maaga. Will order again!</div>
-        <div class="review-verified">✓ Verified Buyer</div>
-      </div>
-
-      <!-- Write a Review (verified buyers only — mock gate) -->
       <div class="review-form" id="reviewForm">
         <h4 class="review-form__title">Write a Review</h4>
-        <p class="review-form__gate">🔒 Only buyers with a <strong>Delivered</strong> order can review — keeps reviews authentic.</p>
+        <p class="review-form__gate" id="reviewGate">Sign in to write a review.</p>
         <div class="review-form__stars" id="reviewStars">
-          <button type="button" data-v="1">★</button><button type="button" data-v="2">★</button>
-          <button type="button" data-v="3">★</button><button type="button" data-v="4">★</button>
-          <button type="button" data-v="5">★</button>
+          <button type="button" data-v="1" aria-label="1 star"><i data-icon="star-filled" data-size="22"></i></button>
+          <button type="button" data-v="2" aria-label="2 stars"><i data-icon="star-filled" data-size="22"></i></button>
+          <button type="button" data-v="3" aria-label="3 stars"><i data-icon="star-filled" data-size="22"></i></button>
+          <button type="button" data-v="4" aria-label="4 stars"><i data-icon="star-filled" data-size="22"></i></button>
+          <button type="button" data-v="5" aria-label="5 stars"><i data-icon="star-filled" data-size="22"></i></button>
           <span id="starLabel">Tap to rate</span>
         </div>
-        <textarea id="reviewText" rows="3" maxlength="500" placeholder="Share your experience with this product..."></textarea>
-        <div class="review-form__photo">
-          <label class="review-form__photo-btn">📷 Add Photo
-            <input type="file" id="reviewPhoto" accept="image/*" hidden />
-          </label>
-          <img id="reviewPhotoPreview" alt="" hidden />
-        </div>
+        <textarea id="reviewText" rows="3" maxlength="1000" placeholder="Share your experience (min. 5 characters)..."></textarea>
         <button class="review-form__submit" id="reviewSubmit" disabled>Submit Review</button>
         <p class="review-form__note" id="reviewNote"></p>
       </div>
     </div>
   </div>
 
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/cart.js"></script>
+  <script src="../scripts/nav.js"></script>
+  <script src="../scripts/wishlist.js"></script>
   <script>
+    let currentProduct = null;
+    let viewerCanReview = false;
+    let selectedRating = 0;
+
+    const starsHtml = (avg, size = 15) => LFIcons.stars(avg, size);
+
     function changeQty(delta) {
       const input = document.getElementById('qtyInput');
-      const val = Math.max(1, Math.min(24, parseInt(input.value) + delta));
-      input.value = val;
+      const max = currentProduct ? Math.max(1, currentProduct.stock) : 99;
+      input.value = Math.max(1, Math.min(max, (parseInt(input.value, 10) || 1) + delta));
     }
+
     function handleAddToCart() {
-      const qty = parseInt(document.getElementById('qtyInput').value) || 1;
-      const name = document.querySelector('.product-info__name')?.textContent?.trim();
-      const townRaw = document.querySelector('.product-info__town')?.textContent || '';
-      const town = townRaw.replace(/^[^A-Za-zÀ-ÿ]*/, '').split('·')[0]
-        .replace(/,?\s*Laguna\.?$/i, '').trim();
-      const priceText = document.querySelector('.product-info__price')?.textContent || '';
-      const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
-      const img = document.querySelector('.gallery__thumb-box')?.style.background || '';
-
-      if (name) {
-        addToCart({ name, town, price, img, qty });
-        alert(`Added ${qty} × ${name} to your cart!`);
-      }
+      if (!currentProduct || currentProduct.stock <= 0) return;
+      const qty = parseInt(document.getElementById('qtyInput').value, 10) || 1;
+      const img = currentProduct.image_url ? `url('${currentProduct.image_url}') center/cover no-repeat` : currentProduct.bg_gradient;
+      addToCart({ id: currentProduct.id, product_id: currentProduct.id, name: currentProduct.name, town: currentProduct.municipality_name, price: currentProduct.price, img, qty });
     }
+
     async function toggleWish() {
+      if (!currentProduct || !window.LFWishlist) return;
       const btn = document.getElementById('wishBtn');
-      const name = document.querySelector('.product-info__name')?.textContent?.trim() || 'Product';
-      const townRaw = document.querySelector('.product-info__town')?.textContent || '';
-      const town = townRaw.replace(/^[^A-Za-zÀ-ÿ]*/, '').split('·')[0]
-        .replace(/,?\s*Laguna\.?$/i, '').trim();
-      const priceText = document.querySelector('.product-info__price')?.textContent || '';
-      const price = parseFloat(priceText.replace(/[^0-9.]/g, '')) || 0;
-      const img = document.querySelector('.gallery__thumb-box')?.style.background || '';
-      const key = name + '|' + town;
-
-      if (window.LFWishlist) {
-        const wished = await LFWishlist.toggleWishItem({ key, name, town, price, img });
-        btn.classList.toggle('saved', wished);
-        btn.textContent = wished ? '♥' : '♡';
-        btn.title = wished ? 'Saved to Wishlist' : 'Save to Wishlist';
-      } else {
-        btn.classList.toggle('saved');
-        btn.textContent = btn.classList.contains('saved') ? '♥' : '♡';
-      }
+      const wished = await LFWishlist.toggleWishItem(currentProduct.id);
+      btn.classList.toggle('saved', wished);
+      btn.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 20);
     }
+
     function selectFulfillment(el) {
       document.querySelectorAll('.fulfillment-opt').forEach(o => o.classList.remove('selected'));
       el.classList.add('selected');
     }
+
     function switchTab(id, el) {
       document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
       document.querySelectorAll('.tab-header').forEach(t => t.classList.remove('active'));
       document.getElementById('tab-' + id).classList.add('active');
       el.classList.add('active');
     }
-    // ===== REVIEW FORM (mock verified-buyer gate) =====
-    (function initReviewForm() {
-      const stars = document.getElementById('reviewStars');
-      const text = document.getElementById('reviewText');
-      const submit = document.getElementById('reviewSubmit');
-      const note = document.getElementById('reviewNote');
-      const photoInput = document.getElementById('reviewPhoto');
-      const photoPreview = document.getElementById('reviewPhotoPreview');
-      let rating = 0;
 
-      // Mock eligibility: pretend the demo buyer has a delivered order
-      // (in production: check orders table for status='delivered')
-      const eligible = true; // demo mode — flip to check LF.getOrders()
+    function renderGallery(p) {
+      const main = document.getElementById('galleryMain');
+      const thumbs = document.getElementById('galleryThumbs');
+      const slides = [];
+      if (p.image_url) slides.push({ type: 'img', value: p.image_url });
+      (p.images || []).forEach(im => { if (im.image_url && im.image_url !== p.image_url) slides.push({ type: 'img', value: im.image_url }); });
+      if (!slides.length) slides.push({ type: 'bg', value: p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)' });
 
-      stars.querySelectorAll('button').forEach(btn => {
-        btn.addEventListener('click', () => {
-          rating = +btn.dataset.v;
-          stars.querySelectorAll('button').forEach(b => {
-            b.classList.toggle('on', +b.dataset.v <= rating);
-          });
-          document.getElementById('starLabel').textContent = rating + ' / 5 stars';
-          updateSubmit();
-        });
-      });
-      text.addEventListener('input', updateSubmit);
-
-      function updateSubmit() {
-        submit.disabled = !(eligible && rating > 0 && text.value.trim().length >= 10);
+      function show(s) {
+        if (s.type === 'img') {
+          main.style.background = '';
+          main.innerHTML = `<img src="${LFAPI.esc(s.value)}" alt="${LFAPI.esc(p.name)}" style="width:100%;height:100%;object-fit:cover;" />`;
+        } else {
+          main.style.background = s.value;
+          main.innerHTML = `<span class="gallery__main-placeholder">${LFAPI.esc(p.name)}</span>`;
+        }
       }
-
-      photoInput.addEventListener('change', () => {
-        const f = photoInput.files[0];
-        if (!f) return;
-        const reader = new FileReader();
-        reader.onload = e => {
-          photoPreview.src = e.target.result;
-          photoPreview.hidden = false;
-        };
-        reader.readAsDataURL(f);
-      });
-
-      submit.addEventListener('click', () => {
-        const name = 'You (Verified Buyer)';
-        const starsStr = '★'.repeat(rating) + '☆'.repeat(5 - rating);
-        const photoHtml = photoPreview.src ? `<img src="${photoPreview.src}" alt="review photo" style="max-width:120px;border-radius:8px;margin-top:8px;display:block;" />` : '';
-        const item = document.createElement('div');
-        item.className = 'review-item';
-        item.innerHTML = `
-          <div class="review-item__header">
-            <span class="review-item__name">${name}</span>
-            <span class="review-item__date">Just now</span>
-          </div>
-          <div class="review-item__stars">${starsStr}</div>
-          <div class="review-item__text"></div>
-          ${photoHtml}
-          <div class="review-verified">✓ Verified Buyer</div>`;
-        item.querySelector('.review-item__text').textContent = text.value.trim();
-        // insert after the last existing review item, before the form
-        const form = document.getElementById('reviewForm');
-        form.parentNode.insertBefore(item, form);
-        note.textContent = 'Thanks! Your review is pending moderation.';
-        note.style.color = 'var(--color-secondary)';
-        rating = 0; text.value = ''; photoPreview.hidden = true; photoPreview.src = '';
-        photoInput.value = '';
-        stars.querySelectorAll('button').forEach(b => b.classList.remove('on'));
-        document.getElementById('starLabel').textContent = 'Tap to rate';
-        updateSubmit();
-      });
-
-      if (!eligible) {
-        submit.disabled = true;
-        note.textContent = 'You need a delivered order to review this product.';
-      }
-    })();
-
-    document.querySelectorAll('.gallery__thumb').forEach(thumb => {
-      thumb.addEventListener('click', function() {
-        document.querySelectorAll('.gallery__thumb').forEach(t => t.classList.remove('active'));
+      show(slides[0]);
+      thumbs.innerHTML = slides.map((s, idx) => `
+        <div class="gallery__thumb ${idx === 0 ? 'active' : ''}" data-idx="${idx}">
+          <div class="gallery__thumb-box" style="${s.type === 'img' ? `background:url('${LFAPI.esc(s.value)}') center/cover no-repeat;` : `background:${LFAPI.esc(s.value)};`}"></div>
+        </div>`).join('');
+      thumbs.querySelectorAll('.gallery__thumb').forEach(t => t.addEventListener('click', function () {
+        thumbs.querySelectorAll('.gallery__thumb').forEach(x => x.classList.remove('active'));
         this.classList.add('active');
+        show(slides[Number(this.dataset.idx)]);
+      }));
+    }
+
+    function renderReviews(reviews, summary) {
+      const avg = summary ? summary.avg : 0;
+      const count = summary ? summary.count : 0;
+      const dist = (summary && summary.distribution) || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
+
+      document.getElementById('prodStars').innerHTML = starsHtml(avg, 16);
+      document.getElementById('prodRatingCount').textContent = count > 0 ? `${avg.toFixed(1)} · ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet';
+      document.getElementById('reviewsTabHeader').textContent = `Reviews (${count})`;
+      document.getElementById('revAvg').textContent = avg.toFixed(1);
+      document.getElementById('revStars').innerHTML = starsHtml(avg, 16);
+      document.getElementById('revCount').textContent = `${count} review${count === 1 ? '' : 's'}`;
+
+      document.getElementById('revBars').innerHTML = [5, 4, 3, 2, 1].map(s => {
+        const n = dist[s] || 0;
+        const pct = count > 0 ? Math.round((n / count) * 100) : 0;
+        return `<div class="review-bar-row"><span style="display:inline-flex;align-items:center;gap:3px;">${s} ${LFIcons.svg('star-filled', 12, 'lf-star--on')}</span><div class="review-bar"><div class="review-bar__fill" style="width:${pct}%"></div></div><span style="font-size:0.75rem;color:var(--color-muted);">${n}</span></div>`;
+      }).join('');
+
+      document.getElementById('reviewsList').innerHTML = reviews.length
+        ? reviews.map(r => `
+            <div class="review-item">
+              <div class="review-item__header"><span class="review-item__name">${LFAPI.esc(r.reviewer)}</span><span class="review-item__date">${LFAPI.esc(r.date)}</span></div>
+              <div class="review-item__stars">${starsHtml(r.rating, 14)}</div>
+              <div class="review-item__text">${LFAPI.esc(r.comment)}</div>
+              ${r.is_verified ? `<div class="review-verified">${LFIcons.svg('check-circle', 13)} Verified Buyer</div>` : ''}
+            </div>`).join('')
+        : '<p style="color:var(--color-muted);margin:16px 0;">No customer reviews yet.</p>';
+    }
+
+    function updateSubmitState() {
+      document.getElementById('reviewSubmit').disabled = !(viewerCanReview && selectedRating > 0 && document.getElementById('reviewText').value.trim().length >= 5);
+    }
+
+    document.querySelectorAll('#reviewStars button').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedRating = Number(btn.dataset.v);
+        document.querySelectorAll('#reviewStars button').forEach(b => b.classList.toggle('on', Number(b.dataset.v) <= selectedRating));
+        document.getElementById('starLabel').textContent = `${selectedRating} / 5 stars`;
+        updateSubmitState();
       });
     });
+    document.getElementById('reviewText').addEventListener('input', updateSubmitState);
+    document.getElementById('reviewSubmit').addEventListener('click', async () => {
+      if (!currentProduct || !viewerCanReview) return;
+      const note = document.getElementById('reviewNote');
+      try {
+        const res = await LFAPI.reviews.create({ product_id: currentProduct.id, rating: selectedRating, comment: document.getElementById('reviewText').value.trim() });
+        renderReviews(res.reviews, res.rating_summary);
+        viewerCanReview = false; selectedRating = 0;
+        document.getElementById('reviewText').value = '';
+        document.getElementById('reviewGate').textContent = 'You have already reviewed this product.';
+        note.style.color = 'var(--color-secondary-dark)';
+        note.textContent = res.is_verified ? 'Thank you! Your Verified Buyer review was saved.' : 'Thank you! Your review was published.';
+        updateSubmitState();
+      } catch (err) {
+        note.style.color = '#a62626';
+        note.textContent = err.message || 'Could not submit review.';
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const params = new URLSearchParams(window.location.search);
+      let id = parseInt(params.get('id') || '0', 10);
+      try {
+        if (!id) {
+          const listRes = await LFAPI.catalog.list({ limit: 1 });
+          id = listRes.products?.[0]?.id || 0;
+        }
+        if (!id) { document.getElementById('prodName').textContent = 'No products in database yet'; return; }
+
+        const detail = await LFAPI.catalog.get(id);
+        const p = detail.product;
+        currentProduct = p;
+        document.title = `${p.name} — LagunaFinds`;
+        const bcMuni = document.getElementById('bcMuni');
+        bcMuni.textContent = p.municipality_name;
+        bcMuni.href = `catalog.html?municipality=${encodeURIComponent(p.municipality_name)}`;
+        document.getElementById('bcName').textContent = p.name;
+        document.getElementById('prodTown').innerHTML = `${LFIcons.svg('map-pin', 14)} ${LFAPI.esc(p.municipality_name)}, Laguna${p.category ? ' · ' + LFAPI.esc(p.category) : ''}`;
+        document.getElementById('prodName').textContent = p.name;
+        document.getElementById('prodPrice').textContent = LFAPI.formatPeso(p.price);
+        document.getElementById('prodStock').innerHTML = p.stock > 0
+          ? `${LFIcons.svg('check-circle', 14)} In Stock · ${p.stock} available`
+          : `${LFIcons.svg('x-circle', 14)} Out of Stock`;
+        document.getElementById('addCartBtn').disabled = p.stock <= 0;
+        document.getElementById('qtyInput').max = Math.max(1, p.stock);
+        document.getElementById('pickupSub').textContent = p.seller?.pickup_address || `Pick up in ${p.municipality_name}`;
+        document.getElementById('makerShopName').textContent = p.seller?.shop_name || 'Laguna Artisan';
+        document.getElementById('makerMeta').textContent = `${p.seller?.municipality_name || p.municipality_name}, Laguna`;
+        document.getElementById('makerShopLink').href = `sellers/sellerShop.html?id=${p.seller_id}`;
+        document.getElementById('prodDesc').textContent = p.description || 'Authentic locally crafted product from Laguna.';
+        document.getElementById('makerStoryPara').textContent = p.seller?.maker_story ? `Maker Story: ${p.seller.maker_story}` : '';
+        renderGallery(p);
+        renderReviews(detail.reviews || [], p.rating_summary);
+        if (window.LFWishlist) {
+          await LFWishlist.syncFromServer();
+          const wb = document.getElementById('wishBtn');
+          if (wb) {
+            const wished = LFWishlist.isWished(p.id);
+            wb.classList.toggle('saved', wished);
+            wb.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 20);
+          }
+        }
+
+        const revRes = await LFAPI.reviews.list(p.id);
+        renderReviews(revRes.reviews || [], revRes.rating_summary);
+        const v = revRes.viewer || {};
+        viewerCanReview = !!v.can_review;
+        document.getElementById('reviewGate').innerHTML = !v.logged_in
+          ? 'Please <a href="auth/login.html" style="color:var(--color-primary);font-weight:600;">sign in</a> to write a review.'
+          : v.has_reviewed ? 'You have already reviewed this product.'
+          : v.has_delivered_order ? `${LFIcons.svg('check-circle', 14)} Verified Buyer — your review will display a Verified Buyer badge.`
+          : 'Share your honest feedback about this product.';
+        updateSubmitState();
+      } catch (err) {
+        document.getElementById('prodName').textContent = err.message || 'Product not found';
+      }
+    });
   </script>
-  <script src="../scripts/cart.js"></script>
-  <script src="../scripts/nav.js"></script>
-  <script src="../scripts/mock-store.js"></script>
-  <script src="../scripts/api.js"></script>
-  <script src="../scripts/wishlist.js"></script>
 </body>
 </html>

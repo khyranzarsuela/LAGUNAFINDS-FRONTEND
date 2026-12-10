@@ -4,176 +4,324 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Login — LagunaFinds</title>
-  <link rel="stylesheet" href="../../styles/global-styles.css" />
-  <link rel="stylesheet" href="login.css" />
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="login.css?v=2" />
 </head>
 <body>
 
 <div class="auth-page">
-
-  <!-- Left Visual -->
-  <div class="auth-visual">
-    <img src="../../lagunabackground.jpg" alt="Laguna de Bay" />
+  <!-- LEFT: Laguna Cities Crafts & Delicacies Carousel -->
+  <div class="auth-visual" id="authCarouselWrap">
+    <div class="auth-carousel" id="authCarouselSlides"></div>
     <div class="auth-visual__overlay"></div>
-    <div class="auth-visual__text">
-      <h2>Welcome back<br>to Laguna.</h2>
-      <p>Sign in to explore authentic products from every corner of the province.</p>
+
+    <div class="auth-visual__top">
+      <span class="auth-visual__pill"><i data-icon="sparkles" data-size="14"></i> Laguna Heritage Showcase</span>
+      <span class="auth-visual__counter" id="carouselCounter">01 / 01</span>
+    </div>
+
+    <div class="auth-visual__footer">
+      <div class="auth-caption-card">
+        <span class="auth-slide__city" id="slideCity"><i data-icon="map-pin" data-size="12"></i> Laguna</span>
+        <h2 class="auth-slide__title" id="slideTitle">Authentic Laguna Crafts</h2>
+        <p class="auth-slide__desc" id="slideDesc">Discover handcrafted treasures and regional delicacies made by local artisans across the province.</p>
+        <div class="auth-carousel__controls">
+          <div class="auth-carousel__dots" id="carouselDots"></div>
+          <div class="auth-carousel__arrows">
+            <button type="button" class="auth-arrow" onclick="stepSlide(-1)" aria-label="Previous slide"><i data-icon="chevron-left" data-size="16"></i></button>
+            <button type="button" class="auth-arrow" onclick="stepSlide(1)" aria-label="Next slide"><i data-icon="chevron-right" data-size="16"></i></button>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 
-  <!-- Right Form -->
+  <!-- RIGHT: Modern Elevated Sign-In Card -->
   <div class="auth-form-panel">
-    <a href="../../index.html" class="auth-logo">LagunaFinds</a>
+    <div class="auth-topbar">
+      <a href="../../index.html" class="auth-logo">LagunaFinds</a>
+      <a href="../../index.html" class="auth-back">← Storefront</a>
+    </div>
 
-    <div class="auth-box">
-      <h1>Sign In</h1>
-      <p class="auth-box__sub">Choose your role to continue</p>
+    <div class="auth-card">
+      <div class="auth-box">
+        <h1>Sign In</h1>
+        <p class="auth-box__sub">Enter your username or email and password to continue</p>
 
-      <!-- Role Tabs -->
-      <div class="role-tabs">
-        <button class="role-tab active" onclick="setRole('buyer', this)">Buyer</button>
-        <button class="role-tab" onclick="setRole('seller', this)">Seller</button>
-        <button class="role-tab" onclick="setRole('rider', this)">Rider</button>
-        <button class="role-tab" onclick="setRole('admin', this)">Admin</button>
-      </div>
+        <div class="form-alert" id="formAlert" role="alert"></div>
 
-      <form id="loginForm" onsubmit="handleLogin(event)">
-        <div class="form-group">
-          <label for="email">Email Address</label>
-          <input type="email" id="email" placeholder="you@email.com" autocomplete="email" />
-          <div class="form-error" id="emailErr">Please enter a valid email.</div>
+        <form id="loginForm" onsubmit="handleLogin(event)" novalidate>
+          <div class="form-group">
+            <label for="identifier">Username or Email</label>
+            <input type="text" id="identifier" name="identifier" placeholder="username or you@email.com" autocomplete="username" required />
+            <div class="form-error" id="identifierErr">Please enter your username or email.</div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="pass-wrap">
+              <input type="password" id="password" name="password" placeholder="Enter your password" autocomplete="current-password" required />
+              <button type="button" class="pass-toggle" id="passToggle" onclick="togglePassword()" aria-label="Show password">
+                <i data-icon="eye" data-size="17"></i>
+              </button>
+            </div>
+            <div class="form-error" id="passErr">Password is required.</div>
+          </div>
+
+          <button type="submit" class="auth-btn" id="loginBtn">Sign In</button>
+        </form>
+
+        <div class="auth-divider">or</div>
+        <div class="auth-switch">Don't have an account? <a href="register.html">Create one</a></div>
+
+        <div class="demo-box">
+          <div class="demo-box__title">Demo Accounts (click to fill · pass: demo1234)</div>
+          <div class="demo-grid">
+            <button type="button" class="demo-chip" onclick="fillDemo('admin')"><strong>Admin</strong><span>admin</span></button>
+            <button type="button" class="demo-chip" onclick="fillDemo('seller')"><strong>Seller</strong><span>seller</span></button>
+            <button type="button" class="demo-chip" onclick="fillDemo('buyer')"><strong>User / Buyer</strong><span>buyer</span></button>
+            <button type="button" class="demo-chip" onclick="fillDemo('rider')"><strong>Rider</strong><span>rider</span></button>
+          </div>
+          <span class="demo-hint">Sign in using either username or email. Users land on the homepage; Admin, Seller, and Rider go to their dashboards.</span>
         </div>
-
-        <div class="form-group">
-          <label for="password">Password</label>
-          <input type="password" id="password" placeholder="••••••••" autocomplete="current-password" />
-          <div class="form-error" id="passErr">Password is required.</div>
-        </div>
-
-        <a href="#" class="forgot-link">Forgot password?</a>
-
-        <button type="submit" class="auth-btn" id="loginBtn">Sign In as Buyer</button>
-      </form>
-
-      <div class="auth-divider">or</div>
-
-      <div class="auth-switch">
-        Don't have an account? <a href="register.html">Create one</a>
-      </div>
-
-      <!-- Demo Credentials -->
-      <div class="demo-box">
-        <div class="demo-box__title">Demo Accounts</div>
-        <div class="demo-box__row"><span>Buyer</span><span>buyer@lagunafinds.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Seller</span><span>seller@lagunafinds.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Rider</span><span>rider@lagunafinds.com / demo1234</span></div>
-        <div class="demo-box__row"><span>Admin</span><span>admin@lagunafinds.com / demo1234</span></div>
-        <span class="demo-fill" onclick="fillDemo()">Auto-fill current role →</span>
       </div>
     </div>
   </div>
-
 </div>
 
+<script src="../../scripts/icons.js"></script>
+<script src="../../scripts/api.js"></script>
 <script>
-  let currentRole = 'buyer';
-  // After login, everyone lands on the homepage. The role is kept in
-  // sessionStorage so dashboards/checkout can use it later.
-  const HOME_URL     = '../../index.html';
-  const DASH_URLS = {
-    buyer:  '../../pages/users/userDashboard.html',
-    seller: '../../pages/sellers/sellerDashboard.html',
-    rider:  '../../pages/riders/riderDashboard.html',
-    admin:  '../../pages/admin/dashboard.html'
-  };
-  const demoCredentials = {
-    buyer:  { email: 'buyer@lagunafinds.com',  pass: 'demo1234' },
-    seller: { email: 'seller@lagunafinds.com', pass: 'demo1234' },
-    rider:  { email: 'rider@lagunafinds.com',  pass: 'demo1234' },
-    admin:  { email: 'admin@lagunafinds.com',  pass: 'demo1234' }
-  };
+  // ===== LAGUNA CITIES & CRAFTS CAROUSEL (Assets + Live Uploads) =====
+  const ASSET_SLIDES = [
+    {
+      city: 'Paete, Laguna',
+      title: 'Hand-Carved Paete Woodcraft',
+      desc: 'Centuries-old woodcarving heritage crafted by master artisans from the Carving Capital of the Philippines.',
+      image: '../../assets/images/paeta-Woodcarvings.jpg'
+    },
+    {
+      city: 'Calamba, Laguna',
+      title: 'Freshly Baked Buko Pie',
+      desc: 'Golden flaky crust filled with tender young Laguna coconut strips and rich creamy custard.',
+      image: '../../assets/images/calamba-Buko Pie.jpg'
+    },
+    {
+      city: 'Biñan, Laguna',
+      title: 'Signature Puto Biñan',
+      desc: 'Beloved steamed rice cakes topped with savory cheese and salted egg, freshly made in Biñan.',
+      image: '../../assets/images/binan-putobinan.jpg'
+    },
+    {
+      city: 'Pakil, Laguna',
+      title: 'Intricate Kayas Wood Shavings',
+      desc: 'Delicate hand-shaved wooden ornaments and fans showcasing Pakil’s distinctive folk artistry.',
+      image: '../../assets/images/pakil-Kayas.jpg'
+    },
+    {
+      city: 'Santa Cruz, Laguna',
+      title: 'Fresh Carabao Kesong Puti',
+      desc: 'Soft, lightly salted white cheese wrapped in banana leaves—the proud delicacy of Santa Cruz.',
+      image: '../../assets/images/santa cruz-kesongputi.png'
+    },
+    {
+      city: 'Magdalena, Laguna',
+      title: 'Woven Bamboo Baskets & Crafts',
+      desc: 'Eco-friendly handwoven bamboo homeware and baskets crafted by local weaving families.',
+      image: '../../assets/images/magdalena-Bamboo Baskets.jpg'
+    },
+    {
+      city: 'Nagcarlan, Laguna',
+      title: 'Traditional Toasted Espasol',
+      desc: 'Soft glutinous rice rolls slow-cooked in coconut milk and dusted with fragrant roasted rice flour.',
+      image: '../../assets/images/nagcarlan-Espasol.jpg'
+    },
+    {
+      city: 'Mabitac, Laguna',
+      title: 'Handcrafted Rattan & Abaca Goods',
+      desc: 'Durable natural-fiber furniture and heritage crafts woven from locally sourced rattan.',
+      image: '../../assets/images/mabitac-Rattan Furniture.jpg'
+    }
+  ];
 
-  function setRole(role, btn) {
-    currentRole = role;
-    document.querySelectorAll('.role-tab').forEach(t => t.classList.remove('active'));
-    btn.classList.add('active');
-    const label = role.charAt(0).toUpperCase() + role.slice(1);
-    document.getElementById('loginBtn').textContent = `Sign In as ${label}`;
+  let slides = [...ASSET_SLIDES];
+  let currentSlide = 0;
+  let carouselTimer = null;
+
+  function renderCarousel() {
+    const slidesWrap = document.getElementById('authCarouselSlides');
+    const dotsWrap = document.getElementById('carouselDots');
+    if (!slidesWrap || !dotsWrap) return;
+
+    slidesWrap.innerHTML = slides.map((s, idx) => `
+      <div class="auth-slide ${idx === currentSlide ? 'is-active' : ''}">
+        <img src="${encodeURI(s.image)}" alt="${LFAPI.esc(s.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />
+      </div>`).join('');
+
+    dotsWrap.innerHTML = slides.map((_, idx) => `
+      <button type="button" class="auth-dot ${idx === currentSlide ? 'is-active' : ''}" onclick="goToSlide(${idx})" aria-label="Slide ${idx + 1}"></button>`).join('');
+
+    updateSlideCaption();
   }
 
-  function fillDemo() {
-    const creds = demoCredentials[currentRole];
-    document.getElementById('email').value = creds.email;
-    document.getElementById('password').value = creds.pass;
+  function updateSlideCaption() {
+    const s = slides[currentSlide] || slides[0];
+    if (!s) return;
+    document.querySelectorAll('.auth-slide').forEach((el, idx) => el.classList.toggle('is-active', idx === currentSlide));
+    document.querySelectorAll('.auth-dot').forEach((el, idx) => el.classList.toggle('is-active', idx === currentSlide));
+
+    const pin = window.LFIcons ? LFIcons.svg('map-pin', 12) : '';
+    document.getElementById('slideCity').innerHTML = `${pin} ${LFAPI.esc(s.city)}`;
+    document.getElementById('slideTitle').textContent = s.title;
+    document.getElementById('slideDesc').textContent = s.desc;
+
+    const pad = n => String(n).padStart(2, '0');
+    document.getElementById('carouselCounter').textContent = `${pad(currentSlide + 1)} / ${pad(slides.length)}`;
   }
+
+  function goToSlide(idx) {
+    currentSlide = (idx + slides.length) % slides.length;
+    updateSlideCaption();
+    restartCarouselTimer();
+  }
+
+  function stepSlide(delta) {
+    goToSlide(currentSlide + delta);
+  }
+
+  function restartCarouselTimer() {
+    if (carouselTimer) clearInterval(carouselTimer);
+    carouselTimer = setInterval(() => {
+      currentSlide = (currentSlide + 1) % slides.length;
+      updateSlideCaption();
+    }, 4500);
+  }
+
+  async function enrichCarouselFromUploads() {
+    if (!LFAPI.available()) return;
+    try {
+      const [prodRes, muniRes] = await Promise.all([
+        LFAPI.catalog.list({ limit: 4 }).catch(() => null),
+        LFAPI.municipalities.list().catch(() => null)
+      ]);
+      const dynamicSlides = [];
+      const seen = new Set();
+
+      if (prodRes?.ok && Array.isArray(prodRes.products)) {
+        prodRes.products.forEach(p => {
+          if (p.image_url && !seen.has(p.image_url)) {
+            seen.add(p.image_url);
+            dynamicSlides.push({
+              city: (p.municipality_name || 'Laguna') + ', Laguna',
+              title: p.name,
+              desc: p.description ? p.description.slice(0, 125) + (p.description.length > 125 ? '…' : '') : `Featured local craft from ${p.municipality_name || 'Laguna'}.`,
+              image: p.image_url
+            });
+          }
+        });
+      }
+
+      if (muniRes?.ok && Array.isArray(muniRes.municipalities)) {
+        muniRes.municipalities
+          .filter(m => m.image_url && !seen.has(m.image_url))
+          .slice(0, 4)
+          .forEach(m => {
+            seen.add(m.image_url);
+            dynamicSlides.push({
+              city: m.name + ', Laguna',
+              title: m.signature_product || (m.name + ' Heritage'),
+              desc: m.featured_products ? `Famous for ${m.featured_products}.` : `Explore authentic local makers and specialties in ${m.name}.`,
+              image: m.image_url
+            });
+          });
+      }
+
+      if (dynamicSlides.length) {
+        slides = [...dynamicSlides, ...ASSET_SLIDES.slice(0, 5)];
+        currentSlide = 0;
+        renderCarousel();
+        restartCarouselTimer();
+      }
+    } catch {}
+  }
+
+  // ===== AUTH FORM LOGIC =====
+  const formAlert       = document.getElementById('formAlert');
+  const identifierInput = document.getElementById('identifier');
+  const passInput       = document.getElementById('password');
+  const identifierErr   = document.getElementById('identifierErr');
+  const passErr         = document.getElementById('passErr');
+  const loginBtn        = document.getElementById('loginBtn');
+
+  function togglePassword() {
+    const isHidden = passInput.type === 'password';
+    passInput.type = isHidden ? 'text' : 'password';
+    const btn = document.getElementById('passToggle');
+    btn.setAttribute('aria-label', isHidden ? 'Hide password' : 'Show password');
+    btn.innerHTML = LFIcons.svg(isHidden ? 'eye-off' : 'eye', 17);
+  }
+
+  function showAlert(msg, isInfo = false) {
+    formAlert.textContent = msg;
+    formAlert.classList.toggle('form-alert--info', isInfo);
+    formAlert.classList.add('show');
+  }
+  function hideAlert() { formAlert.textContent = ''; formAlert.classList.remove('show', 'form-alert--info'); }
+  function fillDemo(id) { hideAlert(); identifierInput.value = id; passInput.value = 'demo1234'; identifierInput.focus(); }
+
+  document.addEventListener('DOMContentLoaded', async () => {
+    renderCarousel();
+    restartCarouselTimer();
+
+    const wrap = document.getElementById('authCarouselWrap');
+    wrap.addEventListener('mouseenter', () => { if (carouselTimer) clearInterval(carouselTimer); });
+    wrap.addEventListener('mouseleave', () => restartCarouselTimer());
+
+    enrichCarouselFromUploads();
+
+    if (!LFAPI.available()) {
+      showAlert('Please open this page through XAMPP (http://localhost/LAGUNAFINDS-FRONTEND/pages/auth/login.html) to sign in.', true);
+      loginBtn.disabled = true;
+      return;
+    }
+    try {
+      const res = await LFAPI.auth.me();
+      if (res.ok && res.user) {
+        LFAPI.syncSessionUser(res.user);
+        window.location.href = LFAPI.postLoginUrl(res.user.role_id);
+      } else {
+        LFAPI.syncSessionUser(null);
+      }
+    } catch {}
+  });
 
   async function handleLogin(e) {
     e.preventDefault();
-    const email = document.getElementById('email').value.trim();
-    const pass  = document.getElementById('password').value.trim();
-    const emailErr = document.getElementById('emailErr');
-    const passErr  = document.getElementById('passErr');
-    const emailInput = document.getElementById('email');
-    const passInput  = document.getElementById('password');
+    hideAlert();
+    const identifier = identifierInput.value.trim();
+    const pass = passInput.value;
     let valid = true;
 
-    // Reset
-    emailErr.classList.remove('show'); emailInput.classList.remove('error');
-    passErr.classList.remove('show');  passInput.classList.remove('error');
+    identifierErr.classList.remove('show'); identifierInput.classList.remove('error');
+    passErr.classList.remove('show');       passInput.classList.remove('error');
 
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      emailErr.classList.add('show'); emailInput.classList.add('error'); valid = false;
-    }
-    if (!pass || pass.length < 6) {
-      passErr.classList.add('show'); passInput.classList.add('error'); valid = false;
-    }
+    if (!identifier) { identifierErr.classList.add('show'); identifierInput.classList.add('error'); valid = false; }
+    if (!pass)       { passErr.classList.add('show');       passInput.classList.add('error');       valid = false; }
     if (!valid) return;
 
-    // ===== REAL API LOGIN (kapag naka-serve sa http) =====
-    if (window.LFAPI && LFAPI.available()) {
-      const btn = document.getElementById('loginBtn');
-      btn.disabled = true;
-      btn.textContent = 'Signing in…';
-      try {
-        const res = await LFAPI.auth.login(email, pass);
-        const u = res.user;
-        sessionStorage.setItem('lagunafinds_user', JSON.stringify({
-          name: u.name, email: u.email, role: u.role, loggedIn: true, id: u.id
-        }));
-        window.location.href = DASH_URLS[u.role] || HOME_URL;
-        return;
-      } catch (err) {
-        btn.disabled = false;
-        btn.textContent = `Sign In as ${currentRole.charAt(0).toUpperCase() + currentRole.slice(1)}`;
-        alert(err.message || 'Login failed. Check your credentials.');
-        return;
-      }
-    }
-
-    // ===== MOCK LOGIN (file:// fallback) =====
-    // Save login state (PHP/backend will replace this later)
-    // Prefer the name captured at registration; fall back to email prefix.
-    let name = email.split('@')[0];
+    loginBtn.disabled = true;
+    loginBtn.textContent = 'Signing in…';
     try {
-      const pending = JSON.parse(sessionStorage.getItem('lagunafinds_pending_user') || 'null');
-      if (pending && pending.email === email) {
-        name = `${pending.firstName} ${pending.lastName}`.trim() || name;
-        sessionStorage.removeItem('lagunafinds_pending_user');
-      }
-    } catch { /* ignore */ }
-
-    sessionStorage.setItem('lagunafinds_user', JSON.stringify({
-      name,
-      email,
-      role: currentRole,
-      loggedIn: true
-    }));
-
-    // Redirect based on role
-    window.location.href = DASH_URLS[currentRole] || HOME_URL;
+      const res = await LFAPI.auth.login(identifier, pass);
+      LFAPI.syncSessionUser(res.user);
+      window.location.href = LFAPI.postLoginUrl(res.user.role_id);
+    } catch (err) {
+      loginBtn.disabled = false;
+      loginBtn.textContent = 'Sign In';
+      showAlert(err.message || 'Invalid username/email or password.');
+    }
   }
 </script>
-<script src="../../scripts/api.js"></script>
 <script src="../../scripts/nav.js"></script>
 </body>
 </html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Promos — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled" data-user-nav="clean">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <div style="padding:110px 24px 64px;max-width:1050px;margin:0 auto;">
+    <h1 style="font-family:var(--font-serif);margin-bottom:6px;">Promos For You</h1>
+    <p style="color:var(--color-muted);margin-bottom:28px;">Live promotional vouchers from LagunaFinds</p>
+    <div class="ud-promos" id="promosGrid"><p style="color:var(--color-muted);">Loading promos…</p></div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    function usePromo(code) {
+      sessionStorage.setItem('lagunafinds_voucher', code);
+      location.href = '../cart.html';
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const grid = document.getElementById('promosGrid');
+      try {
+        const res = await LFAPI.vouchers.list();
+        const list = res.vouchers || [];
+        grid.innerHTML = list.length
+          ? list.map((v, i) => `
+              <div class="ud-promo-card ${i % 3 === 0 ? 'ud-promo-card--green' : i % 3 === 1 ? 'ud-promo-card--blue' : 'ud-promo-card--gold'}">
+                <div class="ud-promo-card__tag">${v.discount_type === 'percent' ? v.discount_value + '% OFF' : '₱' + v.discount_value + ' OFF'}</div>
+                <div class="ud-promo-card__code">${LFAPI.esc(v.code)}</div>
+                <div class="ud-promo-card__desc">${LFAPI.esc(v.description)}</div>
+                <div class="ud-promo-card__expiry">${v.min_spend > 0 ? 'Min. spend ' + LFAPI.formatPeso(v.min_spend) : 'No minimum spend'}</div>
+                <button type="button" class="btn-secondary" onclick="usePromo('${LFAPI.esc(v.code)}')" style="margin-top:14px;padding:7px 16px;border-radius:4px;font-size:0.78rem;">Use Now →</button>
+              </div>`).join('')
+          : '<p style="color:var(--color-muted);">No active promos right now.</p>';
+      } catch (err) {
+        grid.innerHTML = `<p style="color:#a62626;">${LFAPI.esc(err.message)}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

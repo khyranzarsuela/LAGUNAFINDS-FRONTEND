@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Local Shops — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../catalog.html">Shop</a>
+      <a href="../auth/login.html">Login</a>
+      <a href="../cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <div style="padding:110px 24px 64px;max-width:1150px;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:36px;">
+      <p style="font-size:0.78rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--color-secondary-dark);font-weight:700;">Local Makers Directory</p>
+      <h1 style="font-family:var(--font-serif);font-size:2.2rem;margin:6px 0 12px;">Explore Laguna Shops</h1>
+      <input type="text" id="shopSearch" placeholder="Search shops by name, craft, or municipality..." style="width:100%;max-width:460px;padding:12px 16px;border:1.5px solid #c8d8de;border-radius:4px;font-size:0.92rem;" />
+    </div>
+
+    <div id="shopsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;">
+      <p style="grid-column:1/-1;text-align:center;color:var(--color-muted);">Loading shops…</p>
+    </div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    const GRADIENTS = [
+      'linear-gradient(135deg,#5a3e28,#8b6240)',
+      'linear-gradient(135deg,#2d5c38,#4a8f5e)',
+      'linear-gradient(135deg,#c8873a,#e0a85c)',
+      'linear-gradient(135deg,#6b3a5a,#9c5e88)',
+      'linear-gradient(135deg,#1a4a5e,#2d6b4a)'
+    ];
+
+    async function loadShops(q = '') {
+      const grid = document.getElementById('shopsGrid');
+      try {
+        const res = await LFAPI.shops.list({ q });
+        const shops = res.shops || [];
+        if (!shops.length) {
+          grid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-muted);">No verified shops found.</p>';
+          return;
+        }
+        grid.innerHTML = shops.map((s, idx) => `
+          <div class="lf-card" style="display:flex;flex-direction:column;">
+            <div style="height:110px;background:${GRADIENTS[idx % GRADIENTS.length]};padding:20px;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;">
+              <span style="font-size:0.75rem;opacity:0.9;display:inline-flex;align-items:center;gap:4px;">${LFIcons.svg('map-pin', 13)} ${LFAPI.esc(s.municipality_name || 'Laguna')}</span>
+              <h3 style="font-family:var(--font-serif);font-size:1.25rem;margin:0;">${LFAPI.esc(s.shop_name)}</h3>
+            </div>
+            <div style="padding:20px;flex:1;display:flex;flex-direction:column;gap:10px;">
+              <p style="font-size:0.86rem;color:var(--color-muted);line-height:1.55;margin:0;">${LFAPI.esc(s.maker_story || 'Authentic handcrafted and locally sourced goods from Laguna.')}</p>
+              <div style="font-size:0.8rem;margin-top:auto;display:flex;justify-content:space-between;padding-top:10px;border-top:1px solid #eef3f5;">
+                <span style="display:inline-flex;align-items:center;gap:5px;">${LFIcons.svg('package', 14)} ${s.product_count} products</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;">${LFIcons.svg('star-filled', 14, 'lf-star--on')} ${Number(s.avg_rating || 0).toFixed(1)} (${s.review_count})</span>
+              </div>
+              <a href="../sellers/sellerShop.html?id=${s.id}" class="btn-secondary" style="display:block;text-align:center;padding:10px 14px;border-radius:4px;text-decoration:none;font-size:0.84rem;">Visit Store →</a>
+            </div>
+          </div>`).join('');
+      } catch (err) {
+        grid.innerHTML = `<p style="grid-column:1/-1;text-align:center;color:#a62626;">${LFAPI.esc(err.message)}</p>`;
+      }
+    }
+
+    document.getElementById('shopSearch').addEventListener('input', e => loadShops(e.target.value.trim()));
+    document.addEventListener('DOMContentLoaded', () => loadShops());
+  </script>
+</body>
+</html>

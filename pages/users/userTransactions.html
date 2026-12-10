@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Transactions — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css" />
+  <link rel="stylesheet" href="../../styles/features.css" />
+  <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled" data-user-nav="clean">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="../cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <div style="padding:110px 24px 64px;max-width:1000px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+      <div>
+        <h1 style="font-family:var(--font-serif);margin:0;">My Transactions</h1>
+        <p style="color:var(--color-muted);font-size:0.88rem;">Live order history from the LagunaFinds database</p>
+      </div>
+      <select id="statusFilter" onchange="renderOrders()" style="padding:8px 12px;border:1.5px solid #c8d8de;border-radius:4px;font-size:0.85rem;">
+        <option value="all">All Statuses</option>
+        <option value="pending">Pending</option>
+        <option value="confirmed">Confirmed</option>
+        <option value="packed">Packed</option>
+        <option value="out_for_delivery">Out for Delivery</option>
+        <option value="delivered">Delivered</option>
+        <option value="cancelled">Cancelled</option>
+      </select>
+    </div>
+
+    <div id="ordersList"><p style="color:var(--color-muted);">Loading orders…</p></div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/cart.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    const STEPS = ['pending', 'confirmed', 'packed', 'out_for_delivery', 'delivered'];
+    const LABELS = { pending: 'Pending', confirmed: 'Confirmed', packed: 'Packed', out_for_delivery: 'Out for Delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+    let allOrders = [];
+
+    function renderOrders() {
+      const f = document.getElementById('statusFilter').value;
+      const list = f === 'all' ? allOrders : allOrders.filter(o => o.status === f);
+      const wrap = document.getElementById('ordersList');
+      if (!list.length) {
+        wrap.innerHTML = '<div style="text-align:center;padding:48px;background:#fff;border-radius:8px;border:1px solid #e4ecee;"><p style="color:var(--color-muted);margin-bottom:14px;">No orders found.</p><a href="../catalog.html" style="color:var(--color-primary);font-weight:600;">Browse Products →</a></div>';
+        return;
+      }
+      wrap.innerHTML = list.map(o => {
+        const idx = STEPS.indexOf(o.status);
+        const itemsHtml = (o.items || []).map(it => `
+          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #f1f5f6;font-size:0.88rem;">
+            <div><a href="../product-detail.html?id=${it.product_id}" style="font-weight:600;color:var(--color-text);text-decoration:none;">${LFAPI.esc(it.name)}</a> <span style="color:var(--color-muted);">(${LFAPI.esc(it.municipality_name)}) × ${it.quantity}</span></div>
+            <div style="display:flex;align-items:center;gap:14px;">
+              <span>${LFAPI.formatPeso(Number(it.unit_price) * Number(it.quantity))}</span>
+              ${o.status === 'delivered' ? `<a href="../product-detail.html?id=${it.product_id}" style="font-size:0.76rem;color:var(--color-secondary-dark);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${LFIcons.svg('star-filled', 13, 'lf-star--on')} Review</a>` : ''}
+            </div>
+          </div>`).join('');
+        const stepper = o.status !== 'cancelled'
+          ? `<div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">${STEPS.map((st, sIdx) =>
+              `<span style="font-size:0.72rem;padding:3px 10px;border-radius:999px;background:${sIdx <= idx ? 'var(--color-secondary)' : '#eef3f5'};color:${sIdx <= idx ? 'var(--color-secondary-text)' : 'var(--color-muted)'};font-weight:700;">${LABELS[st]}</span>`
+            ).join('')}</div>`
+          : '';
+        const canCancel = (o.status === 'pending' || o.status === 'confirmed');
+        const statusColor = o.status === 'cancelled'
+          ? 'background:#fdecea;color:#b91c1c;'
+          : 'background:#eaf3f7;color:var(--color-primary);';
+        return `
+          <div class="lf-card" style="padding:22px;margin-bottom:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div><strong>Order #${LFAPI.esc(o.order_number)}</strong> <span style="margin-left:10px;font-size:0.8rem;color:var(--color-muted);">${LFAPI.esc(o.placed_at)}</span></div>
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span style="padding:4px 12px;border-radius:999px;${statusColor}font-size:0.78rem;font-weight:700;">${LFAPI.esc(LABELS[o.status] || o.status)}</span>
+                ${canCancel ? `<button type="button" onclick="cancelOrder(${o.id}, '${LFAPI.esc(o.order_number)}')" style="padding:5px 12px;border-radius:8px;border:1.5px solid #f2c6c2;background:#fff;color:#b91c1c;font-size:0.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">${LFIcons.svg('x-circle', 14)} Cancel Order</button>` : ''}
+              </div>
+            </div>
+            ${itemsHtml}
+            ${stepper}
+            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e4ecee;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.84rem;">
+              <span style="color:var(--color-muted);">${LFAPI.esc(o.fulfillment.toUpperCase())} · ${LFAPI.esc((o.payment_method || 'cod').toUpperCase())}${o.rider_name ? ' · Rider: ' + LFAPI.esc(o.rider_name) : ''}</span>
+              <strong style="font-size:1rem;color:var(--color-primary);">Total: ${LFAPI.formatPeso(o.total)}</strong>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    async function cancelOrder(orderId, orderNumber) {
+      if (!confirm(`Cancel Order #${orderNumber}? Product stock will be returned to the seller automatically.`)) return;
+      try {
+        const res = await LFAPI.orders.cancel(orderId);
+        alert(res.message || `Order #${orderNumber} cancelled.`);
+        await loadOrders();
+      } catch (err) {
+        alert(err.message || 'Could not cancel order.');
+      }
+    }
+
+    async function loadOrders() {
+      try {
+        const res = await LFAPI.orders.list();
+        allOrders = res.orders || [];
+        renderOrders();
+      } catch (err) {
+        document.getElementById('ordersList').innerHTML = `<p style="color:#a62626;">${LFAPI.esc(err.message)}</p>`;
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.USER]);
+      if (!user) return;
+      await loadOrders();
+    });
+  </script>
+</body>
+</html>

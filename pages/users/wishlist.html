@@ -9,32 +9,24 @@
 </head>
 <body>
 
-  <nav class="navbar scrolled">
+  <nav class="navbar scrolled" data-user-nav="clean">
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="../users/shops.html">Store</a>
-      <a href="../catalog.html">Shop</a>
       <a href="../cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <main class="wishlist-page">
-    <h1 class="wishlist-page__title">♡ Saved for Later</h1>
-    <p style="color:var(--color-muted);font-size:0.9rem;margin-top:6px;">Your wishlist, grouped by municipality — pick them up whenever you're ready.</p>
-    <div id="wishlistRoot" data-home="../catalog.html"></div>
-  </main>
+  <div style="padding:110px 24px 64px;max-width:1080px;margin:0 auto;">
+    <h1 style="font-family:var(--font-serif);margin-bottom:6px;">My Wishlist</h1>
+    <p style="color:var(--color-muted);margin-bottom:28px;">Saved Laguna products synced with your database wishlist</p>
+    <div id="wishlistRoot"><p style="color:var(--color-muted);">Loading wishlist…</p></div>
+  </div>
 
-  <footer class="footer" style="margin-top:60px;">
-    <div class="footer__bottom">
-      <span>© 2026 LagunaFinds. All rights reserved.</span>
-      <span>Built for the province of Laguna, Philippines 🇵🇭</span>
-    </div>
-  </footer>
-
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
-  <script src="../../scripts/api.js"></script>
   <script src="../../scripts/wishlist.js"></script>
 </body>
 </html>

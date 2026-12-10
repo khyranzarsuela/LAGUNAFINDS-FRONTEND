@@ -1,134 +1,96 @@
-// ===== MUNICIPALITY DETAIL PAGE =====
-// Reads ?name=<MunicipalityName> from the URL and populates the page.
-
-// ---- Sample sellers per municipality ----
-// In production these will come from the PHP/database layer.
-const MUNI_SELLERS = {
-  'Paete':      [{ avatar: '🛖', name: "Mang Arturo's Woodcraft",   tagline: '3rd generation carver · Paete, Laguna',         rating: '4.9', products: 48 },
-                 { avatar: '🪵', name: "Dela Cruz Wood Arts",        tagline: 'Religious images & decor · Paete, Laguna',      rating: '4.7', products: 23 }],
-  'Lumban':     [{ avatar: '🧵', name: "Aling Nena's Embroidery",   tagline: 'Hand-embroidered barong & table linens',         rating: '5.0', products: 31 },
-                 { avatar: '👗', name: "Burdang Lumban Atelier",     tagline: 'Filipiniana & wedding gowns · Lumban, Laguna',   rating: '4.8', products: 17 }],
-  'Liliw':      [{ avatar: '👟', name: "Liliw Footwear Co.",         tagline: 'Handmade tsinelas & sandals · Liliw, Laguna',    rating: '4.6', products: 55 },
-                 { avatar: '🥿', name: "Gat Tayaw Shoes",            tagline: 'Leather shoes & slippers · Liliw, Laguna',      rating: '4.5', products: 38 }],
-  'Los Baños':  [{ avatar: '🥧', name: "Nanay's Buko Pie",           tagline: 'Fresh-baked buko pie daily · Los Baños, Laguna', rating: '4.9', products: 12 }],
-  'Bay':        [{ avatar: '🍞', name: "Ba-i Bakery",                tagline: 'Traditional monay & local baked goods',          rating: '4.7', products: 20 }],
-  'Majayjay':   [{ avatar: '☕', name: "Mt. Banahaw Coffee Farm",    tagline: 'Sun-dried arabica · Majayjay, Laguna',           rating: '4.8', products: 9  }],
-  'Pakil':      [{ avatar: '🎄', name: "Pakil Parol House",          tagline: 'Handmade parols & wood crafts · Pakil, Laguna',  rating: '4.6', products: 15 }],
-  'Pangil':     [{ avatar: '🧺', name: "Pangil Weavers Coop",        tagline: 'Woven bamboo crafts · Pangil, Laguna',           rating: '4.5', products: 27 }],
-  'Pila':       [{ avatar: '🥚', name: "Pila Salted Eggs",           tagline: 'Itlog na maalat & kesong puti · Pila, Laguna',   rating: '4.8', products: 8  }],
-  'Calamba':    [{ avatar: '🐟', name: "Calamba Fresh Catch",        tagline: 'Bangus & freshwater fish · Calamba, Laguna',     rating: '4.6', products: 14 }],
-  'Calauan':    [{ avatar: '🍍', name: "Calauan Pinya Farm",         tagline: 'Pineapple products & atchara · Calauan, Laguna', rating: '4.7', products: 11 }],
-  'Santa Cruz': [{ avatar: '🧀', name: "Sta. Cruz Kesong Puti",      tagline: 'Fresh kesong puti & bibingka',                   rating: '4.8', products: 10 }],
-  'Nagcarlan':  [{ avatar: '🍚', name: "Nagcarlan Kakanin Haus",     tagline: 'Local kakanin & rice products',                  rating: '4.5', products: 16 }],
-  'Luisiana':   [{ avatar: '👜', name: "Luisiana Pandan Crafts",     tagline: 'Bayong, banig & pandan bags · Luisiana, Laguna', rating: '4.7', products: 22 }],
-  'Cavinti':    [{ avatar: '🎩', name: "Cavinti Sambalilo Weavers",  tagline: 'Handwoven hats & pandan mats',                   rating: '4.6', products: 13 }],
-  'Famy':       [{ avatar: '🎋', name: "Famy Kawayan Crafts",        tagline: 'Bamboo baskets, fans & salakot',                 rating: '4.5', products: 19 }],
-  'Kalayaan':   [{ avatar: '🍰', name: "Kalayaan Cassava Sweets",    tagline: 'Cassava cake, chips & suman',                    rating: '4.6', products: 7  }],
-  'Pagsanjan':  [{ avatar: '🛶', name: "Pagsanjan Banig Weavers",    tagline: 'Handwoven banig mats · Pagsanjan, Laguna',       rating: '4.7', products: 11 }],
-  'Mabitac':    [{ avatar: '🪑', name: "Mabitac Rattan Works",       tagline: 'Rattan furniture & abaca crafts',                rating: '4.5', products: 14 }],
-  'Magdalena':  [{ avatar: '🎍', name: "Magdalena Bamboo Studio",    tagline: 'Bamboo decor, baskets & accessories',            rating: '4.6', products: 18 }],
-  'Rizal':      [{ avatar: '🍬', name: "Rizal Sweet Delights",       tagline: 'Meringue, lanzones & local sweets',              rating: '4.7', products: 9  }],
-  'Victoria':   [{ avatar: '🦆', name: "Victoria Duck Farm",         tagline: 'Balut, itlog na pula & kinulob na itik',         rating: '4.8', products: 6  }],
-  'Siniloan':   [{ avatar: '🍮', name: "Siniloan Native Kitchen",    tagline: 'Ginataang bayuko & native delicacies',           rating: '4.5', products: 12 }],
-  'Alaminos':   [{ avatar: '🍡', name: "Alaminos Kakanin House",     tagline: 'Espasol, rice cakes & kakanin',                  rating: '4.6', products: 15 }],
-  'Cabuyao':    [{ avatar: '🏭', name: "Cabuyao Food Products",      tagline: 'Processed foods & local delicacies',             rating: '4.4', products: 21 }],
-  'San Pablo':  [{ avatar: '🪑', name: "San Pablo Furniture Hub",    tagline: 'Quality furniture · San Pablo, Laguna',          rating: '4.5', products: 33 }],
-  'San Pedro':  [{ avatar: '☕', name: "San Pedro Coffee Co.",        tagline: 'Coffee & agri products · San Pedro, Laguna',    rating: '4.6', products: 10 }],
-  'Santa Rosa': [{ avatar: '👞', name: "Santa Rosa Footwear",        tagline: 'Footwear & furniture · Santa Rosa, Laguna',     rating: '4.5', products: 42 }],
-  'Biñan':      [{ avatar: '🛋', name: "Biñan Furniture Craft",      tagline: 'Furniture & handicrafts · Biñan, Laguna',        rating: '4.6', products: 29 }],
-};
-
-(function () {
+// ===== MUNICIPALITY SPOTLIGHT PAGE (100% DB-driven) =====
+document.addEventListener('DOMContentLoaded', async () => {
   const params = new URLSearchParams(window.location.search);
-  const rawName = params.get('name') || '';
+  const nameParam = (params.get('name') || params.get('municipality') || 'Paete').trim();
 
-  // Find the matching municipality (case-insensitive)
-  const muni = LAGUNA_MUNICIPALITIES.find(
-    m => m.name.toLowerCase() === rawName.toLowerCase()
-  );
+  const heroEl = document.getElementById('muniHero');
+  const titleEl = document.getElementById('muniTitle');
+  const sigEl = document.getElementById('muniSig');
+  const shopAllEl = document.getElementById('muniShopAll');
+  const prodGrid = document.getElementById('muniProductsGrid');
 
-  if (!muni) {
-    // Municipality not found — redirect home
-    window.location.replace('../index.html#municipalities');
-    return;
-  }
+  try {
+    const res = await LFAPI.municipalities.get(nameParam);
+    const m = res.municipality;
+    const products = res.products || [];
+    const shops = res.shops || [];
 
-  // Sorted index to get the correct gradient
-  const sorted = [...LAGUNA_MUNICIPALITIES].sort((a, b) =>
-    a.name.localeCompare(b.name, 'en', { sensitivity: 'base' })
-  );
-  const idx = sorted.findIndex(m => m.name === muni.name);
-  const gradient = MUNI_GRADIENTS[idx % MUNI_GRADIENTS.length];
+    document.title = `${m.name} — LagunaFinds`;
+    titleEl.textContent = m.name;
+    sigEl.innerHTML = `Signature Craft & Delicacy: <strong>${LFAPI.esc(m.signature_product || 'Laguna Heritage')}</strong>`;
+    shopAllEl.href = `catalog.html?municipality=${encodeURIComponent(m.name)}`;
+    shopAllEl.textContent = `Shop ${m.name} Products →`;
+    document.getElementById('muniProductsHeading').textContent = `Products from ${m.name}`;
 
-  // ---- Page title ----
-  document.title = `${muni.name} — LagunaFinds`;
-
-  // ---- Hero ----
-  const heroVisual = document.getElementById('muniHeroVisual');
-  if (heroVisual) heroVisual.style.background = gradient;
-
-  const heroInitial = document.getElementById('muniHeroInitial');
-  if (heroInitial) heroInitial.textContent = muni.name.charAt(0).toUpperCase();
-
-  const heroName = document.getElementById('muniHeroName');
-  if (heroName) heroName.textContent = muni.name;
-
-  const heroProduct = document.getElementById('muniHeroProduct');
-  if (heroProduct) heroProduct.textContent = muni.product;
-
-  // ---- History ----
-  const articleTitle = document.getElementById('muniArticleTitle');
-  if (articleTitle) articleTitle.textContent = muni.name;
-
-  const historyEl = document.getElementById('muniHistory');
-  if (historyEl) historyEl.textContent = muni.history || '';
-
-  // ---- Local Sellers ----
-  const sellersName = document.getElementById('muniSellersName');
-  if (sellersName) sellersName.textContent = muni.name;
-
-  const sellersGrid = document.getElementById('muniSellersGrid');
-  if (sellersGrid) {
-    const sellers = MUNI_SELLERS[muni.name] || [];
-    if (sellers.length === 0) {
-      sellersGrid.innerHTML = `<p class="muni-sellers__empty">No registered sellers yet for this municipality.</p>`;
-    } else {
-      sellersGrid.innerHTML = sellers.map(s => `
-        <div class="muni-seller-card">
-          <div class="muni-seller-card__avatar">${s.avatar}</div>
-          <div class="muni-seller-card__info">
-            <div class="muni-seller-card__name">${escapeHtml(s.name)}</div>
-            <div class="muni-seller-card__tagline">${escapeHtml(s.tagline)}</div>
-            <div class="muni-seller-card__meta">
-              <span class="muni-seller-card__rating">★ ${s.rating}</span>
-              <span class="muni-seller-card__products">${s.products} products</span>
-            </div>
-          </div>
-          <a href="sellers/shop.html?municipality=${encodeURIComponent(muni.name)}" class="muni-seller-card__btn">View Shop →</a>
-        </div>
-      `).join('');
+    // Hero background: uploaded DB image_url or gradient fallback
+    const cultural = (window.LAGUNA_MUNICIPALITIES || []).find(x => x.name.toLowerCase() === m.name.toLowerCase());
+    const idx = Math.max(0, (window.LAGUNA_MUNICIPALITIES || []).findIndex(x => x.name.toLowerCase() === m.name.toLowerCase()));
+    if (m.image_url) {
+      heroEl.style.background = `linear-gradient(rgba(10,30,45,0.52), rgba(10,30,45,0.74)), url('${m.image_url}') center/cover no-repeat`;
+    } else if (window.MUNI_GRADIENTS) {
+      heroEl.style.background = MUNI_GRADIENTS[idx % MUNI_GRADIENTS.length];
     }
-  }
 
-  // ---- Other municipalities (excludes current) ----
-  const othersGrid = document.getElementById('muniOthersGrid');
-  if (othersGrid) {
-    const others = sorted.filter(m => m.name !== muni.name);
-    othersGrid.innerHTML = others.map((m, i) => {
-      const oIdx = sorted.findIndex(s => s.name === m.name);
-      const oGrad = MUNI_GRADIENTS[oIdx % MUNI_GRADIENTS.length];
-      return `
-        <a class="muni-card"
-           href="municipality.html?name=${encodeURIComponent(m.name)}"
-           style="background: ${oGrad};"
-           title="${escapeHtml(m.name)}">
-          <div class="muni-card__overlay"></div>
-          <div class="muni-card__info">
-            <div class="muni-card__name">${escapeHtml(m.name)}</div>
-            <div class="muni-card__product">${escapeHtml(m.product)}</div>
-          </div>
-        </a>
-      `;
-    }).join('');
+    if (cultural?.history) {
+      document.getElementById('muniHistoryBox').style.display = 'block';
+      document.getElementById('muniHistoryText').textContent = cultural.history;
+      const featuredTags = (m.featured_products || '').split(',').map(s => s.trim()).filter(Boolean);
+      const tags = featuredTags.length ? featuredTags : (cultural.products || []);
+      document.getElementById('muniChips').innerHTML = tags.map(t =>
+        `<span style="padding:5px 12px;background:#eaf3f7;color:var(--color-primary);border-radius:999px;font-size:0.78rem;font-weight:600;">${LFAPI.esc(t)}</span>`
+      ).join('');
+    }
+
+    if (!products.length) {
+      prodGrid.innerHTML = `<p style="color:var(--color-muted);">No active products listed for ${LFAPI.esc(m.name)} yet.</p>`;
+    } else {
+      prodGrid.innerHTML = products.map(p => {
+        const bgStyle = p.image_url
+          ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
+          : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+        return `
+          <div class="product-card" data-id="${p.id}" onclick="location.href='product-detail.html?id=${p.id}'">
+            <div class="product-card__img-wrap" style="${bgStyle}">
+              ${p.badge ? `<span class="product-card__badge">${LFAPI.esc(p.badge)}</span>` : ''}
+              <div class="product-card__quick-add" data-id="${p.id}">Add to Cart</div>
+            </div>
+            <div class="product-card__meta">
+              <span class="product-card__municipality">${LFAPI.esc(m.name)}</span>
+              <span class="product-card__name">${LFAPI.esc(p.name)}</span>
+              <span class="product-card__price">${LFAPI.formatPeso(p.price)}</span>
+            </div>
+          </div>`;
+      }).join('');
+
+      prodGrid.querySelectorAll('.product-card__quick-add').forEach(btn => {
+        btn.addEventListener('click', function (e) {
+          e.stopPropagation();
+          const p = products.find(x => x.id === Number(this.dataset.id));
+          if (!p) return;
+          addToCart({
+            id: p.id, product_id: p.id, name: p.name, town: m.name, price: Number(p.price),
+            img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+          });
+          this.innerHTML = (window.LFIcons ? LFIcons.svg('check', 14) + ' ' : '') + 'Added';
+          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
+        });
+      });
+
+      if (window.LFWishlist) LFWishlist.enhanceCards();
+    }
+
+    if (shops.length) {
+      document.getElementById('muniShopsSection').style.display = 'block';
+      document.getElementById('muniShopsHeading').textContent = `Local Makers in ${m.name}`;
+      document.getElementById('muniShopsGrid').innerHTML = shops.map(s => `
+        <a href="sellers/sellerShop.html?id=${s.id}" class="lf-card" style="display:block;padding:22px;text-decoration:none;color:inherit;">
+          <div style="font-weight:700;font-size:1.05rem;color:var(--color-primary);margin-bottom:6px;">${LFAPI.esc(s.shop_name)}</div>
+          <p style="font-size:0.84rem;color:var(--color-muted);margin-bottom:10px;">${LFAPI.esc(s.maker_story || 'Verified LagunaFinds seller.')}</p>
+          <span style="font-size:0.78rem;font-weight:600;color:var(--color-secondary-dark);">${s.product_count} products →</span>
+        </a>`).join('');
+    }
+  } catch (err) {
+    titleEl.textContent = 'Municipality not found';
+    prodGrid.innerHTML = `<p style="color:#a62626;">${LFAPI.esc(err.message)}</p>`;
   }
-})();
+});

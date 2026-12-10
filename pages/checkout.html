@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Checkout — LagunaFinds</title>
-  <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="checkout.css" />
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/checkout.css?v=2" />
 </head>
 <body>
 
@@ -13,172 +13,226 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
-      <a href="users/shops.html">Store</a>
+      <a href="users/userShops.html">Store</a>
       <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
 
   <div class="checkout-layout">
     <div>
+      <div id="checkoutAlert" style="display:none;padding:12px 14px;border-radius:4px;margin-bottom:18px;font-size:0.85rem;border:1px solid #f0b7b7;background:#fdf0f0;color:#a62626;"></div>
 
-      <!-- Step 1: Delivery Info -->
       <div class="checkout-step">
-        <div class="checkout-step__header">
-          <div class="step-num">1</div>
-          <div class="checkout-step__title">Delivery Information</div>
+        <div class="checkout-step__header"><div class="step-num">1</div><div class="checkout-step__title">Delivery Information</div></div>
+        <div class="form-row">
+          <div class="form-group"><label for="firstName">First Name</label><input type="text" id="firstName" /></div>
+          <div class="form-group"><label for="lastName">Last Name</label><input type="text" id="lastName" /></div>
+        </div>
+        <div class="form-group"><label for="streetAddress">Complete Address</label><input type="text" id="streetAddress" placeholder="House No., Street, Barangay" /></div>
+        <div class="form-row">
+          <div class="form-group"><label for="municipality">Municipality / City</label><select id="municipality"></select></div>
+          <div class="form-group"><label for="zipCode">ZIP Code</label><input type="text" id="zipCode" placeholder="4000" /></div>
         </div>
         <div class="form-row">
-          <div class="form-group"><label>First Name</label><input type="text" placeholder="Juan" /></div>
-          <div class="form-group"><label>Last Name</label><input type="text" placeholder="dela Cruz" /></div>
+          <div class="form-group"><label for="phone">Phone Number</label><input type="tel" id="phone" placeholder="09XX XXX XXXX" /></div>
+          <div class="form-group"><label for="email">Email</label><input type="email" id="email" readonly /></div>
         </div>
-        <div class="form-group"><label>Complete Address</label><input type="text" placeholder="House No., Street, Barangay" /></div>
-        <div class="form-row">
-          <div class="form-group">
-            <label>Municipality / City</label>
-            <select>
-              <option>Los Baños</option><option>Calamba</option><option>Biñan</option>
-              <option>Santa Rosa</option><option>Paete</option><option>Lumban</option>
-              <option>Sta. Cruz</option><option>San Pablo</option>
-            </select>
-          </div>
-          <div class="form-group"><label>ZIP Code</label><input type="text" placeholder="4030" /></div>
-        </div>
-        <div class="form-row">
-          <div class="form-group"><label>Phone Number</label><input type="tel" placeholder="09XX XXX XXXX" /></div>
-          <div class="form-group"><label>Email</label><input type="email" placeholder="juan@email.com" /></div>
-        </div>
-        <div class="form-group">
-          <label>Delivery Notes (Optional)</label>
-          <textarea rows="2" placeholder="e.g. Leave at gate, call before delivery..."></textarea>
-        </div>
+        <div class="form-group"><label for="deliveryNotes">Delivery Notes (Optional)</label><textarea id="deliveryNotes" rows="2"></textarea></div>
       </div>
 
-      <!-- Step 2: Fulfillment -->
       <div class="checkout-step">
-        <div class="checkout-step__header">
-          <div class="step-num">2</div>
-          <div class="checkout-step__title">Fulfillment Method</div>
-        </div>
+        <div class="checkout-step__header"><div class="step-num">2</div><div class="checkout-step__title">Fulfillment Method</div></div>
         <div class="fulfillment-grid">
-          <label class="fulfill-opt selected" onclick="selectFulfill(this)">
-            <input type="radio" name="fulfill" checked />
-            <span class="fulfill-opt__icon">🛵</span>
-            <div>
-              <div class="fulfill-opt__label">Local Rider Delivery</div>
-              <div class="fulfill-opt__sub">Same-day within Laguna · ₱ 80</div>
-            </div>
+          <label class="fulfill-opt selected" onclick="selectFulfill(this, 'rider')">
+            <input type="radio" name="fulfill" value="rider" checked />
+            <span class="fulfill-opt__icon"><i data-icon="bike" data-size="22"></i></span>
+            <div><div class="fulfill-opt__label">Local Rider Delivery</div><div class="fulfill-opt__sub">Same-day within Laguna · ₱ 80</div></div>
           </label>
-          <label class="fulfill-opt" onclick="selectFulfill(this)">
-            <input type="radio" name="fulfill" />
-            <span class="fulfill-opt__icon">🏪</span>
-            <div>
-              <div class="fulfill-opt__label">Store Pickup</div>
-              <div class="fulfill-opt__sub">Pickup at maker's location · Free</div>
-            </div>
+          <label class="fulfill-opt" onclick="selectFulfill(this, 'pickup')">
+            <input type="radio" name="fulfill" value="pickup" />
+            <span class="fulfill-opt__icon"><i data-icon="store" data-size="22"></i></span>
+            <div><div class="fulfill-opt__label">Store Pickup</div><div class="fulfill-opt__sub">Pickup at maker's location · Free</div></div>
           </label>
-          <label class="fulfill-opt" onclick="selectFulfill(this)">
-            <input type="radio" name="fulfill" />
-            <span class="fulfill-opt__icon">📦</span>
-            <div>
-              <div class="fulfill-opt__label">Standard Courier</div>
-              <div class="fulfill-opt__sub">2–5 business days · ₱ 120–180</div>
-            </div>
+          <label class="fulfill-opt" onclick="selectFulfill(this, 'courier')">
+            <input type="radio" name="fulfill" value="courier" />
+            <span class="fulfill-opt__icon"><i data-icon="package" data-size="22"></i></span>
+            <div><div class="fulfill-opt__label">Standard Courier</div><div class="fulfill-opt__sub">2–5 business days · ₱ 120</div></div>
           </label>
         </div>
       </div>
 
-      <!-- Step 3: Payment -->
       <div class="checkout-step">
-        <div class="checkout-step__header">
-          <div class="step-num">3</div>
-          <div class="checkout-step__title">Payment Method</div>
-        </div>
+        <div class="checkout-step__header"><div class="step-num">3</div><div class="checkout-step__title">Payment Method</div></div>
         <div class="payment-grid">
           <div class="payment-opt selected" onclick="selectPayment(this, 'cod')">
-            <div class="payment-opt__icon">💵</div>
-            <div class="payment-opt__label">Cash on Delivery</div>
+            <div class="payment-opt__icon"><i data-icon="banknote" data-size="26"></i></div><div class="payment-opt__label">Cash on Delivery</div>
           </div>
           <div class="payment-opt" onclick="selectPayment(this, 'gcash')">
-            <div class="payment-opt__icon">📱</div>
-            <div class="payment-opt__label">GCash</div>
+            <div class="payment-opt__icon"><i data-icon="smartphone" data-size="26"></i></div><div class="payment-opt__label">GCash</div>
           </div>
         </div>
         <div class="gcash-upload" id="gcashUpload">
-          <div class="gcash-upload__label">Send payment to <strong>09XX-XXX-XXXX</strong> (LagunaFinds)<br>then upload your GCash receipt below.</div>
-          <label class="gcash-upload__btn">
-            Upload Receipt
-            <input type="file" accept="image/*" onchange="receiptSelected(this)" />
-          </label>
+          <div class="gcash-upload__label">Send payment to <strong>0917-000-0001</strong> (LagunaFinds) then upload your GCash receipt below.</div>
+          <label class="gcash-upload__btn">Upload Receipt<input type="file" id="receiptFile" accept="image/*" onchange="receiptSelected(this)" /></label>
           <div id="receiptName" style="font-size:0.78rem;color:#3a8e5a;margin-top:8px;"></div>
         </div>
       </div>
-
     </div>
 
-    <!-- Order Summary Sidebar -->
     <div class="order-summary">
       <h2>Order Summary</h2>
+      <div id="summaryItems"><p style="font-size:0.85rem;color:var(--color-muted);padding:16px 0;">Loading cart…</p></div>
 
-      <div class="order-item">
-        <div class="order-item__img" style="background:linear-gradient(135deg,#c8a87a,#e8d5b0)"></div>
-        <div>
-          <div class="order-item__name">Hand-Carved Wooden Figure</div>
-          <div class="order-item__muni">Paete · Qty 1</div>
-        </div>
-        <span class="order-item__price">₱ 450</span>
+      <div style="display:flex;gap:8px;margin-top:14px;">
+        <input type="text" id="voucherInput" placeholder="Promo code (e.g. LAGUNA10)" style="flex:1;padding:9px 10px;border:1px solid #c8d8de;border-radius:3px;font-size:0.82rem;" />
+        <button type="button" class="btn-secondary" onclick="applyVoucher()" style="padding:9px 14px;border-radius:3px;font-size:0.78rem;">Apply</button>
       </div>
+      <div id="voucherMsg" style="font-size:0.76rem;margin-top:6px;min-height:16px;"></div>
 
-      <div class="order-item">
-        <div class="order-item__img" style="background:linear-gradient(135deg,#e8c87a,#f5e4a8)"></div>
-        <div>
-          <div class="order-item__name">Classic Buko Pie (9-inch)</div>
-          <div class="order-item__muni">Bay · Qty 2</div>
-        </div>
-        <span class="order-item__price">₱ 440</span>
-      </div>
+      <div class="summary-row" style="margin-top:14px;"><span>Subtotal</span><span id="sumSubtotal">₱ 0.00</span></div>
+      <div class="summary-row"><span>Delivery</span><span id="sumDelivery">₱ 80.00</span></div>
+      <div class="summary-row"><span>Discount</span><span id="sumDiscount" style="color:#3a8e5a;">— ₱ 0.00</span></div>
+      <div class="summary-row total"><span>Total</span><span id="sumTotal">₱ 0.00</span></div>
 
-      <div class="order-item">
-        <div class="order-item__img" style="background:linear-gradient(135deg,#c8a0c0,#e8d0e4)"></div>
-        <div>
-          <div class="order-item__name">Hand-Embroidered Table Runner</div>
-          <div class="order-item__muni">Lumban · Qty 1</div>
-        </div>
-        <span class="order-item__price">₱ 680</span>
-      </div>
-
-      <div class="summary-row" style="margin-top:16px;"><span>Subtotal</span><span>₱ 1,570.00</span></div>
-      <div class="summary-row"><span>Delivery</span><span>₱ 80.00</span></div>
-      <div class="summary-row"><span>Discount</span><span style="color:#3a8e5a;">— ₱ 0.00</span></div>
-      <div class="summary-row total"><span>Total</span><span>₱ 1,650.00</span></div>
-
-      <button class="btn-place-order" onclick="placeOrder()">Place Order</button>
-      <p class="secure-note">🔒 Your information is encrypted and secure</p>
+      <button class="btn-place-order" id="placeOrderBtn" onclick="placeOrder()">Place Order</button>
+      <p class="secure-note"><i data-icon="lock" data-size="13"></i> Your information is encrypted and secure</p>
     </div>
-
   </div>
 
-  <script>
-    function selectFulfill(el) {
-      document.querySelectorAll('.fulfill-opt').forEach(o => o.classList.remove('selected'));
-      el.classList.add('selected');
-    }
-    function selectPayment(el, type) {
-      document.querySelectorAll('.payment-opt').forEach(o => o.classList.remove('selected'));
-      el.classList.add('selected');
-      const gcash = document.getElementById('gcashUpload');
-      gcash.classList.toggle('show', type === 'gcash');
-    }
-    function receiptSelected(input) {
-      if (input.files[0]) {
-        document.getElementById('receiptName').textContent = '✓ ' + input.files[0].name + ' uploaded';
-      }
-    }
-    function placeOrder() {
-      alert('Order placed! You will receive a confirmation shortly.\nOrder ID: LF-' + Math.floor(Math.random()*90000+10000));
-      window.location.href = 'users/userDashboard.html';
-    }
-  </script>
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
   <script src="../scripts/cart.js"></script>
   <script src="../scripts/nav.js"></script>
+  <script>
+    const DELIVERY_FEES = { rider: 80, pickup: 0, courier: 120 };
+    let selectedFulfillment = 'rider', selectedPayment = 'cod';
+    let receiptFileObj = null, receiptFileName = '', appliedVoucher = null, appliedDiscount = 0, cartItems = [];
+
+    function showError(msg) { const el = document.getElementById('checkoutAlert'); el.textContent = msg; el.style.display = 'block'; window.scrollTo({ top: 0, behavior: 'smooth' }); }
+    function hideError() { const el = document.getElementById('checkoutAlert'); el.textContent = ''; el.style.display = 'none'; }
+    function selectFulfill(el, type) { document.querySelectorAll('.fulfill-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); selectedFulfillment = type; updateTotals(); }
+    function selectPayment(el, type) { document.querySelectorAll('.payment-opt').forEach(o => o.classList.remove('selected')); el.classList.add('selected'); selectedPayment = type; document.getElementById('gcashUpload').classList.toggle('show', type === 'gcash'); }
+    function receiptSelected(input) { if (input.files?.[0]) { receiptFileObj = input.files[0]; receiptFileName = input.files[0].name; document.getElementById('receiptName').innerHTML = LFIcons.svg('check', 14) + ' ' + LFAPI.esc(receiptFileName) + ' selected'; } }
+
+    const getSubtotal = () => cartItems.reduce((sum, i) => sum + Number(i.price) * Number(i.qty), 0);
+
+    function renderSummary() {
+      const wrap = document.getElementById('summaryItems');
+      const btn = document.getElementById('placeOrderBtn');
+      if (!cartItems.length) {
+        wrap.innerHTML = '<p style="font-size:0.86rem;color:var(--color-muted);padding:16px 0;">Your cart is empty. <a href="catalog.html" style="color:var(--color-primary);font-weight:600;">Browse products →</a></p>';
+        btn.disabled = true; updateTotals(); return;
+      }
+      btn.disabled = false;
+      wrap.innerHTML = cartItems.map(i => `
+        <div class="order-item">
+          <div class="order-item__img" style="background:${i.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)'}"></div>
+          <div><div class="order-item__name">${LFAPI.esc(i.name)}</div><div class="order-item__muni">${LFAPI.esc(i.town || 'Laguna')} · Qty ${i.qty}</div></div>
+          <span class="order-item__price">${LFAPI.formatPeso(i.price * i.qty)}</span>
+        </div>`).join('');
+      updateTotals();
+    }
+
+    function updateTotals() {
+      const sub = getSubtotal();
+      const fee = cartItems.length ? (DELIVERY_FEES[selectedFulfillment] ?? 80) : 0;
+      const disc = cartItems.length ? Math.min(sub, appliedDiscount) : 0;
+      document.getElementById('sumSubtotal').textContent = LFAPI.formatPeso(sub);
+      document.getElementById('sumDelivery').textContent = LFAPI.formatPeso(fee);
+      document.getElementById('sumDiscount').textContent = '— ' + LFAPI.formatPeso(disc);
+      document.getElementById('sumTotal').textContent = LFAPI.formatPeso(Math.max(0, sub + fee - disc));
+    }
+
+    async function applyVoucher() {
+      const code = document.getElementById('voucherInput').value.trim().toUpperCase();
+      const msg = document.getElementById('voucherMsg');
+      if (!code) { appliedVoucher = null; appliedDiscount = 0; sessionStorage.removeItem('lagunafinds_voucher'); msg.textContent = ''; updateTotals(); return; }
+      try {
+        const res = await LFAPI.vouchers.validate(code, getSubtotal());
+        appliedVoucher = res.voucher.code; appliedDiscount = res.discount;
+        sessionStorage.setItem('lagunafinds_voucher', appliedVoucher);
+        msg.style.color = 'var(--color-secondary-dark)'; msg.innerHTML = `${LFIcons.svg('check', 14)} ${LFAPI.esc(res.voucher.code)} applied (−${LFAPI.formatPeso(res.discount)})`;
+        updateTotals();
+      } catch (err) {
+        appliedVoucher = null; appliedDiscount = 0;
+        sessionStorage.removeItem('lagunafinds_voucher');
+        msg.style.color = '#a62626'; msg.textContent = err.message || 'Invalid promo code.';
+        updateTotals();
+      }
+    }
+
+    async function placeOrder() {
+      hideError();
+      if (!cartItems.length) return showError('Your cart is empty.');
+      const contactName = (document.getElementById('firstName').value.trim() + ' ' + document.getElementById('lastName').value.trim()).trim();
+      const street = document.getElementById('streetAddress').value.trim();
+      const muni = document.getElementById('municipality').value;
+      const zip = document.getElementById('zipCode').value.trim();
+      if (!contactName) return showError('Please enter your first and last name.');
+      if (selectedFulfillment !== 'pickup' && !street) return showError('Please enter your complete delivery address.');
+      if (selectedPayment === 'gcash' && !receiptFileObj) return showError('Please upload your GCash payment receipt.');
+
+      const btn = document.getElementById('placeOrderBtn');
+      btn.disabled = true; btn.textContent = 'Placing Order…';
+      try {
+        let receiptUrl = null;
+        if (selectedPayment === 'gcash' && receiptFileObj) {
+          const up = await LFAPI.upload(receiptFileObj, 'receipts');
+          receiptUrl = up.url || receiptFileName;
+        }
+        const fullAddress = selectedFulfillment === 'pickup'
+          ? `Store Pickup (${muni || 'Laguna'})`
+          : [street, muni, 'Laguna', zip].filter(Boolean).join(', ');
+        const res = await LFAPI.orders.create({
+          fulfillment: selectedFulfillment,
+          payment_method: selectedPayment,
+          payment_receipt: receiptUrl,
+          delivery_address: fullAddress,
+          contact_name: contactName,
+          contact_phone: document.getElementById('phone').value.trim(),
+          delivery_notes: document.getElementById('deliveryNotes').value.trim(),
+          voucher_code: appliedVoucher || '',
+          items: cartItems.filter(i => Number(i.product_id || i.id) > 0).map(i => ({ product_id: Number(i.product_id || i.id), quantity: Number(i.qty || 1) }))
+        });
+        cartItems = [];
+        saveCart([]);
+        await LFAPI.cart.clear().catch(() => {});
+        sessionStorage.removeItem('lagunafinds_voucher');
+        renderSummary();
+        alert(`Order placed!\nOrder Number: ${res.order.order_number}\nTotal: ${LFAPI.formatPeso(res.order.total)}`);
+        window.location.href = 'users/userTransactions.html';
+      } catch (err) {
+        btn.disabled = false; btn.textContent = 'Place Order';
+        showError(err.message || 'Unable to place order.');
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth();
+      if (!user) return;
+
+      const muniSelect = document.getElementById('municipality');
+      try {
+        const mRes = await LFAPI.municipalities.list();
+        (mRes.municipalities || []).forEach(m => {
+          const opt = document.createElement('option');
+          opt.value = m.name; opt.textContent = m.name;
+          muniSelect.appendChild(opt);
+        });
+      } catch {}
+
+      document.getElementById('firstName').value = user.first_name || '';
+      document.getElementById('lastName').value = user.last_name || '';
+      document.getElementById('streetAddress').value = user.address || '';
+      document.getElementById('phone').value = user.phone || '';
+      document.getElementById('email').value = user.email || '';
+      if (user.municipality) muniSelect.value = user.municipality;
+
+      cartItems = await syncCartWithServer();
+      renderSummary();
+      const saved = sessionStorage.getItem('lagunafinds_voucher');
+      if (saved && cartItems.length) { document.getElementById('voucherInput').value = saved; applyVoucher(); }
+    });
+  </script>
 </body>
 </html>

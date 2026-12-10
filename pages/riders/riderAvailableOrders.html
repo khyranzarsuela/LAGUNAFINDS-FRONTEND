@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Available Orders — Rider · LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../../styles/riders-styles/riderDashboard.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions"></div>
+  </nav>
+
+  <div class="dash-layout">
+    <div class="dash-main">
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:12px;margin-bottom:28px;">
+        <div>
+          <h1>Available to Claim</h1>
+          <p class="dash-main__sub" style="margin-bottom:0;" id="riderSub">Accept unassigned rider delivery orders across Laguna</p>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span id="availCountPill" style="padding:6px 14px;border-radius:999px;background:#fff;border:var(--border-card);font-size:0.8rem;font-weight:700;color:var(--color-primary);">0 open orders</span>
+          <select id="areaFilter" onchange="LFRider.filterQueue()" style="padding:8px 14px;border:1.5px solid #d0dde2;border-radius:9px;background:#fff;font-size:0.82rem;font-weight:600;color:var(--color-text);cursor:pointer;"><option value="">All Areas</option></select>
+          <button type="button" class="btn-secondary" onclick="LFRider.loadDeliveries()" style="padding:8px 16px;border-radius:9px;font-size:0.8rem;">Refresh</button>
+        </div>
+      </div>
+
+      <div class="dash-section">
+        <div id="availableList"><p style="color:var(--color-muted);">Loading available orders…</p></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/rider-pages.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => LFRider.init('available'));
+  </script>
+</body>
+</html>

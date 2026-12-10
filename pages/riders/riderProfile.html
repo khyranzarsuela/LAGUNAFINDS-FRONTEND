@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rider Profile — LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/sellers-styles/sellerDashboard.css?v=2" />
+  <style>
+    .dash-layout { display: block; max-width: 860px; margin: 0 auto; }
+  </style>
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions"></div>
+  </nav>
+
+  <div class="dash-layout">
+    <div class="dash-main">
+      <h1>Rider Profile</h1>
+      <p class="dash-main__sub">Update your contact details and vehicle information</p>
+      <div class="dash-section">
+        <div class="profile-card">
+          <div class="profile-card__head">
+            <div class="profile-card__icon"><i data-icon="bike" data-size="22"></i></div>
+            <div>
+              <div class="profile-card__title">Rider & Vehicle Details</div>
+              <div class="profile-card__sub">Keep your contact number and vehicle plate accurate for dispatch</div>
+            </div>
+          </div>
+          <form id="riderProfileForm">
+            <div class="form-row">
+              <div class="form-group"><label>Full Name</label><input type="text" id="fullName" placeholder="Your full name" /></div>
+              <div class="form-group"><label>Phone Number</label><input type="tel" id="phone" placeholder="09XX-XXX-XXXX" /></div>
+            </div>
+            <div class="form-group"><label>Complete Address</label><input type="text" id="address" placeholder="Street, Barangay, Municipality, Laguna" /></div>
+            <div class="form-row">
+              <div class="form-group">
+                <label>Vehicle Type</label>
+                <select id="vehicleType">
+                  <option value="motorcycle">Motorcycle</option>
+                  <option value="bicycle">Bicycle</option>
+                  <option value="tricycle">Tricycle</option>
+                  <option value="car">Car</option>
+                </select>
+              </div>
+              <div class="form-group"><label>License Plate / Vehicle ID</label><input type="text" id="vehicleId" placeholder="e.g. MC 1234" /></div>
+            </div>
+            <div class="modal-actions">
+              <button type="button" class="btn-cancel" onclick="location.href='riderDashboard.html'">Cancel</button>
+              <button type="submit" class="btn-primary" style="flex:1;">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.RIDER]);
+      if (!user) return;
+      document.getElementById('fullName').value = user.name || '';
+      document.getElementById('phone').value = user.phone || '';
+      document.getElementById('address').value = user.address || '';
+      if (user.vehicle_type) document.getElementById('vehicleType').value = user.vehicle_type;
+      if (user.vehicle_id) document.getElementById('vehicleId').value = user.vehicle_id;
+    });
+
+    document.getElementById('riderProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const parts = document.getElementById('fullName').value.trim().split(/\s+/);
+      try {
+        await LFAPI.auth.updateProfile({
+          first_name: parts[0] || '',
+          last_name: parts.slice(1).join(' '),
+          phone: document.getElementById('phone').value.trim(),
+          address: document.getElementById('address').value.trim(),
+          vehicle_type: document.getElementById('vehicleType').value,
+          vehicle_id: document.getElementById('vehicleId').value.trim()
+        });
+        alert('Rider profile saved!');
+        location.href = 'riderDashboard.html';
+      } catch (err) {
+        alert(err.message || 'Failed to save profile.');
+      }
+    });
+  </script>
+</body>
+</html>

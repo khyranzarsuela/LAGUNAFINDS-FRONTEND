@@ -4,273 +4,68 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rider Dashboard — LagunaFinds</title>
-  <link rel="stylesheet" href="../../styles/global-styles.css" />
-  <link rel="stylesheet" href="../../styles/features.css" />
-  <link rel="stylesheet" href="riderDashboard.css" />
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../../styles/riders-styles/riderDashboard.css?v=2" />
 </head>
 <body>
 
   <nav class="navbar scrolled">
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
-    <div class="navbar__actions">
-    </div>
+    <div class="navbar__actions"></div>
   </nav>
 
   <div class="dash-layout">
-    <!-- Sidebar -->
-    <div class="dash-sidebar">
-      <div class="dash-sidebar__user">
-        <div class="dash-sidebar__avatar">🛵</div>
-        <div class="dash-sidebar__name" id="riderName">Loading...</div>
-        <div class="dash-sidebar__role">Rider</div>
-      </div>
-      <nav class="dash-nav">
-        <a href="#" class="active">🏠 Dashboard</a>
-        <a href="#queue">📋 Delivery Queue</a>
-        <a href="#history">📜 History</a>
-        <a href="rider-profile.html">👤 Profile</a>
-      </nav>
-      <div class="dash-sidebar__logout">
-        <button class="logout-btn" onclick="location.href='../auth/login.html'">Sign Out</button>
-      </div>
-    </div>
-
-    <!-- Main -->
     <div class="dash-main">
       <h1>Rider Dashboard</h1>
-      <p class="dash-main__sub" id="riderSub">Loading...</p>
+      <p class="dash-main__sub" id="riderSub">Loading…</p>
 
-      <!-- Availability -->
       <div class="availability-banner">
         <div>
-          <div class="availability-banner__label">Availability Status</div>
-          <div class="availability-banner__sub">Toggle when you're ready to accept deliveries</div>
+          <div class="availability-banner__label"><span class="avail-dot" id="availDot"></span> Availability Status</div>
+          <div class="availability-banner__sub" id="availText">Toggle when you're ready to accept deliveries</div>
         </div>
         <label class="toggle-switch">
-          <input type="checkbox" checked onchange="toggleAvailability(this)" />
+          <input type="checkbox" id="availToggle" checked onchange="LFRider.toggleAvailability(this)" />
           <span class="toggle-track"></span>
         </label>
       </div>
 
-      <!-- Stats -->
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-card__icon">📋</div><div class="stat-card__num">3</div><div class="stat-card__label">Assigned Today</div></div>
-        <div class="stat-card"><div class="stat-card__icon">✅</div><div class="stat-card__num" id="statDone">1</div><div class="stat-card__label">Completed Today</div></div>
-        <div class="stat-card"><div class="stat-card__icon">📆</div><div class="stat-card__num">28</div><div class="stat-card__label">This Month</div></div>
-        <div class="stat-card"><div class="stat-card__icon">💰</div><div class="stat-card__num">₱2,240</div><div class="stat-card__label">Earnings</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="clipboard-list" data-size="22"></i></div><div class="stat-card__num" id="statActive">0</div><div class="stat-card__label">Active Deliveries</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="check-circle" data-size="22"></i></div><div class="stat-card__num" id="statDone">0</div><div class="stat-card__label">Completed Today</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="calendar" data-size="22"></i></div><div class="stat-card__num" id="statMonth">0</div><div class="stat-card__label">This Month</div></div>
+        <div class="stat-card"><div class="stat-card__icon"><i data-icon="banknote" data-size="22"></i></div><div class="stat-card__num" id="statEarnings">₱0</div><div class="stat-card__label">Total Earnings</div></div>
       </div>
 
-      <!-- Delivery Queue -->
       <div class="dash-section" id="queue">
         <div class="dash-section__header">
-          <div class="dash-section__title">Delivery Queue</div>
-          <select id="areaFilter" onchange="filterQueue()" style="padding:7px 12px;border:1.5px solid #c8d8de;border-radius:3px;font-size:0.82rem;">
-            <option value="">All Areas</option>
-            <option>Los Baños</option><option>Bay</option><option>Calamba</option>
-            <option>Paete</option><option>Lumban</option>
-          </select>
+          <div class="dash-section__title">My Active Deliveries</div>
+          <select id="areaFilter" onchange="LFRider.filterQueue()" style="padding:8px 14px;border:1.5px solid #d0dde2;border-radius:9px;background:#fff;font-size:0.82rem;font-weight:600;color:var(--color-text);box-shadow:0 2px 6px rgba(15,38,52,0.05);cursor:pointer;"><option value="">All Areas</option></select>
         </div>
-
-        <!-- Delivery 1 — Assigned -->
-        <div class="delivery-card" data-order="LF-48291" data-area="Paete">
-          <div class="delivery-card__top">
-            <div>
-              <div class="delivery-card__id">Order #LF-48291</div>
-              <div class="delivery-card__time">Assigned 10:45 AM</div>
-            </div>
-            <span class="status-pill status-assigned" id="pill-LF-48291">Assigned</span>
-          </div>
-          <div class="delivery-card__info">
-            <div class="delivery-card__info-item">
-              <label>Pickup From</label>
-              <span>Mang Arturo's Woodcraft, Paete</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Deliver To</label>
-              <span>Juan dela Cruz</span>
-            </div>
-            <div class="delivery-card__info-item delivery-card__address">
-              <label>Address</label>
-              <span>Brgy. Dagatan, Los Baños, Laguna · 09XX-XXX-XXXX</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Items</label>
-              <span>Hand-Carved Wooden Figure × 1</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Payment</label>
-              <span>COD — ₱ 450.00</span>
-            </div>
-          </div>
-          <div class="delivery-actions">
-            <button class="action-btn btn-pickup" onclick="updateDelivery(this, 'picked', 'LF-48291')">📦 Picked Up</button>
-            <button class="action-btn btn-attempted" onclick="togglePOD('pod-1')">⚠️ Attempted</button>
-          </div>
-          <div class="pod-section" id="pod-1">
-            <label>Proof of Delivery</label>
-            <div class="pod-row">
-              <input type="file" accept="image/*" />
-              <input type="text" placeholder="PIN" maxlength="4" />
-              <button class="pod-submit" onclick="submitPOD('LF-48291')">Submit</button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Delivery 2 — In Transit -->
-        <div class="delivery-card" data-order="LF-48180" data-area="Bay">
-          <div class="delivery-card__top">
-            <div>
-              <div class="delivery-card__id">Order #LF-48180</div>
-              <div class="delivery-card__time">Assigned 9:00 AM</div>
-            </div>
-            <span class="status-pill status-transit" id="pill-LF-48180">In Transit</span>
-          </div>
-          <div class="delivery-card__info">
-            <div class="delivery-card__info-item">
-              <label>Pickup From</label>
-              <span>Bay Buko Pie House, Bay</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Deliver To</label>
-              <span>Maria Santos</span>
-            </div>
-            <div class="delivery-card__info-item delivery-card__address">
-              <label>Address</label>
-              <span>Brgy. Sto. Niño, Calamba, Laguna · 09XX-XXX-XXXX</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Items</label>
-              <span>Classic Buko Pie × 2</span>
-            </div>
-            <div class="delivery-card__info-item">
-              <label>Payment</label>
-              <span>GCash — Paid</span>
-            </div>
-          </div>
-          <div class="delivery-actions">
-            <button class="action-btn btn-delivered" onclick="togglePOD('pod-2')">✅ Mark Delivered</button>
-            <button class="action-btn btn-attempted" onclick="togglePOD('pod-2')">⚠️ Attempted</button>
-          </div>
-          <div class="pod-section" id="pod-2">
-            <label>Proof of Delivery — Upload photo or enter 4-digit PIN from buyer</label>
-            <div class="pod-row">
-              <input type="file" accept="image/*" />
-              <input type="text" placeholder="PIN" maxlength="4" />
-              <button class="pod-submit" onclick="submitPOD('LF-48180')">Confirm</button>
-            </div>
-          </div>
-        </div>
-
+        <div id="activeList"><p style="color:var(--color-muted);">Loading deliveries…</p></div>
       </div>
 
-      <!-- Delivery History -->
-      <div class="dash-section" id="history">
+      <div class="dash-section" id="topAvailable">
         <div class="dash-section__header">
-          <div class="dash-section__title">Completed Today</div>
-        </div>
-        <div class="delivery-card" style="opacity:0.75;">
-          <div class="delivery-card__top">
-            <div>
-              <div class="delivery-card__id">Order #LF-48100</div>
-              <div class="delivery-card__time">Delivered 8:30 AM</div>
-            </div>
-            <span class="status-pill status-done">Delivered</span>
+          <div class="dash-section__title" style="display:inline-flex;align-items:center;gap:8px;">
+            Top 5 Available Orders
+            <span id="availTotalCount" style="font-family:var(--font-sans);font-size:0.72rem;font-weight:700;padding:2px 9px;border-radius:999px;background:var(--color-secondary-hover);color:var(--color-secondary-text);">0</span>
           </div>
-          <div class="delivery-card__info">
-            <div class="delivery-card__info-item"><label>Buyer</label><span>Carlo Reyes</span></div>
-            <div class="delivery-card__info-item"><label>Item</label><span>Woven Bayong Basket</span></div>
-            <div class="delivery-card__info-item"><label>Total COD</label><span>₱ 290.00</span></div>
-            <div class="delivery-card__info-item"><label>Delivery Fee</label><span>₱ 80.00</span></div>
-          </div>
+          <a href="riderAvailableOrders.html" class="btn-secondary" style="padding:8px 16px;border-radius:9px;font-size:0.8rem;text-decoration:none;display:inline-flex;align-items:center;gap:6px;">View All Available →</a>
         </div>
+        <div id="topAvailableList"><p style="color:var(--color-muted);">Loading available orders…</p></div>
       </div>
     </div>
   </div>
 
-  <script src="../../scripts/mock-store.js"></script>
+  <script src="../../scripts/icons.js"></script>
   <script src="../../scripts/api.js"></script>
-  <script>
-    // ===== AREA FILTER =====
-    function filterQueue() {
-      const area = document.getElementById('areaFilter').value;
-      document.querySelectorAll('#queue .delivery-card').forEach(card => {
-        card.style.display = (!area || card.dataset.area === area) ? '' : 'none';
-      });
-    }
-
-    // ===== STATUS ACTIONS (syncs with buyer stepper via mock-store) =====
-    function setPill(orderId, label, cls) {
-      const pill = document.getElementById('pill-' + orderId);
-      if (pill) { pill.textContent = label; pill.className = 'status-pill ' + cls; }
-    }
-
-    function updateDelivery(btn, status, orderId) {
-      if (status === 'picked') {
-        LF.setOrderStatus(orderId, 'out_for_delivery');
-        setPill(orderId, 'Out for Delivery', 'status-transit');
-        btn.textContent = '🛵 On the Way';
-        btn.disabled = true;
-        btn.style.opacity = '0.5';
-      }
-    }
-
-    function togglePOD(id) {
-      document.getElementById(id).classList.toggle('show');
-    }
-
-    function submitPOD(orderId) {
-      const card = document.querySelector(`.delivery-card[data-order="${orderId}"]`);
-      if (!card) { alert('Delivery not found'); return; }
-
-      // Mark delivered in shared store → buyer stepper updates
-      LF.setOrderStatus(orderId, 'delivered');
-
-      // Move card to history with delivered styling
-      const history = document.getElementById('history');
-      card.style.opacity = '0.75';
-      setPill(orderId, 'Delivered', 'status-done');
-      card.querySelector('.delivery-actions')?.remove();
-      card.querySelector('.pod-section')?.remove();
-      const time = card.querySelector('.delivery-card__time');
-      if (time) time.textContent = 'Delivered ' + new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
-      history.appendChild(card);
-
-      // Update completed counter
-      const done = document.getElementById('statDone');
-      done.textContent = parseInt(done.textContent, 10) + 1;
-
-      alert('Order #' + orderId + ' marked as DELIVERED! Buyer has been notified ✅');
-    }
-
-    function toggleAvailability(cb) {
-      alert(cb.checked ? 'You are now AVAILABLE for deliveries.' : 'You are now OFFLINE.');
-    }
-
-    // Load rider profile name
-    async function loadRiderName() {
-      if (!window.LFAPI || !LFAPI.available()) {
-        document.getElementById('riderName').textContent = 'Kuya Mark';
-        document.getElementById('riderSub').textContent = 'Kuya Mark';
-        return;
-      }
-
-      try {
-        const res = await LFAPI.auth.me();
-        if (res.ok && res.user) {
-          const fullName = (res.user.first_name + ' ' + res.user.last_name).trim();
-          document.getElementById('riderName').textContent = fullName;
-          document.getElementById('riderSub').textContent = fullName;
-        }
-      } catch (e) {
-        console.error('Failed to load rider name:', e);
-        document.getElementById('riderName').textContent = 'Rider';
-        document.getElementById('riderSub').textContent = 'Rider';
-      }
-    }
-
-    document.addEventListener('DOMContentLoaded', loadRiderName);
-  </script>
   <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/rider-pages.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => LFRider.init('dashboard'));
+  </script>
 </body>
 </html>

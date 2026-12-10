@@ -199,7 +199,10 @@
         await LFAPI.cart.clear().catch(() => {});
         sessionStorage.removeItem('lagunafinds_voucher');
         renderSummary();
-        alert(`Order placed!\nOrder Number: ${res.order.order_number}\nTotal: ${LFAPI.formatPeso(res.order.total)}`);
+        await LFModal.success(
+          `Order Number: ${res.order.order_number}\nTotal: ${LFAPI.formatPeso(res.order.total)}`,
+          'Order Placed!'
+        );
         window.location.href = 'users/userTransactions.html';
       } catch (err) {
         btn.disabled = false; btn.textContent = 'Place Order';

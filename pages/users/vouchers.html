@@ -32,7 +32,7 @@
       sessionStorage.setItem('lagunafinds_voucher', code);
       navigator.clipboard?.writeText(code).catch(() => {});
       if (goCart) location.href = '../cart.html';
-      else alert(`Voucher ${code} saved and copied! It will auto-apply in your Cart.`);
+      else LFModal.success(`Voucher ${code} saved and copied!\nIt will auto-apply when you open your Cart.`, 'Voucher Copied');
     }
 
     document.addEventListener('DOMContentLoaded', async () => {

@@ -94,19 +94,8 @@
 
   function injectNavLink() {
     injectStyles();
-    const actions = document.querySelector('.navbar__actions');
-    const nav = actions ? actions.closest('.navbar') : null;
-    if (!actions || (nav && nav.dataset.userNav === 'clean') || actions.querySelector('.nav-wish')) { updateBadges(); return; }
-    const m = location.pathname.match(/^(.*\/)?pages\//);
-    const depth = m ? '../'.repeat(location.pathname.slice(m[0].length).split('/').length) : '';
-    const a = document.createElement('a');
-    a.href = depth + 'pages/users/wishlist.html';
-    a.className = 'nav-wish';
-    a.innerHTML = heartHtml(false, 18) + '<span class="nav-wish__badge"></span>';
-    a.title = 'My Wishlist';
-    const cart = actions.querySelector('a[href*="cart.html"]');
-    if (cart) actions.insertBefore(a, cart); else actions.appendChild(a);
-    updateBadges();
+    // Heart icon removed from global navbar (Wishlist lives inside the User Avatar Dropdown)
+    document.querySelectorAll('.navbar__actions .nav-wish').forEach(el => el.remove());
   }
 
   function renderWishlistPage() {

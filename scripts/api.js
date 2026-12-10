@@ -296,3 +296,471 @@ var LFAPI = window.LFAPI || (() => {
   };
 })();
 window.LFAPI = LFAPI;
+
+// ===== GLOBAL THEME MANAGER (Dark-Slate & Deep-Teal Dark Mode) =====
+var LFTheme = window.LFTheme || (() => {
+  const KEY = 'lf_theme';
+
+  function injectDarkStyles() {
+    if (document.getElementById('lfDarkThemeStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'lfDarkThemeStyle';
+    st.textContent = `
+      html[data-theme="dark"] {
+        --color-primary: #58b8d0;
+        --color-secondary: #5CFF8A;
+        --color-secondary-hover: #B8FFCC;
+        --color-secondary-text: #0b2418;
+        --color-secondary-dark: #5CFF8A;
+        --color-bg: #0b151a;
+        --color-text: #e8f1f5;
+        --color-muted: #90a8b5;
+        --color-white: #122129;
+        --border-card: 1px solid rgba(148, 198, 218, 0.14);
+        --shadow-card: 0 8px 24px rgba(0, 0, 0, 0.34), 0 1px 4px rgba(0, 0, 0, 0.22);
+        --shadow-card-hover: 0 16px 36px rgba(0, 0, 0, 0.48), 0 4px 12px rgba(0, 0, 0, 0.28);
+        color-scheme: dark;
+      }
+      html[data-theme="dark"] body {
+        background-color: #0b151a;
+        color: #e8f1f5;
+      }
+      html[data-theme="dark"] .navbar.scrolled {
+        background: rgba(11, 21, 26, 0.94);
+        backdrop-filter: blur(12px);
+        color: #e8f1f5;
+        box-shadow: 0 1px 14px rgba(0, 0, 0, 0.45);
+        border-bottom: 1px solid rgba(148, 198, 218, 0.1);
+      }
+      html[data-theme="dark"] .navbar__mobile-menu {
+        background: #122129;
+        color: #e8f1f5;
+        border-top: 1px solid rgba(148, 198, 218, 0.12);
+      }
+      html[data-theme="dark"] .section,
+      html[data-theme="dark"] .ud-section--light,
+      html[data-theme="dark"] .dash-main,
+      html[data-theme="dark"] .admin-main,
+      html[data-theme="dark"] .page-header,
+      html[data-theme="dark"] .breadcrumb {
+        background-color: #0b151a !important;
+        color: #e8f1f5;
+      }
+      html[data-theme="dark"] .lf-card,
+      html[data-theme="dark"] .product-card,
+      html[data-theme="dark"] .stat-card,
+      html[data-theme="dark"] .admin-stat,
+      html[data-theme="dark"] .admin-card,
+      html[data-theme="dark"] .chart-card,
+      html[data-theme="dark"] .delivery-card,
+      html[data-theme="dark"] .availability-banner,
+      html[data-theme="dark"] .profile-card,
+      html[data-theme="dark"] .acct-card,
+      html[data-theme="dark"] .filter-sidebar,
+      html[data-theme="dark"] .cart-summary,
+      html[data-theme="dark"] .cart-item,
+      html[data-theme="dark"] .cart-empty-card,
+      html[data-theme="dark"] .checkout-card,
+      html[data-theme="dark"] .order-summary-card,
+      html[data-theme="dark"] .shop-sidebar__card,
+      html[data-theme="dark"] .ud-promo,
+      html[data-theme="dark"] .ud-tx,
+      html[data-theme="dark"] .modal-box,
+      html[data-theme="dark"] .modal-card,
+      html[data-theme="dark"] .cart-sidebar,
+      html[data-theme="dark"] .muni-modal__card,
+      html[data-theme="dark"] .admin-table-wrap,
+      html[data-theme="dark"] .seller-order-card {
+        background: #122129 !important;
+        color: #e8f1f5 !important;
+        border-color: rgba(148, 198, 218, 0.14) !important;
+      }
+      html[data-theme="dark"] .lf-profile__panel,
+      html[data-theme="dark"] .lf-notif__panel {
+        background: #122129;
+        color: #e8f1f5;
+        border-color: rgba(148, 198, 218, 0.16);
+        box-shadow: 0 18px 46px rgba(0, 0, 0, 0.55);
+      }
+      html[data-theme="dark"] .lf-profile__header {
+        background: #0f1c23;
+        border-bottom-color: rgba(148, 198, 218, 0.12);
+      }
+      html[data-theme="dark"] .lf-profile__name { color: #f1f7fa; }
+      html[data-theme="dark"] .lf-profile__email { color: #90a8b5; }
+      html[data-theme="dark"] .lf-profile__item,
+      html[data-theme="dark"] .lf-profile__theme-row {
+        color: #dce9ef !important;
+      }
+      html[data-theme="dark"] .lf-profile__item:hover,
+      html[data-theme="dark"] .lf-profile__theme-row:hover {
+        background: rgba(92, 255, 138, 0.08);
+        color: #ffffff !important;
+      }
+      html[data-theme="dark"] .lf-profile__item .lf-svg { color: #8fb0c0; }
+      html[data-theme="dark"] .lf-profile__footer { border-top-color: rgba(148, 198, 218, 0.12); }
+      html[data-theme="dark"] .lf-profile__signout:hover { background: rgba(220, 38, 38, 0.14); }
+      html[data-theme="dark"] .lf-notif__head { border-bottom-color: rgba(148, 198, 218, 0.12); color: #e8f1f5; }
+      html[data-theme="dark"] .lf-notif__item { border-bottom-color: rgba(148, 198, 218, 0.08); color: #dce9ef; }
+      html[data-theme="dark"] .lf-notif__item.unread { background: rgba(92, 255, 138, 0.08); }
+      html[data-theme="dark"] .lf-notif__item span { color: #90a8b5; }
+      html[data-theme="dark"] input,
+      html[data-theme="dark"] select,
+      html[data-theme="dark"] textarea {
+        background: #172a34 !important;
+        color: #e8f1f5 !important;
+        border-color: rgba(148, 198, 218, 0.22) !important;
+      }
+      html[data-theme="dark"] input::placeholder,
+      html[data-theme="dark"] textarea::placeholder {
+        color: #7c97a6;
+      }
+      html[data-theme="dark"] .search-bar {
+        background: #172a34 !important;
+        border-color: rgba(148, 198, 218, 0.22) !important;
+      }
+      html[data-theme="dark"] .search-bar input {
+        background: transparent !important;
+        border-color: transparent !important;
+      }
+      html[data-theme="dark"] table th {
+        background: #0f1d24 !important;
+        color: #a9c1ce !important;
+        border-bottom-color: rgba(148, 198, 218, 0.14) !important;
+      }
+      html[data-theme="dark"] table td {
+        color: #dce9ef !important;
+        border-bottom-color: rgba(148, 198, 218, 0.09) !important;
+      }
+      html[data-theme="dark"] table tr:hover td {
+        background: rgba(92, 255, 138, 0.04);
+      }
+      html[data-theme="dark"] .admin-topbar,
+      html[data-theme="dark"] .admin-user-pill {
+        background: #122129 !important;
+        color: #e8f1f5 !important;
+        border-color: rgba(148, 198, 218, 0.14) !important;
+      }
+      html[data-theme="dark"] .login-right,
+      html[data-theme="dark"] .register-card,
+      html[data-theme="dark"] .auth-card {
+        background: #122129 !important;
+        color: #e8f1f5 !important;
+      }
+      html[data-theme="dark"] .demo-box,
+      html[data-theme="dark"] .muni-modal__chip {
+        background: #172a34 !important;
+        color: #cfe4ed !important;
+        border-color: rgba(148, 198, 218, 0.16) !important;
+      }
+      html[data-theme="dark"] .btn-cancel,
+      html[data-theme="dark"] .btn-outline {
+        background: #172a34 !important;
+        color: #dce9ef !important;
+        border-color: rgba(148, 198, 218, 0.24) !important;
+      }
+      html[data-theme="dark"] .stat-card__icon,
+      html[data-theme="dark"] .acct-card__icon,
+      html[data-theme="dark"] .profile-card__icon {
+        background: rgba(92, 255, 138, 0.14) !important;
+        color: #5CFF8A !important;
+      }
+      html[data-theme="dark"] .lf-restock-toast {
+        background: #122129;
+        color: #e8f1f5;
+        border-color: rgba(148, 198, 218, 0.18);
+      }
+      html[data-theme="dark"] .lf-restock-toast__body { color: #90a8b5; }
+    `;
+    (document.head || document.documentElement).appendChild(st);
+  }
+
+  function get() {
+    try {
+      return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
+    } catch { return 'light'; }
+  }
+
+  function apply(mode) {
+    const t = mode === 'dark' ? 'dark' : 'light';
+    document.documentElement.setAttribute('data-theme', t);
+    try { localStorage.setItem(KEY, t); } catch {}
+    injectDarkStyles();
+    window.dispatchEvent(new CustomEvent('lf-theme-change', { detail: { theme: t } }));
+    return t;
+  }
+
+  function toggle() {
+    return apply(get() === 'dark' ? 'light' : 'dark');
+  }
+
+  // Apply immediately before paint
+  apply(get());
+  return { get, apply, toggle, isDark: () => get() === 'dark' };
+})();
+window.LFTheme = LFTheme;
+
+// ===== GLOBAL MODERN MODAL SYSTEM (replaces native browser alert / confirm / prompt) =====
+var LFModal = window.LFModal || (() => {
+  function ensureStyles() {
+    if (document.getElementById('lfModalStyle')) return;
+    const st = document.createElement('style');
+    st.id = 'lfModalStyle';
+    st.textContent = `
+      .lf-modal-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: rgba(8, 20, 28, 0.58);
+        backdrop-filter: blur(5px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+        animation: lfFadeIn 0.16s ease-out;
+      }
+      @keyframes lfFadeIn { from { opacity: 0; } to { opacity: 1; } }
+      @keyframes lfPopIn {
+        from { opacity: 0; transform: translateY(10px) scale(0.96); }
+        to   { opacity: 1; transform: translateY(0) scale(1); }
+      }
+      .lf-modal {
+        width: 100%;
+        max-width: 430px;
+        background: #ffffff;
+        color: #102530;
+        border-radius: 16px;
+        border: 1px solid rgba(26, 74, 94, 0.12);
+        box-shadow: 0 24px 60px rgba(8, 22, 32, 0.28);
+        padding: 26px 26px 22px;
+        animation: lfPopIn 0.18s ease-out;
+        font-family: var(--font-sans, 'Segoe UI', system-ui, sans-serif);
+      }
+      html[data-theme="dark"] .lf-modal {
+        background: #122129;
+        color: #e8f1f5;
+        border-color: rgba(148, 198, 218, 0.18);
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+      }
+      .lf-modal__head {
+        display: flex;
+        align-items: flex-start;
+        gap: 14px;
+        margin-bottom: 14px;
+      }
+      .lf-modal__icon {
+        width: 42px;
+        height: 42px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+      }
+      .lf-modal__icon--success { background: rgba(92, 255, 138, 0.22); color: #15803d; }
+      .lf-modal__icon--error   { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+      .lf-modal__icon--warning { background: rgba(217, 119, 6, 0.16); color: #d97706; }
+      .lf-modal__icon--info    { background: rgba(26, 74, 94, 0.12);  color: #1a4a5e; }
+      html[data-theme="dark"] .lf-modal__icon--success { background: rgba(92, 255, 138, 0.16); color: #5CFF8A; }
+      html[data-theme="dark"] .lf-modal__icon--error   { background: rgba(248, 113, 113, 0.16); color: #f87171; }
+      html[data-theme="dark"] .lf-modal__icon--warning { background: rgba(251, 191, 36, 0.16); color: #fbbf24; }
+      html[data-theme="dark"] .lf-modal__icon--info    { background: rgba(88, 184, 208, 0.16); color: #58b8d0; }
+      .lf-modal__title {
+        font-family: var(--font-serif, Georgia, serif);
+        font-size: 1.16rem;
+        font-weight: 700;
+        margin: 2px 0 6px;
+        line-height: 1.25;
+      }
+      .lf-modal__msg {
+        font-size: 0.9rem;
+        line-height: 1.55;
+        color: #4f6775;
+        white-space: pre-line;
+        word-break: break-word;
+      }
+      html[data-theme="dark"] .lf-modal__msg { color: #a7becb; }
+      .lf-modal__input {
+        width: 100%;
+        margin-top: 14px;
+        padding: 11px 14px;
+        border: 1.5px solid #c9dae1;
+        border-radius: 10px;
+        font-size: 0.92rem;
+        font-family: inherit;
+        color: #102530;
+        background: #fff;
+      }
+      .lf-modal__input:focus {
+        outline: none;
+        border-color: #1a4a5e;
+        box-shadow: 0 0 0 3px rgba(92, 255, 138, 0.25);
+      }
+      .lf-modal__actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+        margin-top: 22px;
+      }
+      .lf-modal__btn {
+        padding: 10px 20px;
+        border-radius: 10px;
+        font-size: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        border: none;
+        font-family: inherit;
+        transition: background 0.18s ease, transform 0.12s ease;
+      }
+      .lf-modal__btn:active { transform: translateY(1px); }
+      .lf-modal__btn--primary {
+        background: #5CFF8A;
+        color: #0e2b1d;
+      }
+      .lf-modal__btn--primary:hover { background: #B8FFCC; }
+      .lf-modal__btn--danger {
+        background: #dc2626;
+        color: #ffffff;
+      }
+      .lf-modal__btn--danger:hover { background: #b91c1c; }
+      .lf-modal__btn--cancel {
+        background: #edf3f6;
+        color: #334e5c;
+      }
+      .lf-modal__btn--cancel:hover { background: #dde8ed; }
+      html[data-theme="dark"] .lf-modal__btn--cancel {
+        background: #1b313d;
+        color: #d6e6ee;
+      }
+      html[data-theme="dark"] .lf-modal__btn--cancel:hover { background: #233f4e; }
+    `;
+    document.head.appendChild(st);
+  }
+
+  function iconSvg(type) {
+    const map = { success: 'check-circle', error: 'x-circle', warning: 'alert-triangle', info: 'info' };
+    if (window.LFIcons) return LFIcons.svg(map[type] || 'info', 22);
+    return '';
+  }
+
+  function esc(str) {
+    return String(str ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  function open(opts = {}) {
+    ensureStyles();
+    const {
+      mode = 'alert', // 'alert' | 'confirm' | 'prompt'
+      type = 'info',  // 'success' | 'error' | 'warning' | 'info'
+      title = '',
+      message = '',
+      confirmText = mode === 'confirm' ? 'Confirm' : 'OK',
+      cancelText = 'Cancel',
+      danger = false,
+      defaultValue = '',
+      placeholder = ''
+    } = opts;
+
+    const autoTitle = title || (
+      type === 'success' ? 'Success' :
+      type === 'error' ? 'Action Failed' :
+      type === 'warning' ? 'Please Confirm' :
+      'LagunaFinds'
+    );
+
+    return new Promise((resolve) => {
+      const backdrop = document.createElement('div');
+      backdrop.className = 'lf-modal-backdrop';
+      backdrop.setAttribute('role', 'dialog');
+      backdrop.setAttribute('aria-modal', 'true');
+
+      const inputHtml = mode === 'prompt'
+        ? `<input type="text" class="lf-modal__input" value="${esc(defaultValue)}" placeholder="${esc(placeholder)}" />`
+        : '';
+
+      backdrop.innerHTML = `
+        <div class="lf-modal">
+          <div class="lf-modal__head">
+            <div class="lf-modal__icon lf-modal__icon--${esc(type)}">${iconSvg(type)}</div>
+            <div style="flex:1;min-width:0;">
+              <div class="lf-modal__title">${esc(autoTitle)}</div>
+              <div class="lf-modal__msg">${esc(message)}</div>
+            </div>
+          </div>
+          ${inputHtml}
+          <div class="lf-modal__actions">
+            ${mode !== 'alert' ? `<button type="button" class="lf-modal__btn lf-modal__btn--cancel" data-act="cancel">${esc(cancelText)}</button>` : ''}
+            <button type="button" class="lf-modal__btn ${danger ? 'lf-modal__btn--danger' : 'lf-modal__btn--primary'}" data-act="ok">${esc(confirmText)}</button>
+          </div>
+        </div>
+      `;
+
+      document.body.appendChild(backdrop);
+      const inputEl = backdrop.querySelector('.lf-modal__input');
+      const okBtn = backdrop.querySelector('[data-act="ok"]');
+      const cancelBtn = backdrop.querySelector('[data-act="cancel"]');
+
+      function finish(val) {
+        document.removeEventListener('keydown', onKey);
+        backdrop.remove();
+        resolve(val);
+      }
+
+      function onKey(e) {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          finish(mode === 'prompt' ? null : (mode === 'confirm' ? false : undefined));
+        } else if (e.key === 'Enter' && (mode !== 'alert' || document.activeElement === okBtn || document.activeElement === inputEl)) {
+          e.preventDefault();
+          finish(mode === 'prompt' ? (inputEl ? inputEl.value : '') : (mode === 'confirm' ? true : undefined));
+        }
+      }
+
+      okBtn.addEventListener('click', () => {
+        finish(mode === 'prompt' ? (inputEl ? inputEl.value : '') : (mode === 'confirm' ? true : undefined));
+      });
+      if (cancelBtn) {
+        cancelBtn.addEventListener('click', () => {
+          finish(mode === 'prompt' ? null : false);
+        });
+      }
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) {
+          finish(mode === 'prompt' ? null : (mode === 'confirm' ? false : undefined));
+        }
+      });
+
+      document.addEventListener('keydown', onKey);
+      if (inputEl) { inputEl.focus(); inputEl.select(); }
+      else { okBtn.focus(); }
+    });
+  }
+
+  return {
+    open,
+    alert:   (message, title = 'LagunaFinds', type = 'info') => open({ mode: 'alert', type, title, message }),
+    success: (message, title = 'Success') => open({ mode: 'alert', type: 'success', title, message }),
+    error:   (message, title = 'Something went wrong') => open({ mode: 'alert', type: 'error', title, message }),
+    warning: (message, title = 'Notice') => open({ mode: 'alert', type: 'warning', title, message }),
+    confirm: (message, opts = {}) => open({
+      mode: 'confirm',
+      type: opts.danger ? 'error' : (opts.type || 'warning'),
+      title: opts.title || 'Confirm Action',
+      message,
+      confirmText: opts.confirmText || 'Confirm',
+      cancelText: opts.cancelText || 'Cancel',
+      danger: !!opts.danger
+    }),
+    prompt:  (message, defaultValue = '', opts = {}) => open({
+      mode: 'prompt',
+      type: 'info',
+      title: opts.title || 'Enter Details',
+      message,
+      defaultValue,
+      placeholder: opts.placeholder || '',
+      confirmText: opts.confirmText || 'Save',
+      cancelText: opts.cancelText || 'Cancel'
+    })
+  };
+})();
+window.LFModal = LFModal;

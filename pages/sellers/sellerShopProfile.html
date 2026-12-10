@@ -112,10 +112,10 @@
           phone: document.getElementById('phone').value.trim(),
           maker_story: document.getElementById('makerStory').value.trim()
         });
-        alert('Shop profile saved!');
+        await LFModal.success('Your shop profile has been updated.', 'Shop Profile Saved');
         location.href = 'sellerDashboard.html';
       } catch (err) {
-        alert(err.message || 'Failed to save profile.');
+        await LFModal.error(err.message || 'Failed to save profile.', 'Save Failed');
       }
     });
   </script>

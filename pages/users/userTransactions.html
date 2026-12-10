@@ -94,13 +94,17 @@
     }
 
     async function cancelOrder(orderId, orderNumber) {
-      if (!confirm(`Cancel Order #${orderNumber}? Product stock will be returned to the seller automatically.`)) return;
+      const ok = await LFModal.confirm(
+        `Cancel Order #${orderNumber}?\nProduct stock will be returned to the seller automatically.`,
+        { title: 'Cancel Order', confirmText: 'Yes, Cancel Order', danger: true }
+      );
+      if (!ok) return;
       try {
         const res = await LFAPI.orders.cancel(orderId);
-        alert(res.message || `Order #${orderNumber} cancelled.`);
+        await LFModal.success(res.message || `Order #${orderNumber} has been cancelled.`, 'Order Cancelled');
         await loadOrders();
       } catch (err) {
-        alert(err.message || 'Could not cancel order.');
+        await LFModal.error(err.message || 'Could not cancel order.', 'Cancellation Failed');
       }
     }
 

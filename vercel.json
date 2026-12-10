@@ -1,0 +1,13 @@
+{
+  "cleanUrls": false,
+  "rewrites": [
+    {
+      "source": "/LAGUNAFINDS-BACKEND/:path*",
+      "destination": "https://lagunafinds-backend.onrender.com/:path*"
+    },
+    {
+      "source": "/uploads/:path*",
+      "destination": "https://lagunafinds-backend.onrender.com/uploads/:path*"
+    }
+  ]
+}

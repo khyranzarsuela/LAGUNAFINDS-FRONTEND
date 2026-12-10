@@ -251,7 +251,7 @@
     const description = document.getElementById('prodDescInput').value.trim();
 
     if (!name || price <= 0 || stock < 0 || !municipality_id || (!category_id && !category)) {
-      alert('Please fill in all required fields.');
+      await LFModal.warning('Please fill in all required product fields.', 'Incomplete Form');
       return;
     }
 
@@ -269,20 +269,21 @@
       closeProductModal();
       await loadProducts();
     } catch (err) {
-      alert(err.message || 'Failed to save product.');
+      await LFModal.error(err.message || 'Failed to save product.', 'Save Failed');
     }
   }
 
   async function deleteProduct(id) {
-    if (!confirm('Delete this product?')) return;
+    const ok = await LFModal.confirm('Delete this product from your store?', { title: 'Delete Product', confirmText: 'Delete', danger: true });
+    if (!ok) return;
     try {
       const res = await LFAPI.products.delete(id);
       if (res.archived && res.message) {
-        alert(res.message);
+        await LFModal.alert(res.message, 'Product Archived', 'info');
       }
       await loadProducts();
     } catch (err) {
-      alert(err.message || 'Failed to delete product.');
+      await LFModal.error(err.message || 'Failed to delete product.', 'Delete Failed');
     }
   }
 
@@ -291,7 +292,7 @@
       await LFAPI.orders.updateStatus(orderId, sel.value);
       await loadOrders();
     } catch (err) {
-      alert(err.message || 'Invalid status transition.');
+      await LFModal.error(err.message || 'Invalid status transition.', 'Status Update Failed');
       await loadOrders();
     }
   }
@@ -328,7 +329,7 @@
               renderGalleryThumbs();
             }
           } catch (err) {
-            alert(err.message || 'Gallery upload failed.');
+            await LFModal.error(err.message || 'Gallery upload failed.', 'Upload Error');
           }
         }
         e.target.value = '';

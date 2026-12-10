@@ -130,8 +130,12 @@ function updateCartBadges() {
     const href = a.getAttribute('href') || '';
     if (!/cart\.html/.test(href)) return;
     const span = a.querySelector('#cartCount, .cart-count');
-    if (span) span.textContent = n;
-    else if (/Cart\s*\(/.test(a.textContent)) a.textContent = `Cart (${n})`;
+    if (span) {
+      span.textContent = n;
+      span.dataset.count = String(n);
+    } else if (/Cart\s*\(/.test(a.textContent)) {
+      a.textContent = `Cart (${n})`;
+    }
   });
 }
 

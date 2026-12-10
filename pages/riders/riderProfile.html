@@ -85,10 +85,10 @@
           vehicle_type: document.getElementById('vehicleType').value,
           vehicle_id: document.getElementById('vehicleId').value.trim()
         });
-        alert('Rider profile saved!');
+        await LFModal.success('Your rider contact and vehicle details have been updated.', 'Profile Saved');
         location.href = 'riderDashboard.html';
       } catch (err) {
-        alert(err.message || 'Failed to save profile.');
+        await LFModal.error(err.message || 'Failed to save profile.', 'Save Failed');
       }
     });
   </script>

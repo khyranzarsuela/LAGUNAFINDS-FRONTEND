@@ -30,7 +30,7 @@ var LFRider = window.LFRider || (() => {
       if (txt) txt.textContent = res.is_available ? 'You are ONLINE and visible for dispatch.' : 'You are OFFLINE for new deliveries.';
     } catch (err) {
       cb.checked = !cb.checked;
-      alert(err.message);
+      await LFModal.error(err.message, 'Availability Error');
     }
   }
 
@@ -39,7 +39,7 @@ var LFRider = window.LFRider || (() => {
       await LFAPI.deliveries.claim(id);
       await loadDeliveries();
     } catch (e) {
-      alert(e.message);
+      await LFModal.error(e.message, 'Cannot Claim Delivery');
     }
   }
 
@@ -48,19 +48,19 @@ var LFRider = window.LFRider || (() => {
       await LFAPI.deliveries.updateStatus({ order_id: id, status: 'picked_up' });
       await loadDeliveries();
     } catch (e) {
-      alert(e.message);
+      await LFModal.error(e.message, 'Update Failed');
     }
   }
 
   async function markAttempted(id) {
-    const notes = prompt('Enter reason for attempted delivery:', 'Buyer unreachable at address');
+    const notes = await LFModal.prompt('Enter reason for attempted delivery:', 'Buyer unreachable at address', { title: 'Log Delivery Attempt', confirmText: 'Log Attempt' });
     if (notes === null) return;
     try {
       await LFAPI.deliveries.updateStatus({ order_id: id, status: 'attempted', notes });
-      alert('Attempt logged.');
+      await LFModal.success('Delivery attempt has been logged.', 'Attempt Logged');
       await loadDeliveries();
     } catch (e) {
-      alert(e.message);
+      await LFModal.error(e.message, 'Update Failed');
     }
   }
 
@@ -79,10 +79,10 @@ var LFRider = window.LFRider || (() => {
         proof_photo,
         proof_pin: pinInput?.value.trim() || ''
       });
-      alert('Order marked as DELIVERED!');
+      await LFModal.success('Order has been marked as DELIVERED!', 'Delivery Completed');
       await loadDeliveries();
     } catch (e) {
-      alert(e.message);
+      await LFModal.error(e.message, 'Delivery Update Failed');
     }
   }
 

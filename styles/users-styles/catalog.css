@@ -5,14 +5,41 @@ body {
   background: var(--color-bg);
 }
 
-/* ----- Page Header ----- */
+/* ----- Page Header (with Softly Faded Laguna Backdrop) ----- */
 .catalog-header {
-  background: linear-gradient(125deg, #13394a 0%, var(--color-primary) 65%, #1f5c6e 100%);
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #0d2b38 0%, #154255 58%, #1a5263 100%);
   color: #fff;
-  padding: 44px 40px 42px;
+  padding: 54px 40px 50px;
+}
+
+.catalog-header::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../pictures/lagunabackground.jpg') center 42% / cover no-repeat;
+  opacity: 0.28;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.catalog-header::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    95deg,
+    rgba(11, 35, 46, 0.92) 0%,
+    rgba(18, 56, 72, 0.78) 55%,
+    rgba(18, 56, 72, 0.45) 100%
+  );
+  pointer-events: none;
 }
 
 .catalog-header__inner {
+  position: relative;
+  z-index: 1;
   max-width: 1400px;
   margin: 0 auto;
 }

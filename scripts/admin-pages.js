@@ -243,41 +243,51 @@ var LFAdmin = window.LFAdmin || (() => {
   }
 
   // ----- Actions -----
-  async function toggleUser(uid, active) { try { await LFAPI.admin.toggleUser(uid, active); await loadOverview(); } catch (e) { alert(e.message); } }
-  async function deleteUser(uid) { if (!confirm('Delete this user account?')) return; try { await LFAPI.admin.deleteUser(uid); await loadOverview(); } catch (e) { alert(e.message); } }
-  async function toggleProduct(pid, active) { try { await LFAPI.admin.toggleProduct(pid, active); await loadOverview(); } catch (e) { alert(e.message); } }
+  async function toggleUser(uid, active) { try { await LFAPI.admin.toggleUser(uid, active); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Update Failed'); } }
+  async function deleteUser(uid) {
+    const ok = await LFModal.confirm('Delete this user account permanently?', { title: 'Delete User', confirmText: 'Delete', danger: true });
+    if (!ok) return;
+    try { await LFAPI.admin.deleteUser(uid); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Delete Failed'); }
+  }
+  async function toggleProduct(pid, active) { try { await LFAPI.admin.toggleProduct(pid, active); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Update Failed'); } }
   async function deleteProduct(pid) {
-    if (!confirm('Delete this product?')) return;
+    const ok = await LFModal.confirm('Delete this product from the platform?', { title: 'Delete Product', confirmText: 'Delete', danger: true });
+    if (!ok) return;
     try {
       const res = await LFAPI.admin.deleteProduct(pid);
-      if (res.archived && res.message) alert(res.message);
+      if (res.archived && res.message) await LFModal.alert(res.message, 'Product Archived', 'info');
       await loadOverview();
-    } catch (e) { alert(e.message); }
+    } catch (e) { await LFModal.error(e.message, 'Delete Failed'); }
   }
   async function assignRider(sel, orderId) {
     const rid = Number(sel.value);
     if (!rid) return;
-    try { await LFAPI.admin.assignRider(orderId, rid); await loadOverview(); } catch (e) { alert(e.message); await loadOverview(); }
+    try { await LFAPI.admin.assignRider(orderId, rid); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Dispatch Failed'); await loadOverview(); }
   }
   async function dispatchToRider(sel, riderId) {
     const oid = Number(sel.value);
     if (!oid) return;
-    try { await LFAPI.admin.assignRider(oid, riderId); await loadOverview(); } catch (e) { alert(e.message); }
+    try { await LFAPI.admin.assignRider(oid, riderId); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Dispatch Failed'); }
   }
   async function adminUpdateOrder(sel, orderId) {
-    try { await LFAPI.admin.updateOrderStatus(orderId, sel.value); await loadOverview(); } catch (e) { alert(e.message); await loadOverview(); }
+    try { await LFAPI.admin.updateOrderStatus(orderId, sel.value); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Update Failed'); await loadOverview(); }
   }
   async function addCategory() {
-    const name = prompt('New category name:');
+    const name = await LFModal.prompt('Enter the new product category name:', '', { title: 'Add Category', placeholder: 'e.g. Woven Crafts', confirmText: 'Create Category' });
     if (!name || !name.trim()) return;
-    try { await LFAPI.admin.createCategory(name.trim()); await loadOverview(); } catch (e) { alert(e.message); }
+    try { await LFAPI.admin.createCategory(name.trim()); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Create Failed'); }
   }
-  async function deleteCategory(cid) { if (!confirm('Delete this category?')) return; try { await LFAPI.admin.deleteCategory(cid); await loadOverview(); } catch (e) { alert(e.message); } }
+  async function deleteCategory(cid) {
+    const ok = await LFModal.confirm('Delete this category?', { title: 'Delete Category', confirmText: 'Delete', danger: true });
+    if (!ok) return;
+    try { await LFAPI.admin.deleteCategory(cid); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Delete Failed'); }
+  }
   async function addMuni() {
-    const name = prompt('New municipality name:');
+    const name = await LFModal.prompt('Enter the municipality name:', '', { title: 'Add Municipality', placeholder: 'e.g. Victoria', confirmText: 'Next' });
     if (!name || !name.trim()) return;
-    const sig = prompt('Signature product (optional):') || '';
-    try { await LFAPI.admin.createMunicipality({ name: name.trim(), signature_product: sig.trim() }); await loadOverview(); } catch (e) { alert(e.message); }
+    const sig = await LFModal.prompt('Signature product for ' + name.trim() + ' (optional):', '', { title: 'Signature Product', placeholder: 'e.g. Duck Products / Itlog na Maalat', confirmText: 'Create' });
+    if (sig === null) return;
+    try { await LFAPI.admin.createMunicipality({ name: name.trim(), signature_product: sig.trim() }); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Create Failed'); }
   }
 
   // ----- Municipality CMS Modal (Upload-only, no URL paste) -----
@@ -329,7 +339,7 @@ var LFAdmin = window.LFAdmin || (() => {
       });
       closeMuniCMS();
       await loadOverview();
-    } catch (e) { alert(e.message || 'Failed to save municipality.'); }
+    } catch (e) { await LFModal.error(e.message || 'Failed to save municipality.', 'Save Failed'); }
   }
 
   // ----- Vouchers Modal -----
@@ -363,11 +373,15 @@ var LFAdmin = window.LFAdmin || (() => {
       });
       closeVoucherModal();
       await loadOverview();
-    } catch (e) { alert(e.message || 'Failed to create voucher.'); }
+    } catch (e) { await LFModal.error(e.message || 'Failed to create voucher.', 'Create Failed'); }
   }
 
-  async function toggleVoucher(vid, active) { try { await LFAPI.admin.toggleVoucher(vid, active); await loadOverview(); } catch (e) { alert(e.message); } }
-  async function deleteVoucher(vid) { if (!confirm('Delete this promo voucher?')) return; try { await LFAPI.admin.deleteVoucher(vid); await loadOverview(); } catch (e) { alert(e.message); } }
+  async function toggleVoucher(vid, active) { try { await LFAPI.admin.toggleVoucher(vid, active); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Update Failed'); } }
+  async function deleteVoucher(vid) {
+    const ok = await LFModal.confirm('Delete this promo voucher?', { title: 'Delete Voucher', confirmText: 'Delete', danger: true });
+    if (!ok) return;
+    try { await LFAPI.admin.deleteVoucher(vid); await loadOverview(); } catch (e) { await LFModal.error(e.message, 'Delete Failed'); }
+  }
 
   // ----- Waybill Print -----
   function printWaybill(oid) {
@@ -451,6 +465,24 @@ var LFAdmin = window.LFAdmin || (() => {
     if (!user) return;
     currentAdminId = Number(user.id);
     setTxt('adminUserLabel', `${user.name} · Admin`);
+
+    // Mount sleek Dark Mode toggle pill in Admin topbar
+    const topRight = document.querySelector('.admin-topbar__right');
+    if (topRight && window.LFTheme && !topRight.querySelector('.admin-theme-btn')) {
+      const tBtn = document.createElement('button');
+      tBtn.type = 'button';
+      tBtn.className = 'admin-user-pill admin-theme-btn';
+      tBtn.style.cursor = 'pointer';
+      const syncBtn = () => {
+        const dark = LFTheme.isDark();
+        tBtn.innerHTML = `${window.LFIcons ? LFIcons.svg(dark ? 'sun' : 'moon', 15) : ''}<span>${dark ? 'Light' : 'Dark'}</span>`;
+      };
+      syncBtn();
+      tBtn.addEventListener('click', () => { LFTheme.toggle(); syncBtn(); });
+      window.addEventListener('lf-theme-change', syncBtn);
+      topRight.insertBefore(tBtn, topRight.firstChild);
+    }
+
     await loadOverview();
   }
 

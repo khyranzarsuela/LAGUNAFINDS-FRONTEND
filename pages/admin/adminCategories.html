@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,62 +9,76 @@
   <link rel="stylesheet" href="../../styles/features.css?v=2" />
   <link rel="stylesheet" href="../../styles/admin-styles/adminDashboard.css?v=3" />
 </head>
+
 <body>
-
-<div class="admin-layout">
-  <aside class="admin-sidebar">
-    <div class="admin-logo">
-      <a href="adminDashboard.html" style="color:inherit;text-decoration:none;">LagunaFinds</a>
-      <span>Admin Panel</span>
-    </div>
-    <nav class="admin-nav">
-      <div class="admin-nav__section">Overview</div>
-      <a href="adminDashboard.html"><i data-icon="bar-chart" data-size="17"></i> Dashboard</a>
-      <div class="admin-nav__section">Management</div>
-      <a href="adminUsersSellers.html"><i data-icon="users" data-size="17"></i> Users &amp; Sellers <span class="admin-nav__badge" id="navPendingBadge" style="display:none;">0</span></a>
-      <a href="adminCategories.html" class="active"><i data-icon="folder" data-size="17"></i> Categories</a>
-      <a href="adminMunicipalities.html"><i data-icon="map-pin" data-size="17"></i> Municipalities</a>
-      <a href="adminHistory.html"><i data-icon="book-open" data-size="17"></i> History &amp; Landmarks</a>
-      <a href="adminVouchers.html"><i data-icon="ticket" data-size="17"></i> Vouchers & Promos</a>
-      <a href="adminRiders.html"><i data-icon="bike" data-size="17"></i> Riders</a>
-    </nav>
-    <div class="admin-logout">
-      <button onclick="LFAPI.logout()"><i data-icon="log-out" data-size="16"></i> Sign Out</button>
-    </div>
-  </aside>
-
-  <main class="admin-main">
-    <div class="admin-topbar">
-      <div>
-        <h1>Product Categories</h1>
-        <div id="todayDate" style="font-size:0.82rem;color:var(--color-muted);"></div>
+  <!-- navigation -->
+  <div class="admin-layout">
+    <aside class="admin-sidebar">
+      <div class="admin-logo">
+        <a href="adminDashboard.html" style="color:inherit;text-decoration:none;">LagunaFinds</a>
+        <span>Admin Panel</span>
       </div>
-      <div class="admin-topbar__right">
-        <div class="admin-user"><i data-icon="user" data-size="15"></i> <span id="adminUserLabel">Admin · LagunaFinds</span></div>
+      <nav class="admin-nav">
+        <div class="admin-nav__section">Overview</div>
+        <a href="adminDashboard.html"><i data-icon="bar-chart" data-size="17"></i> Dashboard</a>
+        <div class="admin-nav__section">Management</div>
+        <a href="adminUsersSellers.html"><i data-icon="users" data-size="17"></i> Users &amp; Sellers <span
+            class="admin-nav__badge" id="navPendingBadge" style="display:none;">0</span></a>
+        <a href="adminCategories.html" class="active"><i data-icon="folder" data-size="17"></i> Categories</a>
+        <a href="adminMunicipalities.html"><i data-icon="map-pin" data-size="17"></i> Municipalities</a>
+        <a href="adminHistory.html"><i data-icon="book-open" data-size="17"></i> History &amp; Landmarks</a>
+        <a href="adminVouchers.html"><i data-icon="ticket" data-size="17"></i> Vouchers & Promos</a>
+        <a href="adminRiders.html"><i data-icon="bike" data-size="17"></i> Riders</a>
+      </nav>
+      <div class="admin-logout">
+        <button onclick="LFAPI.logout()"><i data-icon="log-out" data-size="16"></i> Sign Out</button>
       </div>
-    </div>
+    </aside>
 
-    <div class="admin-section">
-      <div class="admin-section__header">
-        <div class="admin-section__title"><i data-icon="folder" data-size="17"></i> All Categories</div>
-        <button class="btn-primary btn-sm" onclick="LFAdmin.addCategory()">+ Add Category</button>
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div>
+          <h1>Product Categories</h1>
+          <div id="todayDate" style="font-size:0.82rem;color:var(--color-muted);"></div>
+        </div>
+        <div class="admin-topbar__right">
+          <div class="admin-user"><i data-icon="user" data-size="15"></i> <span id="adminUserLabel">Admin ·
+              LagunaFinds</span></div>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table class="data-table">
-          <thead><tr><th>Category</th><th>Active Products</th><th>Actions</th></tr></thead>
-          <tbody id="categoriesBody"><tr><td colspan="3" style="color:var(--color-muted);">Loading…</td></tr></tbody>
-        </table>
-      </div>
-    </div>
-  </main>
-</div>
 
-<script src="../../scripts/icons.js"></script>
-<script src="../../scripts/api.js"></script>
-<script src="../../scripts/nav.js"></script>
-<script src="../../scripts/admin-pages.js"></script>
-<script>
-  document.addEventListener('DOMContentLoaded', () => LFAdmin.init('categories'));
-</script>
+      <div class="admin-section">
+        <div class="admin-section__header">
+          <div class="admin-section__title"><i data-icon="folder" data-size="17"></i> All Categories</div>
+          <button class="btn-primary btn-sm" onclick="LFAdmin.addCategory()">+ Add Category</button>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Active Products</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="categoriesBody">
+              <tr>
+                <td colspan="3" style="color:var(--color-muted);">Loading…</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script src="../../scripts/admin-pages.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => LFAdmin.init('categories'));
+  </script>
 </body>
+
 </html>

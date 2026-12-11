@@ -131,7 +131,7 @@
         const isSel = m.name.toLowerCase() === selectedName.toLowerCase();
         return `
           <button type="button" class="town-tile ${isSel ? 'selected' : ''}" data-town="${LFAPI.esc(m.name)}" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
-            ${m.image_url ? `<img src="${LFAPI.esc(m.image_url)}" alt="${LFAPI.esc(m.name)}" class="town-tile__img" loading="lazy" />` : ''}
+            ${m.image_url ? `<img src="${LFAPI.esc(LFAPI.imgUrl(m.image_url))}" alt="${LFAPI.esc(m.name)}" class="town-tile__img" loading="lazy" />` : ''}
             <span class="town-tile__overlay"></span>
             <span class="town-tile__badge">Selected</span>
             <div class="town-tile__content">
@@ -154,7 +154,7 @@
 
       const hero = document.getElementById('detailHero');
       hero.innerHTML = `
-        ${town.image_url ? `<img src="${LFAPI.esc(town.image_url)}" alt="${LFAPI.esc(town.name)}" />` : ''}
+        ${town.image_url ? `<img src="${LFAPI.esc(LFAPI.imgUrl(town.image_url))}" alt="${LFAPI.esc(town.name)}" />` : ''}
         <span class="town-detail__hero-tag">${LFAPI.esc(classifyTown(town))}</span>`;
 
       document.getElementById('detailName').textContent = `${town.name}, Laguna`;
@@ -191,7 +191,7 @@
           prodWrap.innerHTML = prods.map(p => `
             <a href="product-detail.html?id=${p.id}" class="town-mini-prod">
               ${p.image_url
-                ? `<img src="${LFAPI.esc(p.image_url)}" alt="${LFAPI.esc(p.name)}" class="town-mini-prod__thumb" />`
+                ? `<img src="${LFAPI.esc(LFAPI.imgUrl(p.image_url))}" alt="${LFAPI.esc(p.name)}" class="town-mini-prod__thumb" />`
                 : `<div class="town-mini-prod__thumb" style="background:${p.bg_gradient || 'linear-gradient(135deg,#1a4a5e,#2d6b4a)'};"></div>`}
               <span class="town-mini-prod__name">${LFAPI.esc(p.name)}</span>
               <span class="town-mini-prod__price">${LFAPI.formatPeso(p.price)}</span>

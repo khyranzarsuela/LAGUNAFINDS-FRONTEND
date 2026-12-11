@@ -141,7 +141,7 @@
         return `
           <article class="lf-card shop-card">
             <div class="shop-card__cover" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
-              ${s.cover_image ? `<img src="${LFAPI.esc(s.cover_image)}" alt="${LFAPI.esc(s.shop_name)}" loading="lazy" />` : ''}
+              ${s.cover_image ? `<img src="${LFAPI.esc(LFAPI.imgUrl(s.cover_image))}" alt="${LFAPI.esc(s.shop_name)}" loading="lazy" />` : ''}
               <span class="shop-card__verified">${LFIcons.svg('check', 13)} Verified</span>
             </div>
             <div class="shop-card__body">

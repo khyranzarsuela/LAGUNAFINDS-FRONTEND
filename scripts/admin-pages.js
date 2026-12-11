@@ -219,7 +219,7 @@ var LFAdmin = window.LFAdmin || (() => {
     const list = all.filter(m => !q || m.name.toLowerCase().includes(q) || (m.signature_product || '').toLowerCase().includes(q));
     tbody.innerHTML = list.map(m => `
       <tr>
-        <td>${m.image_url ? `<img src="${LFAPI.esc(m.image_url)}" alt="${LFAPI.esc(m.name)}" style="width:48px;height:34px;object-fit:cover;border-radius:6px;display:block;" />` : '<span style="font-size:0.72rem;color:var(--color-muted);">No photo</span>'}</td>
+        <td>${m.image_url ? `<img src="${LFAPI.esc(LFAPI.imgUrl(m.image_url))}" alt="${LFAPI.esc(m.name)}" style="width:48px;height:34px;object-fit:cover;border-radius:6px;display:block;" />` : '<span style="font-size:0.72rem;color:var(--color-muted);">No photo</span>'}</td>
         <td style="font-weight:600;">${LFAPI.esc(m.name)}</td>
         <td>${LFAPI.esc(m.signature_product || '—')}</td>
         <td>${m.seller_count}</td>
@@ -347,7 +347,7 @@ var LFAdmin = window.LFAdmin || (() => {
     const prev = document.getElementById('cmsPreview');
     if (!prev) return;
     prev.style.background = cmsImageUrl
-      ? `url('${cmsImageUrl}') center/cover no-repeat`
+      ? LFAPI.imgBg(cmsImageUrl, 'linear-gradient(135deg,#1a4a5e,#2d6b4a)')
       : 'linear-gradient(135deg,#1a4a5e,#2d6b4a)';
     setTxt('cmsPrevName', name || '');
     setTxt('cmsPrevSig', sig || '');
@@ -450,7 +450,7 @@ var LFAdmin = window.LFAdmin || (() => {
     if (lBody) {
       lBody.innerHTML = lms.length
         ? lms.map(l => {
-            const imgSrc = l.image_url ? (l.image_url.startsWith('http') || l.image_url.startsWith('/') ? l.image_url : '../../' + l.image_url) : '';
+            const imgSrc = l.image_url ? LFAPI.imgUrl(l.image_url) : '';
             const thumb = imgSrc
               ? `<img src="${LFAPI.esc(imgSrc)}" alt="${LFAPI.esc(l.name)}" style="width:52px;height:36px;object-fit:cover;border-radius:6px;" />`
               : '<div style="width:52px;height:36px;border-radius:6px;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>';

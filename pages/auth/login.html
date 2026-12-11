@@ -144,7 +144,7 @@
 
     slidesWrap.innerHTML = slides.map((s, idx) => `
       <div class="auth-slide ${idx === currentSlide ? 'is-active' : ''}">
-        <img src="${encodeURI(s.image)}" alt="${LFAPI.esc(s.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />
+        <img src="${LFAPI.esc(LFAPI.imgUrl(s.image))}" alt="${LFAPI.esc(s.title)}" loading="${idx === 0 ? 'eager' : 'lazy'}" />
       </div>`).join('');
 
     dotsWrap.innerHTML = slides.map((_, idx) => `

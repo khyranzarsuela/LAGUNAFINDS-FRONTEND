@@ -120,7 +120,7 @@
         <div class="products-grid">
           ${list.map(i => `
             <div class="product-card" data-id="${i.product_id}">
-              <div class="product-card__img-wrap" style="background:${i.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)'};cursor:pointer;" onclick="location.href='../product-detail.html?id=${i.product_id}'"></div>
+              <div class="product-card__img-wrap" style="background:${i.image_url ? LFAPI.imgBg(i.image_url) : (i.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};cursor:pointer;" onclick="location.href='../product-detail.html?id=${i.product_id}'"></div>
               <div class="product-card__meta">
                 <span class="product-card__municipality">${LFAPI.esc(i.town || 'Laguna')}</span>
                 <span class="product-card__name" style="cursor:pointer;" onclick="location.href='../product-detail.html?id=${i.product_id}'">${LFAPI.esc(i.name)}</span>
@@ -145,7 +145,7 @@
             name: item.name,
             town: item.town || 'Laguna',
             price: Number(item.price || 0),
-            img: item.img || '',
+            img: item.image_url ? LFAPI.imgBg(item.image_url) : (item.img || ''),
             qty: 1
           });
         }

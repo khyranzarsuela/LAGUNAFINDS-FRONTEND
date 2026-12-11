@@ -75,7 +75,8 @@
       cart.forEach(item => {
         const div = document.createElement('div');
         div.className = 'cart-item';
-        const bgStyle = item.img ? `background:${item.img};` : 'background:linear-gradient(135deg,#c8a87a,#e8d5b0);';
+        const bgVal = item.image_url ? LFAPI.imgBg(item.image_url) : (item.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)');
+        const bgStyle = `background:${bgVal};`;
         div.innerHTML = `
           <div class="cart-item__img"><div class="cart-item__img-box" style="${bgStyle}"></div></div>
           <div>

@@ -194,7 +194,7 @@
     function handleAddToCart() {
       if (!currentProduct || currentProduct.stock <= 0) return;
       const qty = parseInt(document.getElementById('qtyInput').value, 10) || 1;
-      const img = currentProduct.image_url ? `url('${currentProduct.image_url}') center/cover no-repeat` : currentProduct.bg_gradient;
+      const img = LFAPI.imgBg(currentProduct.image_url, currentProduct.bg_gradient || '');
       addToCart({ id: currentProduct.id, product_id: currentProduct.id, name: currentProduct.name, town: currentProduct.municipality_name, price: currentProduct.price, img, qty });
     }
 
@@ -230,8 +230,8 @@
       const main = document.getElementById('galleryMain');
       const thumbs = document.getElementById('galleryThumbs');
       const slides = [];
-      if (p.image_url) slides.push({ type: 'img', value: p.image_url });
-      (p.images || []).forEach(im => { if (im.image_url && im.image_url !== p.image_url) slides.push({ type: 'img', value: im.image_url }); });
+      if (p.image_url) slides.push({ type: 'img', value: LFAPI.imgUrl(p.image_url) });
+      (p.images || []).forEach(im => { if (im.image_url && im.image_url !== p.image_url) slides.push({ type: 'img', value: LFAPI.imgUrl(im.image_url) }); });
       if (!slides.length) slides.push({ type: 'bg', value: p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)' });
 
       const overlays = `

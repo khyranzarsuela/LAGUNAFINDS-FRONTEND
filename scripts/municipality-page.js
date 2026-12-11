@@ -23,9 +23,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   const shopsGrid = document.getElementById('muniShopsGrid');
 
   function resolveImg(url) {
-    if (!url) return '';
-    if (/^(https?:|\/)/.test(url)) return url;
-    return '../' + url;
+    return window.LFAPI && LFAPI.imgUrl ? LFAPI.imgUrl(url) : (url || '');
   }
 
   function classifyLabel(m) {

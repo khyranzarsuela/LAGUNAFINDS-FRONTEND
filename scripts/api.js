@@ -142,6 +142,54 @@ var LFAPI = window.LFAPI || (() => {
     ));
   }
 
+  function encodePathSegments(p) {
+    return String(p || '').split('/').map(seg => {
+      if (!seg || seg === '.' || seg === '..') return seg;
+      try {
+        return encodeURIComponent(decodeURIComponent(seg)).replace(/'/g, '%27');
+      } catch {
+        return encodeURIComponent(seg).replace(/'/g, '%27');
+      }
+    }).join('/');
+  }
+
+  // Resolves any DB/asset image URL cleanly on both XAMPP (/LAGUNAFINDS-FRONTEND/) and Vercel (/)
+  // and safely URL-encodes spaces, &, parentheses, and apostrophes in filenames.
+  function imgUrl(url) {
+    if (!url) return '';
+    let u = String(url).trim();
+    if (!u) return '';
+    if (/^(data:|blob:)/i.test(u)) return u;
+
+    // External http(s) URL
+    if (/^https?:\/\//i.test(u)) {
+      try {
+        const parsed = new URL(u);
+        parsed.pathname = encodePathSegments(parsed.pathname);
+        return parsed.toString();
+      } catch {
+        return u;
+      }
+    }
+
+    // Backend uploads path (proxied by vercel.json in production & served by XAMPP locally)
+    if (/^\/?(LAGUNAFINDS-BACKEND\/)?uploads\//i.test(u) || /^\/LAGUNAFINDS-BACKEND\//i.test(u)) {
+      const normalized = u.startsWith('/') ? u : '/' + u;
+      return encodePathSegments(normalized);
+    }
+
+    // Frontend asset / picture path: strip XAMPP prefix or relative ../ so it works from any page depth
+    u = u.replace(/^\/?LAGUNAFINDS-FRONTEND\//i, '');
+    u = u.replace(/^(\.\.\/)+/, '').replace(/^\.\//, '').replace(/^\/+/, '');
+    return rootUrl() + encodePathSegments(u);
+  }
+
+  function imgBg(url, fallback = 'linear-gradient(135deg,#c8a87a,#e8d5b0)') {
+    const resolved = imgUrl(url);
+    if (!resolved) return fallback;
+    return `url('${resolved}') center/cover no-repeat`;
+  }
+
   function syncSessionUser(user) {
     if (user && user.id) {
       const aRole = activeRole(user);
@@ -292,6 +340,8 @@ var LFAPI = window.LFAPI || (() => {
     switchAccount,
     formatPeso,
     esc,
+    imgUrl,
+    imgBg,
     syncSessionUser,
     requireAuth,
     logout,

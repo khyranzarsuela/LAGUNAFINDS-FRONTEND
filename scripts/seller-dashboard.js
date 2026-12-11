@@ -2,6 +2,7 @@
 (function () {
   let products = [];
   let orders = [];
+  let currentUser = null;
   let municipalities = [];
   let categories = [];
   let editingId = null;
@@ -13,9 +14,7 @@
   const freshOrderIds = new Set();
 
   function resolveImg(url) {
-    if (!url) return '';
-    if (/^(https?:|\/)/.test(url)) return url;
-    return '../../' + url;
+    return window.LFAPI && LFAPI.imgUrl ? LFAPI.imgUrl(url) : (url || '');
   }
 
   function timeAgo(dateStr) {
@@ -434,6 +433,7 @@
   document.addEventListener('DOMContentLoaded', async () => {
     const user = await LFAPI.requireAuth([LFAPI.ROLE.SELLER]);
     if (!user) return;
+    currentUser = user;
 
     document.getElementById('prodImgFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];

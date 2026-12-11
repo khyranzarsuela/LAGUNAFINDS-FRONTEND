@@ -226,7 +226,7 @@ function renderCartSidebar() {
   } else {
     container.innerHTML = cart.map(item => `
       <div class="cart-sidebar__item" data-item-name="${encodeURIComponent(item.name)}">
-        <div class="cart-sidebar__item-img" style="background:${item.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)'}"></div>
+        <div class="cart-sidebar__item-img" style="background:${item.image_url && window.LFAPI ? LFAPI.imgBg(item.image_url) : (item.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')}"></div>
         <div class="cart-sidebar__item-details">
           <div class="cart-sidebar__item-name">${item.name}</div>
           <div class="cart-sidebar__item-town">${item.town || 'Laguna'}</div>

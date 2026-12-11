@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const top3 = landmarks.slice(0, 3);
         storyCollage.innerHTML = top3.map((l, idx) => `
           <a href="pages/history.html" class="story-photo ${idx === 2 ? 'story-photo--wide' : ''}">
-            ${l.image_url ? `<img src="${LFAPI.esc(l.image_url)}" alt="${LFAPI.esc(l.name)}" loading="lazy" />` : '<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>'}
+            ${l.image_url ? `<img src="${LFAPI.esc(LFAPI.imgUrl(l.image_url))}" alt="${LFAPI.esc(l.name)}" loading="lazy" />` : '<div style="width:100%;height:100%;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>'}
             <span>${LFAPI.esc(l.name)}</span>
           </a>`).join('');
       }
@@ -103,7 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       townsGrid.innerHTML = shown.map((m, idx) => `
         <a href="pages/municipality.html?name=${encodeURIComponent(m.name)}" class="home-town-card" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
-          ${m.image_url ? `<img src="${LFAPI.esc(m.image_url)}" alt="${LFAPI.esc(m.name)}" loading="lazy" />` : ''}
+          ${m.image_url ? `<img src="${LFAPI.esc(LFAPI.imgUrl(m.image_url))}" alt="${LFAPI.esc(m.name)}" loading="lazy" />` : ''}
           <span class="home-town-card__overlay"></span>
           <div class="home-town-card__meta">
             <div class="home-town-card__name">${LFAPI.esc(m.name)}</div>
@@ -142,9 +142,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         prodGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--color-muted);padding:28px;">No products available yet.</p>';
       } else {
         prodGrid.innerHTML = products.map(p => {
-          const bgStyle = p.image_url
-            ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
-            : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+          const bgStyle = `background:${LFAPI.imgBg(p.image_url, p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
           return `
             <div class="product-card" data-id="${p.id}" onclick="location.href='pages/product-detail.html?id=${p.id}'">
               <div class="product-card__img-wrap" style="${bgStyle}">
@@ -171,7 +169,7 @@ document.addEventListener('DOMContentLoaded', async () => {
               name: p.name,
               town: p.municipality_name || 'Laguna',
               price: Number(p.price),
-              img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+              img: LFAPI.imgBg(p.image_url, p.bg_gradient || '')
             });
             this.innerHTML = (window.LFIcons ? LFIcons.svg('check', 14) + ' ' : '') + 'Added';
             setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
@@ -196,7 +194,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       } else {
         shopsGrid.innerHTML = shops.map((s, idx) => {
           const coverBg = s.cover_image
-            ? `background:linear-gradient(180deg,rgba(8,22,30,0.14),rgba(8,22,30,0.78)),url('${LFAPI.esc(s.cover_image)}') center/cover no-repeat;`
+            ? `background:linear-gradient(180deg,rgba(8,22,30,0.14),rgba(8,22,30,0.78)),url('${LFAPI.imgUrl(s.cover_image)}') center/cover no-repeat;`
             : `background:linear-gradient(135deg,#1a4a5e,#2d6b4a);`;
           return `
             <a href="pages/sellers/sellerShop.html?id=${s.id}" class="lf-card" style="display:block;text-decoration:none;color:inherit;">

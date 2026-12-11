@@ -125,9 +125,7 @@
           ? orders.map(o => {
               const first = o.items?.[0];
               const idx = STEPS.indexOf(o.status);
-              const thumbBg = first?.image_url
-                ? `url('${LFAPI.esc(first.image_url)}') center/cover no-repeat`
-                : (first?.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)');
+              const thumbBg = LFAPI.imgBg(first?.image_url, first?.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)');
               const pills = STEPS.map((st, sIdx) =>
                 `<span style="font-size:0.72rem;padding:3px 10px;border-radius:999px;margin-right:6px;display:inline-block;margin-bottom:4px;background:${sIdx <= idx ? 'var(--color-secondary)' : '#edf3f6'};color:${sIdx <= idx ? 'var(--color-secondary-text)' : 'var(--color-muted)'};font-weight:700;">${LABELS[sIdx]}</span>`
               ).join('');

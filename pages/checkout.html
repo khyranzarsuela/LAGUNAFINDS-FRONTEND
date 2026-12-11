@@ -126,7 +126,7 @@
       btn.disabled = false;
       wrap.innerHTML = cartItems.map(i => `
         <div class="order-item">
-          <div class="order-item__img" style="background:${i.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)'}"></div>
+          <div class="order-item__img" style="background:${i.image_url ? LFAPI.imgBg(i.image_url) : (i.img || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')}"></div>
           <div><div class="order-item__name">${LFAPI.esc(i.name)}</div><div class="order-item__muni">${LFAPI.esc(i.town || 'Laguna')} · Qty ${i.qty}</div></div>
           <span class="order-item__price">${LFAPI.formatPeso(i.price * i.qty)}</span>
         </div>`).join('');

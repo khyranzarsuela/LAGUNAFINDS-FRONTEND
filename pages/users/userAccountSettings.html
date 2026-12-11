@@ -9,7 +9,7 @@
   <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
   <style>
     .acct-wrap {
-      max-width: 820px;
+      max-width: var(--page-max, 1640px);
       margin: 0 auto;
       padding: 108px 24px 72px;
     }
@@ -304,7 +304,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
-      const user = await LFAPI.requireAuth();
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.USER, LFAPI.ROLE.SELLER, LFAPI.ROLE.RIDER]);
       if (!user) return;
       const backEl = document.getElementById('backDashLink');
       if (backEl) backEl.href = LFAPI.dashboardUrl(user.role_id);

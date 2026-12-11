@@ -3,10 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>My Transactions — LagunaFinds</title>
+  <title>My Orders — LagunaFinds</title>
   <link rel="stylesheet" href="../../styles/global-styles.css" />
-  <link rel="stylesheet" href="../../styles/features.css" />
-  <link rel="stylesheet" href="../../styles/users-styles/userDashboard.css?v=2" />
+  <link rel="stylesheet" href="../../styles/users-styles/orders.css?v=1" />
 </head>
 <body>
 
@@ -18,25 +17,58 @@
     </div>
   </nav>
 
-  <div style="padding:110px 24px 64px;max-width:1000px;margin:0 auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:24px;">
+  <main class="orders-page">
+    <div class="orders-head">
       <div>
-        <h1 style="font-family:var(--font-serif);margin:0;">My Transactions</h1>
-        <p style="color:var(--color-muted);font-size:0.88rem;">Live order history from the LagunaFinds database</p>
+        <h1 class="orders-head__title">My Orders</h1>
+        <p class="orders-head__sub">Track, pay, review, and manage your LagunaFinds orders</p>
       </div>
-      <select id="statusFilter" onchange="renderOrders()" style="padding:8px 12px;border:1.5px solid #c8d8de;border-radius:4px;font-size:0.85rem;">
-        <option value="all">All Statuses</option>
-        <option value="pending">Pending</option>
-        <option value="confirmed">Confirmed</option>
-        <option value="packed">Packed</option>
-        <option value="out_for_delivery">Out for Delivery</option>
-        <option value="delivered">Delivered</option>
-        <option value="cancelled">Cancelled</option>
-      </select>
+      <div class="orders-search">
+        <i data-icon="search" data-size="16"></i>
+        <input type="text" id="orderSearch" placeholder="Search order # or product…" aria-label="Search orders" />
+      </div>
     </div>
 
-    <div id="ordersList"><p style="color:var(--color-muted);">Loading orders…</p></div>
-  </div>
+    <!-- Chrome / Google-Tab Order Workspace -->
+    <section class="orders-shell" aria-label="Order categories">
+      <div class="chrome-tabs" id="orderTabs" role="tablist">
+        <button type="button" class="chrome-tab active" role="tab" aria-selected="true" data-tab="all">
+          <i data-icon="shopping-bag" data-size="15"></i>
+          <span>All</span>
+          <span class="chrome-tab__count" id="cnt-all">0</span>
+        </button>
+        <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="to_pay">
+          <i data-icon="credit-card" data-size="15"></i>
+          <span>To pay</span>
+          <span class="chrome-tab__count" id="cnt-to_pay">0</span>
+        </button>
+        <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="to_ship">
+          <i data-icon="package" data-size="15"></i>
+          <span>To ship</span>
+          <span class="chrome-tab__count" id="cnt-to_ship">0</span>
+        </button>
+        <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="to_receive">
+          <i data-icon="truck" data-size="15"></i>
+          <span>To receive</span>
+          <span class="chrome-tab__count" id="cnt-to_receive">0</span>
+        </button>
+        <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="to_review">
+          <i data-icon="star-filled" data-size="15"></i>
+          <span>To review</span>
+          <span class="chrome-tab__count" id="cnt-to_review">0</span>
+        </button>
+        <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="returns">
+          <i data-icon="rotate-ccw" data-size="15"></i>
+          <span>Returns</span>
+          <span class="chrome-tab__count" id="cnt-returns">0</span>
+        </button>
+      </div>
+
+      <div class="orders-panel" id="ordersPanel" role="tabpanel">
+        <div class="orders-empty"><p>Loading your orders…</p></div>
+      </div>
+    </section>
+  </main>
 
   <script src="../../scripts/icons.js"></script>
   <script src="../../scripts/api.js"></script>
@@ -44,53 +76,253 @@
   <script src="../../scripts/nav.js"></script>
   <script>
     const STEPS = ['pending', 'confirmed', 'packed', 'out_for_delivery', 'delivered'];
-    const LABELS = { pending: 'Pending', confirmed: 'Confirmed', packed: 'Packed', out_for_delivery: 'Out for Delivery', delivered: 'Delivered', cancelled: 'Cancelled' };
+    const STEP_LABELS = {
+      pending: 'Pending',
+      confirmed: 'Confirmed',
+      packed: 'Packed',
+      out_for_delivery: 'Out for Delivery',
+      delivered: 'Delivered',
+      cancelled: 'Cancelled'
+    };
+
     let allOrders = [];
+    let activeTab = 'all';
+    const expandedIds = new Set();
+    let lastOrderSnap = '';
+
+    function resolveImg(url) {
+      if (!url) return '';
+      if (/^(https?:|\/)/.test(url)) return url;
+      return '../../' + url;
+    }
+
+    function getOrderBucket(o) {
+      if (o.status === 'cancelled') return 'returns';
+      if (o.status === 'delivered') return 'to_review';
+      if (o.status === 'out_for_delivery') return 'to_receive';
+      if (o.status === 'pending' && String(o.payment_method || '').toLowerCase() === 'gcash' && !String(o.payment_receipt || '').trim()) {
+        return 'to_pay';
+      }
+      return 'to_ship';
+    }
+
+    function updateTabCounts() {
+      const counts = { all: allOrders.length, to_pay: 0, to_ship: 0, to_receive: 0, to_review: 0, returns: 0 };
+      allOrders.forEach(o => {
+        const b = getOrderBucket(o);
+        if (counts[b] !== undefined) counts[b]++;
+      });
+      Object.keys(counts).forEach(k => {
+        const el = document.getElementById(`cnt-${k}`);
+        if (el) el.textContent = counts[k];
+      });
+    }
+
+    function getPillAndAction(o, bucket) {
+      const items = o.items || [];
+      const unreviewedItem = items.find(it => Number(it.has_reviewed) !== 1);
+      const allReviewed = items.length > 0 && !unreviewedItem;
+
+      if (bucket === 'to_pay') {
+        return {
+          pillClass: 'order-pill--to_pay',
+          pillLabel: 'To pay',
+          actionHtml: `<button type="button" class="order-action-btn order-action-btn--primary" onclick="event.stopPropagation(); payNow(${o.id}, '${LFAPI.esc(o.order_number)}')">Pay now</button>`
+        };
+      }
+      if (bucket === 'to_ship') {
+        return {
+          pillClass: 'order-pill--to_ship',
+          pillLabel: 'To ship',
+          actionHtml: `<button type="button" class="order-action-btn" onclick="event.stopPropagation(); toggleExpand(${o.id})">Track order</button>`
+        };
+      }
+      if (bucket === 'to_receive') {
+        return {
+          pillClass: 'order-pill--to_receive',
+          pillLabel: 'To receive',
+          actionHtml: `<button type="button" class="order-action-btn" onclick="event.stopPropagation(); toggleExpand(${o.id})">Track package</button>`
+        };
+      }
+      if (bucket === 'to_review') {
+        const targetId = (unreviewedItem || items[0])?.product_id;
+        return {
+          pillClass: allReviewed ? 'order-pill--reviewed' : 'order-pill--to_review',
+          pillLabel: allReviewed ? 'Reviewed' : 'To review',
+          actionHtml: targetId
+            ? `<a href="../product-detail.html?id=${targetId}#reviews" class="order-action-btn" onclick="event.stopPropagation();">${allReviewed ? 'View review' : 'Write review'}</a>`
+            : `<button type="button" class="order-action-btn" onclick="event.stopPropagation(); toggleExpand(${o.id})">View order</button>`
+        };
+      }
+      return {
+        pillClass: 'order-pill--returns',
+        pillLabel: 'Returned',
+        actionHtml: `<button type="button" class="order-action-btn" onclick="event.stopPropagation(); toggleExpand(${o.id})">View refund</button>`
+      };
+    }
 
     function renderOrders() {
-      const f = document.getElementById('statusFilter').value;
-      const list = f === 'all' ? allOrders : allOrders.filter(o => o.status === f);
-      const wrap = document.getElementById('ordersList');
-      if (!list.length) {
-        wrap.innerHTML = '<div style="text-align:center;padding:48px;background:#fff;border-radius:8px;border:1px solid #e4ecee;"><p style="color:var(--color-muted);margin-bottom:14px;">No orders found.</p><a href="../catalog.html" style="color:var(--color-primary);font-weight:600;">Browse Products →</a></div>';
+      updateTabCounts();
+      const q = (document.getElementById('orderSearch')?.value || '').trim().toLowerCase();
+
+      const filtered = allOrders.filter(o => {
+        if (activeTab !== 'all' && getOrderBucket(o) !== activeTab) return false;
+        if (q) {
+          const itemNames = (o.items || []).map(it => it.name || '').join(' ');
+          const hay = `${o.order_number || ''} ${itemNames} ${o.status || ''}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const panel = document.getElementById('ordersPanel');
+      // Retrigger gentle panel fade on tab switch
+      panel.style.animation = 'none';
+      panel.offsetHeight;
+      panel.style.animation = '';
+
+      if (!filtered.length) {
+        const emptyLabels = {
+          all: 'No orders yet',
+          to_pay: 'No unpaid orders',
+          to_ship: 'No orders waiting to ship',
+          to_receive: 'No orders on the way',
+          to_review: 'No delivered orders to review',
+          returns: 'No cancelled or returned orders'
+        };
+        panel.innerHTML = `
+          <div class="orders-empty">
+            <div class="orders-empty__icon">${LFIcons.svg('shopping-bag', 26)}</div>
+            <h3>${emptyLabels[activeTab] || 'No orders found'}</h3>
+            <p>${q ? 'Try a different product name or order number.' : 'Explore authentic crafts and delicacies from Laguna makers.'}</p>
+            <a href="../catalog.html" class="btn-secondary" style="display:inline-flex;align-items:center;gap:6px;padding:10px 22px;border-radius:10px;text-decoration:none;font-size:0.84rem;">
+              Browse Laguna Products →
+            </a>
+          </div>`;
         return;
       }
-      wrap.innerHTML = list.map(o => {
-        const idx = STEPS.indexOf(o.status);
-        const itemsHtml = (o.items || []).map(it => `
-          <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid #f1f5f6;font-size:0.88rem;">
-            <div><a href="../product-detail.html?id=${it.product_id}" style="font-weight:600;color:var(--color-text);text-decoration:none;">${LFAPI.esc(it.name)}</a> <span style="color:var(--color-muted);">(${LFAPI.esc(it.municipality_name)}) × ${it.quantity}</span></div>
-            <div style="display:flex;align-items:center;gap:14px;">
-              <span>${LFAPI.formatPeso(Number(it.unit_price) * Number(it.quantity))}</span>
-              ${o.status === 'delivered' ? `<a href="../product-detail.html?id=${it.product_id}" style="font-size:0.76rem;color:var(--color-secondary-dark);font-weight:700;display:inline-flex;align-items:center;gap:4px;">${LFIcons.svg('star-filled', 13, 'lf-star--on')} Review</a>` : ''}
-            </div>
-          </div>`).join('');
-        const stepper = o.status !== 'cancelled'
-          ? `<div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap;">${STEPS.map((st, sIdx) =>
-              `<span style="font-size:0.72rem;padding:3px 10px;border-radius:999px;background:${sIdx <= idx ? 'var(--color-secondary)' : '#eef3f5'};color:${sIdx <= idx ? 'var(--color-secondary-text)' : 'var(--color-muted)'};font-weight:700;">${LABELS[st]}</span>`
-            ).join('')}</div>`
-          : '';
-        const canCancel = (o.status === 'pending' || o.status === 'confirmed');
-        const statusColor = o.status === 'cancelled'
-          ? 'background:#fdecea;color:#b91c1c;'
-          : 'background:#eaf3f7;color:var(--color-primary);';
+
+      panel.innerHTML = filtered.map(o => {
+        const bucket = getOrderBucket(o);
+        const items = o.items || [];
+        const first = items[0] || {};
+        const extraCount = Math.max(0, items.length - 1);
+        const title = first.name || `Order #${o.order_number}`;
+        const thumbUrl = resolveImg(first.image_url);
+        const thumbHtml = thumbUrl
+          ? `<img src="${LFAPI.esc(thumbUrl)}" alt="${LFAPI.esc(title)}" loading="lazy" />`
+          : LFIcons.svg('shopping-bag', 22);
+
+        const { pillClass, pillLabel, actionHtml } = getPillAndAction(o, bucket);
+        const isExpanded = expandedIds.has(Number(o.id));
+        const stepIdx = STEPS.indexOf(o.status);
+        const canCancel = o.status === 'pending' || o.status === 'confirmed';
+
+        const stepperHtml = o.status !== 'cancelled'
+          ? `<div class="order-stepper">${STEPS.map((st, idx) => {
+              const cls = idx < stepIdx ? 'done' : (idx === stepIdx ? 'current' : '');
+              return `<span class="order-step ${cls}">${idx <= stepIdx ? LFIcons.svg('check', 12) : ''} ${STEP_LABELS[st]}</span>`;
+            }).join('')}</div>`
+          : `<div style="padding:10px 14px;border-radius:10px;background:rgba(220,38,38,0.08);color:#b91c1c;font-size:0.82rem;font-weight:600;margin-bottom:14px;">
+              ${LFIcons.svg('rotate-ccw', 14)} This order was cancelled and product stock was automatically returned.
+             </div>`;
+
+        const linesHtml = items.map(it => {
+          const itImg = resolveImg(it.image_url);
+          const reviewed = Number(it.has_reviewed) === 1;
+          return `
+            <div class="order-line">
+              <div class="order-line__left">
+                ${itImg
+                  ? `<img src="${LFAPI.esc(itImg)}" alt="${LFAPI.esc(it.name)}" class="order-line__thumb" />`
+                  : `<div class="order-line__thumb" style="background:${LFAPI.esc(it.bg_gradient || 'linear-gradient(135deg,#1a4a5e,#2d6b4a)')};"></div>`}
+                <div style="min-width:0;">
+                  <a href="../product-detail.html?id=${it.product_id}" class="order-line__name">${LFAPI.esc(it.name)}</a>
+                  <div class="order-line__sub">${LFAPI.esc(it.municipality_name || 'Laguna')} · Qty ${it.quantity} × ${LFAPI.formatPeso(it.unit_price)}</div>
+                </div>
+              </div>
+              <div class="order-line__right">
+                <span>${LFAPI.formatPeso(Number(it.unit_price) * Number(it.quantity))}</span>
+                ${o.status === 'delivered' ? `
+                  <a href="../product-detail.html?id=${it.product_id}#reviews" class="order-action-btn" style="padding:5px 11px;font-size:0.74rem;">
+                    ${LFIcons.svg(reviewed ? 'check-circle' : 'star-filled', 13)} ${reviewed ? 'Reviewed' : 'Review'}
+                  </a>` : ''}
+              </div>
+            </div>`;
+        }).join('');
+
         return `
-          <div class="lf-card" style="padding:22px;margin-bottom:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-              <div><strong>Order #${LFAPI.esc(o.order_number)}</strong> <span style="margin-left:10px;font-size:0.8rem;color:var(--color-muted);">${LFAPI.esc(o.placed_at)}</span></div>
-              <div style="display:flex;align-items:center;gap:10px;">
-                <span style="padding:4px 12px;border-radius:999px;${statusColor}font-size:0.78rem;font-weight:700;">${LFAPI.esc(LABELS[o.status] || o.status)}</span>
-                ${canCancel ? `<button type="button" onclick="cancelOrder(${o.id}, '${LFAPI.esc(o.order_number)}')" style="padding:5px 12px;border-radius:8px;border:1.5px solid #f2c6c2;background:#fff;color:#b91c1c;font-size:0.76rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:5px;">${LFIcons.svg('x-circle', 14)} Cancel Order</button>` : ''}
+          <div class="order-row ${isExpanded ? 'expanded' : ''}" data-order-id="${o.id}">
+            <div class="order-row__main" onclick="toggleExpand(${o.id})">
+              <div class="order-row__left">
+                <div class="order-row__thumb">${thumbHtml}</div>
+                <div class="order-row__info">
+                  <div class="order-row__title-wrap">
+                    <span class="order-row__title">${LFAPI.esc(title)}</span>
+                    ${extraCount > 0 ? `<span class="order-row__more">+${extraCount} more</span>` : ''}
+                  </div>
+                  <div class="order-row__meta">
+                    <span>#${LFAPI.esc(o.order_number)}</span>
+                    <span>·</span>
+                    <span class="order-row__price">${LFAPI.formatPeso(o.total)}</span>
+                    ${o.placed_at ? `<span>·</span><span>${LFAPI.esc(String(o.placed_at).slice(0, 10))}</span>` : ''}
+                  </div>
+                </div>
+              </div>
+              <div class="order-row__right">
+                <span class="order-pill ${pillClass}">${pillLabel}</span>
+                ${actionHtml}
               </div>
             </div>
-            ${itemsHtml}
-            ${stepper}
-            <div style="margin-top:14px;padding-top:12px;border-top:1px solid #e4ecee;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:0.84rem;">
-              <span style="color:var(--color-muted);">${LFAPI.esc(o.fulfillment.toUpperCase())} · ${LFAPI.esc((o.payment_method || 'cod').toUpperCase())}${o.rider_name ? ' · Rider: ' + LFAPI.esc(o.rider_name) : ''}</span>
-              <strong style="font-size:1rem;color:var(--color-primary);">Total: ${LFAPI.formatPeso(o.total)}</strong>
+
+            <div class="order-row__details">
+              ${stepperHtml}
+              <div class="order-items-list">${linesHtml}</div>
+              <div class="order-details-foot">
+                <div class="order-details-foot__meta">
+                  <span>${LFIcons.svg('truck', 14)} ${LFAPI.esc(String(o.fulfillment || 'rider').toUpperCase())}</span>
+                  <span>${LFIcons.svg('credit-card', 14)} ${LFAPI.esc(String(o.payment_method || 'cod').toUpperCase())}${o.payment_receipt ? ' (' + LFAPI.esc(o.payment_receipt) + ')' : ''}</span>
+                  ${o.rider_name ? `<span>${LFIcons.svg('bike', 14)} Rider: ${LFAPI.esc(o.rider_name)}</span>` : ''}
+                  ${o.delivery_address ? `<span>${LFIcons.svg('map-pin', 14)} ${LFAPI.esc(o.delivery_address)}</span>` : ''}
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                  ${canCancel ? `
+                    <button type="button" class="order-action-btn order-action-btn--danger" onclick="cancelOrder(${o.id}, '${LFAPI.esc(o.order_number)}')">
+                      ${LFIcons.svg('x-circle', 14)} Cancel Order
+                    </button>` : ''}
+                </div>
+              </div>
             </div>
           </div>`;
       }).join('');
+    }
+
+    function toggleExpand(orderId) {
+      const id = Number(orderId);
+      if (expandedIds.has(id)) expandedIds.delete(id);
+      else expandedIds.add(id);
+      const row = document.querySelector(`.order-row[data-order-id="${id}"]`);
+      if (row) row.classList.toggle('expanded', expandedIds.has(id));
+    }
+
+    async function payNow(orderId, orderNumber) {
+      const ref = await LFModal.prompt(
+        `Enter your GCash reference number for Order #${orderNumber} to confirm payment:`,
+        { title: 'Submit GCash Payment', placeholder: 'e.g. GCASH-9028374123', confirmText: 'Submit Payment' }
+      );
+      if (ref === null) return;
+      const trimmed = String(ref).trim();
+      if (!trimmed) {
+        await LFModal.warning('Please enter a valid GCash reference number.', 'Reference Required');
+        return;
+      }
+      try {
+        const res = await LFAPI.orders.submitPayment(orderId, trimmed);
+        await LFModal.success(res.message || 'Payment submitted! Your order is now under To ship.', 'Payment Confirmed');
+        await loadOrders(true);
+      } catch (err) {
+        await LFModal.error(err.message || 'Could not submit payment proof.', 'Payment Failed');
+      }
     }
 
     async function cancelOrder(orderId, orderNumber) {
@@ -102,26 +334,66 @@
       try {
         const res = await LFAPI.orders.cancel(orderId);
         await LFModal.success(res.message || `Order #${orderNumber} has been cancelled.`, 'Order Cancelled');
-        await loadOrders();
+        await loadOrders(true);
       } catch (err) {
         await LFModal.error(err.message || 'Could not cancel order.', 'Cancellation Failed');
       }
     }
 
-    async function loadOrders() {
+    async function loadOrders(forceRender = false) {
       try {
         const res = await LFAPI.orders.list();
-        allOrders = res.orders || [];
+        const next = res.orders || [];
+        const snap = JSON.stringify(next.map(o => [
+          o.id, o.status, o.payment_receipt || '', o.rider_id || 0, o.delivery_status || '',
+          (o.items || []).map(it => it.has_reviewed)
+        ]));
+        if (!forceRender && snap === lastOrderSnap) return;
+        lastOrderSnap = snap;
+        allOrders = next;
         renderOrders();
       } catch (err) {
-        document.getElementById('ordersList').innerHTML = `<p style="color:#a62626;">${LFAPI.esc(err.message)}</p>`;
+        if (forceRender) {
+          document.getElementById('ordersPanel').innerHTML = `<div class="orders-empty" style="color:#b91c1c;">${LFAPI.esc(err.message)}</div>`;
+        }
       }
     }
+
+    document.querySelectorAll('#orderTabs .chrome-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#orderTabs .chrome-tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        activeTab = tab.dataset.tab;
+        renderOrders();
+      });
+    });
+
+    document.getElementById('orderSearch').addEventListener('input', () => renderOrders());
 
     document.addEventListener('DOMContentLoaded', async () => {
       const user = await LFAPI.requireAuth([LFAPI.ROLE.USER]);
       if (!user) return;
-      await loadOrders();
+      const tabParam = new URLSearchParams(location.search).get('tab');
+      if (tabParam && document.querySelector(`#orderTabs .chrome-tab[data-tab="${tabParam}"]`)) {
+        activeTab = tabParam;
+        document.querySelectorAll('#orderTabs .chrome-tab').forEach(t => {
+          const isMatch = t.dataset.tab === activeTab;
+          t.classList.toggle('active', isMatch);
+          t.setAttribute('aria-selected', String(isMatch));
+        });
+      }
+      await loadOrders(true);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
+      }, 4000);
+      window.addEventListener('focus', () => loadOrders(false).catch(() => {}));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
+      });
     });
   </script>
 </body>

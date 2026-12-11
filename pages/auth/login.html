@@ -73,17 +73,6 @@
 
         <div class="auth-divider">or</div>
         <div class="auth-switch">Don't have an account? <a href="register.html">Create one</a></div>
-
-        <div class="demo-box">
-          <div class="demo-box__title">Demo Accounts (click to fill · pass: demo1234)</div>
-          <div class="demo-grid">
-            <button type="button" class="demo-chip" onclick="fillDemo('admin')"><strong>Admin</strong><span>admin</span></button>
-            <button type="button" class="demo-chip" onclick="fillDemo('seller')"><strong>Seller</strong><span>seller</span></button>
-            <button type="button" class="demo-chip" onclick="fillDemo('buyer')"><strong>User / Buyer</strong><span>buyer</span></button>
-            <button type="button" class="demo-chip" onclick="fillDemo('rider')"><strong>Rider</strong><span>rider</span></button>
-          </div>
-          <span class="demo-hint">Sign in using either username or email. Users land on the homepage; Admin, Seller, and Rider go to their dashboards.</span>
-        </div>
       </div>
     </div>
   </div>
@@ -192,6 +181,7 @@
   function restartCarouselTimer() {
     if (carouselTimer) clearInterval(carouselTimer);
     carouselTimer = setInterval(() => {
+      if (document.visibilityState !== 'visible') return;
       currentSlide = (currentSlide + 1) % slides.length;
       updateSlideCaption();
     }, 4500);
@@ -267,7 +257,6 @@
     formAlert.classList.add('show');
   }
   function hideAlert() { formAlert.textContent = ''; formAlert.classList.remove('show', 'form-alert--info'); }
-  function fillDemo(id) { hideAlert(); identifierInput.value = id; passInput.value = 'demo1234'; identifierInput.focus(); }
 
   document.addEventListener('DOMContentLoaded', async () => {
     renderCarousel();
@@ -280,7 +269,7 @@
     enrichCarouselFromUploads();
 
     if (!LFAPI.available()) {
-      showAlert('Please open this page through XAMPP (http://localhost/LAGUNAFINDS-FRONTEND/pages/auth/login.html) to sign in.', true);
+      showAlert('Please open LagunaFinds through your web server (XAMPP or deployed site) to sign in.', true);
       loginBtn.disabled = true;
       return;
     }

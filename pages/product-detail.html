@@ -4,9 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product Detail — LagunaFinds</title>
-  <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="../styles/features.css" />
-  <link rel="stylesheet" href="../styles/users-styles/product-detail.css?v=2" />
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/product-detail.css?v=3" />
 </head>
 <body>
 
@@ -14,136 +14,161 @@
     <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
     <a href="../index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
+      <a href="history.html">History</a>
+      <a href="towns.html">Towns</a>
+      <a href="catalog.html">Shop</a>
       <a href="users/userShops.html">Store</a>
       <a href="auth/login.html">Login</a>
       <a href="cart.html">Cart (0)</a>
     </div>
   </nav>
 
-  <div class="breadcrumb">
-    <a href="../index.html">Home</a><span>/</span>
-    <a href="catalog.html">Catalog</a><span>/</span>
-    <a id="bcMuni" href="catalog.html">Laguna</a><span>/</span>
-    <span id="bcName">Loading…</span>
+  <div class="pd-topbar">
+    <div class="breadcrumb">
+      <a href="catalog.html">← Back to Products</a><span>/</span>
+      <a id="bcMuni" href="towns.html">Laguna</a><span>/</span>
+      <span id="bcName">Loading…</span>
+    </div>
+    <span class="pd-sku" id="prodSku">SKU: LF-000</span>
   </div>
 
-  <div class="product-main">
-    <div class="gallery">
-      <div class="gallery__main" id="galleryMain">
-        <span class="gallery__main-placeholder">Loading…</span>
-      </div>
-      <div class="gallery__thumbs" id="galleryThumbs"></div>
-    </div>
-
-    <div class="product-info">
-      <div class="product-info__town" id="prodTown"><i data-icon="map-pin" data-size="14"></i> Laguna</div>
-      <h1 class="product-info__name" id="prodName">Loading product…</h1>
-
-      <div class="product-info__rating">
-        <span class="stars" id="prodStars"></span>
-        <span class="rating-count" id="prodRatingCount">No reviews yet</span>
-      </div>
-
-      <div class="product-info__price" id="prodPrice">₱ 0.00</div>
-      <div class="product-info__stock" id="prodStock">Checking stock…</div>
-
-      <hr class="info-divider" />
-
-      <div class="qty-row">
-        <span class="qty-label">Qty</span>
-        <div class="qty-ctrl">
-          <button class="qty-btn" onclick="changeQty(-1)">−</button>
-          <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="99" />
-          <button class="qty-btn" onclick="changeQty(1)">+</button>
+  <div class="pd-shell">
+    <div class="product-main">
+      <!-- Left: Product Photo Gallery -->
+      <div class="gallery">
+        <div class="gallery__main" id="galleryMain">
+          <span class="gallery__main-placeholder">Loading…</span>
         </div>
+        <div class="gallery__thumbs" id="galleryThumbs"></div>
       </div>
 
-      <div class="action-row">
-        <button class="btn-cart" id="addCartBtn" onclick="handleAddToCart()">Add to Cart</button>
-        <button class="btn-wishlist" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist" aria-label="Save to Wishlist"><i data-icon="heart" data-size="20"></i></button>
-      </div>
+      <!-- Right: Info, Cultural Origin & Purchase Controls -->
+      <div class="product-info">
+        <div class="product-info__town" id="prodTown"><i data-icon="map-pin" data-size="14"></i> Laguna</div>
+        <h1 class="product-info__name" id="prodName">Loading product…</h1>
 
-      <div style="font-size:0.78rem;font-weight:600;letter-spacing:0.08em;text-transform:uppercase;margin-bottom:10px;">Fulfillment Option</div>
-      <div class="fulfillment-options">
-        <label class="fulfillment-opt selected" onclick="selectFulfillment(this)">
-          <input type="radio" name="fulfillment" value="pickup" checked />
-          <div>
-            <div class="fulfillment-opt__label"><i data-icon="store" data-size="15"></i> Store Pickup</div>
-            <div class="fulfillment-opt__sub" id="pickupSub">Pick up at the maker's shop</div>
+        <div class="product-info__meta-row">
+          <div class="product-info__rating">
+            <span class="stars" id="prodStars"></span>
+            <span class="rating-count" id="prodRatingCount">No reviews yet</span>
           </div>
-        </label>
-        <label class="fulfillment-opt" onclick="selectFulfillment(this)">
-          <input type="radio" name="fulfillment" value="rider" />
-          <div>
-            <div class="fulfillment-opt__label"><i data-icon="bike" data-size="15"></i> Local Rider Delivery</div>
-            <div class="fulfillment-opt__sub">Same-day within Laguna · ₱ 80</div>
-          </div>
-        </label>
-        <label class="fulfillment-opt" onclick="selectFulfillment(this)">
-          <input type="radio" name="fulfillment" value="courier" />
-          <div>
-            <div class="fulfillment-opt__label"><i data-icon="package" data-size="15"></i> Standard Courier</div>
-            <div class="fulfillment-opt__sub">2–5 days nationwide · ₱ 120</div>
-          </div>
-        </label>
-      </div>
-
-      <hr class="info-divider" />
-      <div style="display:flex;align-items:center;gap:14px;padding:14px;background:#eaf3f7;border-radius:4px;">
-        <div style="width:44px;height:44px;border-radius:50%;background:linear-gradient(135deg,#5a3e28,#8b6240);flex-shrink:0;"></div>
-        <div>
-          <div style="font-size:0.78rem;color:var(--color-muted);">Maker</div>
-          <div style="font-weight:600;font-size:0.9rem;" id="makerShopName">Laguna Artisan</div>
-          <div style="font-size:0.78rem;color:var(--color-muted);" id="makerMeta">Verified Seller</div>
+          <span class="product-info__stock" id="prodStock">Checking stock…</span>
         </div>
-        <a id="makerShopLink" href="users/userShops.html" style="margin-left:auto;font-size:0.78rem;color:var(--color-primary);font-weight:600;white-space:nowrap;">View Shop →</a>
+
+        <div class="product-info__price" id="prodPrice">₱ 0.00</div>
+
+        <!-- Cultural Origin Heritage Callout -->
+        <div class="origin-card">
+          <div class="origin-card__head">
+            <span class="origin-card__label" id="originLabel">Cultural Origin · Laguna</span>
+            <a id="originTownLink" href="towns.html" class="origin-card__link">Read Town Story →</a>
+          </div>
+          <p class="origin-card__text" id="originText">Authentic handcrafted or locally prepared specialty sourced directly from Laguna artisans.</p>
+        </div>
+
+        <div class="buy-bar">
+          <div class="qty-ctrl">
+            <button type="button" class="qty-btn" onclick="changeQty(-1)">−</button>
+            <input type="number" class="qty-input" id="qtyInput" value="1" min="1" max="99" />
+            <button type="button" class="qty-btn" onclick="changeQty(1)">+</button>
+          </div>
+          <button type="button" class="btn-cart" id="addCartBtn" onclick="handleAddToCart()">
+            <i data-icon="shopping-cart" data-size="16"></i> Add to Cart
+          </button>
+          <button type="button" class="btn-buy-now" id="buyNowBtn" onclick="handleBuyNow()">Buy Now</button>
+        </div>
+
+        <div class="pd-trust-row">
+          <span><i data-icon="check" data-size="14"></i> Cash on Delivery &amp; GCash</span>
+          <span><i data-icon="truck" data-size="14"></i> Local Rider &amp; Town Pickup</span>
+          <span><i data-icon="shield" data-size="14"></i> Verified Laguna Maker</span>
+        </div>
+
+        <div class="fulfillment-options">
+          <label class="fulfillment-opt selected" onclick="selectFulfillment(this)">
+            <input type="radio" name="fulfillment" value="pickup" checked />
+            <div>
+              <div class="fulfillment-opt__label"><i data-icon="store" data-size="13"></i> Pickup</div>
+              <div class="fulfillment-opt__sub" id="pickupSub">Maker's shop</div>
+            </div>
+          </label>
+          <label class="fulfillment-opt" onclick="selectFulfillment(this)">
+            <input type="radio" name="fulfillment" value="rider" />
+            <div>
+              <div class="fulfillment-opt__label"><i data-icon="bike" data-size="13"></i> Rider</div>
+              <div class="fulfillment-opt__sub">Within Laguna · ₱80</div>
+            </div>
+          </label>
+          <label class="fulfillment-opt" onclick="selectFulfillment(this)">
+            <input type="radio" name="fulfillment" value="courier" />
+            <div>
+              <div class="fulfillment-opt__label"><i data-icon="package" data-size="13"></i> Courier</div>
+              <div class="fulfillment-opt__sub">2–5 days · ₱120</div>
+            </div>
+          </label>
+        </div>
+
+        <div class="maker-strip">
+          <div class="maker-strip__avatar"><i data-icon="store" data-size="20"></i></div>
+          <div style="min-width:0;flex:1;">
+            <div style="font-weight:700;font-size:0.92rem;display:flex;align-items:center;flex-wrap:wrap;">
+              <span id="makerShopName">Laguna Artisan</span>
+              <span class="maker-strip__verified"><i data-icon="check" data-size="11"></i> Verified Maker</span>
+            </div>
+            <div style="font-size:0.78rem;color:var(--color-muted);margin-top:2px;" id="makerMeta">Laguna</div>
+          </div>
+          <a id="makerShopLink" href="users/userShops.html" style="font-size:0.8rem;color:var(--color-primary);font-weight:700;white-space:nowrap;">Visit Shop →</a>
+        </div>
       </div>
     </div>
   </div>
 
-  <div class="product-tabs" style="padding:0 40px;max-width:1200px;margin:0 auto 60px;">
-    <div class="tab-headers">
-      <div class="tab-header active" onclick="switchTab('description', this)">Description</div>
-      <div class="tab-header" onclick="switchTab('care', this)">Care & Authenticity</div>
-      <div class="tab-header" id="reviewsTabHeader" onclick="switchTab('reviews', this)">Reviews (0)</div>
-    </div>
-
-    <div class="tab-content active" id="tab-description">
-      <p id="prodDesc">Loading description…</p>
-      <p id="makerStoryPara" style="margin-top:12px;color:var(--color-muted);"></p>
-    </div>
-
-    <div class="tab-content" id="tab-care">
-      <p><strong>Authenticity:</strong> Sold through verified LagunaFinds local sellers across Laguna.</p>
-      <p><strong>Care:</strong> Keep in a cool, dry place unless specified otherwise on the maker's packaging.</p>
-    </div>
-
-    <div class="tab-content" id="tab-reviews">
-      <div class="review-summary">
-        <div class="review-score">
-          <div class="review-score__num" id="revAvg">0.0</div>
-          <div class="review-score__stars" id="revStars"></div>
-          <div class="review-score__count" id="revCount">0 reviews</div>
-        </div>
-        <div class="review-bars" id="revBars"></div>
+  <!-- Tabbed Heritage Story, Authenticity & Customer Reviews -->
+  <div class="product-tabs-wrap">
+    <div class="product-tabs">
+      <div class="tab-headers">
+        <div class="tab-header active" onclick="switchTab('description', this)">Craft &amp; Heritage Story</div>
+        <div class="tab-header" onclick="switchTab('care', this)">Care &amp; Authenticity</div>
+        <div class="tab-header" id="reviewsTabHeader" onclick="switchTab('reviews', this)">Customer Reviews (0)</div>
       </div>
 
-      <div id="reviewsList"></div>
+      <div class="tab-content active" id="tab-description">
+        <p id="prodDesc">Loading description…</p>
+        <p id="makerStoryPara" style="margin-top:12px;"></p>
+      </div>
 
-      <div class="review-form" id="reviewForm">
-        <h4 class="review-form__title">Write a Review</h4>
-        <p class="review-form__gate" id="reviewGate">Sign in to write a review.</p>
-        <div class="review-form__stars" id="reviewStars">
-          <button type="button" data-v="1" aria-label="1 star"><i data-icon="star-filled" data-size="22"></i></button>
-          <button type="button" data-v="2" aria-label="2 stars"><i data-icon="star-filled" data-size="22"></i></button>
-          <button type="button" data-v="3" aria-label="3 stars"><i data-icon="star-filled" data-size="22"></i></button>
-          <button type="button" data-v="4" aria-label="4 stars"><i data-icon="star-filled" data-size="22"></i></button>
-          <button type="button" data-v="5" aria-label="5 stars"><i data-icon="star-filled" data-size="22"></i></button>
-          <span id="starLabel">Tap to rate</span>
+      <div class="tab-content" id="tab-care">
+        <p><strong>Authenticity:</strong> Sold directly through verified LagunaFinds local makers across the Province of Laguna.</p>
+        <p><strong>Care &amp; Handling:</strong> Keep handcrafted items in a cool, dry place; enjoy fresh local delicacies within the maker's recommended period.</p>
+      </div>
+
+      <div class="tab-content" id="tab-reviews">
+        <div class="review-summary">
+          <div class="review-score">
+            <div class="review-score__num" id="revAvg">0.0</div>
+            <div class="review-score__stars" id="revStars"></div>
+            <div class="review-score__count" id="revCount">0 reviews</div>
+          </div>
+          <div class="review-bars" id="revBars"></div>
         </div>
-        <textarea id="reviewText" rows="3" maxlength="1000" placeholder="Share your experience (min. 5 characters)..."></textarea>
-        <button class="review-form__submit" id="reviewSubmit" disabled>Submit Review</button>
-        <p class="review-form__note" id="reviewNote"></p>
+
+        <div id="reviewsList"></div>
+
+        <div class="review-form" id="reviewForm">
+          <h4 class="review-form__title">Write a Review</h4>
+          <p class="review-form__gate" id="reviewGate">Sign in to write a review.</p>
+          <div class="review-form__stars" id="reviewStars">
+            <button type="button" data-v="1" aria-label="1 star"><i data-icon="star-filled" data-size="22"></i></button>
+            <button type="button" data-v="2" aria-label="2 stars"><i data-icon="star-filled" data-size="22"></i></button>
+            <button type="button" data-v="3" aria-label="3 stars"><i data-icon="star-filled" data-size="22"></i></button>
+            <button type="button" data-v="4" aria-label="4 stars"><i data-icon="star-filled" data-size="22"></i></button>
+            <button type="button" data-v="5" aria-label="5 stars"><i data-icon="star-filled" data-size="22"></i></button>
+            <span id="starLabel">Tap to rate</span>
+          </div>
+          <textarea id="reviewText" rows="3" maxlength="1000" placeholder="Share your experience (min. 5 characters)..."></textarea>
+          <button class="review-form__submit" id="reviewSubmit" disabled>Submit Review</button>
+          <p class="review-form__note" id="reviewNote"></p>
+        </div>
       </div>
     </div>
   </div>
@@ -173,12 +198,20 @@
       addToCart({ id: currentProduct.id, product_id: currentProduct.id, name: currentProduct.name, town: currentProduct.municipality_name, price: currentProduct.price, img, qty });
     }
 
+    function handleBuyNow() {
+      if (!currentProduct || currentProduct.stock <= 0) return;
+      handleAddToCart();
+      location.href = 'checkout.html';
+    }
+
     async function toggleWish() {
       if (!currentProduct || !window.LFWishlist) return;
       const btn = document.getElementById('wishBtn');
       const wished = await LFWishlist.toggleWishItem(currentProduct.id);
-      btn.classList.toggle('saved', wished);
-      btn.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 20);
+      if (btn) {
+        btn.classList.toggle('saved', wished);
+        btn.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 19);
+      }
     }
 
     function selectFulfillment(el) {
@@ -201,13 +234,27 @@
       (p.images || []).forEach(im => { if (im.image_url && im.image_url !== p.image_url) slides.push({ type: 'img', value: im.image_url }); });
       if (!slides.length) slides.push({ type: 'bg', value: p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)' });
 
+      const overlays = `
+        <span class="gallery__town-pill">${LFAPI.esc(p.municipality_name)}, Laguna</span>
+        <button type="button" class="gallery__wish-float" id="wishBtn" onclick="toggleWish()" title="Save to Wishlist" aria-label="Save to Wishlist">
+          ${LFIcons.svg('heart', 19)}
+        </button>`;
+
       function show(s) {
         if (s.type === 'img') {
           main.style.background = '';
-          main.innerHTML = `<img src="${LFAPI.esc(s.value)}" alt="${LFAPI.esc(p.name)}" style="width:100%;height:100%;object-fit:cover;" />`;
+          main.innerHTML = `<img src="${LFAPI.esc(s.value)}" alt="${LFAPI.esc(p.name)}" style="width:100%;height:100%;object-fit:cover;" />${overlays}`;
         } else {
           main.style.background = s.value;
-          main.innerHTML = `<span class="gallery__main-placeholder">${LFAPI.esc(p.name)}</span>`;
+          main.innerHTML = `<span class="gallery__main-placeholder">${LFAPI.esc(p.name)}</span>${overlays}`;
+        }
+        if (window.LFWishlist && currentProduct) {
+          const wb = document.getElementById('wishBtn');
+          if (wb) {
+            const wished = LFWishlist.isWished(currentProduct.id);
+            wb.classList.toggle('saved', wished);
+            wb.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 19);
+          }
         }
       }
       show(slides[0]);
@@ -228,8 +275,8 @@
       const dist = (summary && summary.distribution) || { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 };
 
       document.getElementById('prodStars').innerHTML = starsHtml(avg, 16);
-      document.getElementById('prodRatingCount').textContent = count > 0 ? `${avg.toFixed(1)} · ${count} review${count === 1 ? '' : 's'}` : 'No reviews yet';
-      document.getElementById('reviewsTabHeader').textContent = `Reviews (${count})`;
+      document.getElementById('prodRatingCount').textContent = count > 0 ? `${avg.toFixed(1)} (${count} review${count === 1 ? '' : 's'})` : 'No reviews yet';
+      document.getElementById('reviewsTabHeader').textContent = `Customer Reviews (${count})`;
       document.getElementById('revAvg').textContent = avg.toFixed(1);
       document.getElementById('revStars').innerHTML = starsHtml(avg, 16);
       document.getElementById('revCount').textContent = `${count} review${count === 1 ? '' : 's'}`;
@@ -296,35 +343,46 @@
         const p = detail.product;
         currentProduct = p;
         document.title = `${p.name} — LagunaFinds`;
+
+        const townCode = String(p.municipality_name || 'LAG').replace(/[^A-Za-z]/g, '').slice(0, 3).toUpperCase();
+        document.getElementById('prodSku').textContent = `SKU: LF-${townCode}-${String(p.id).padStart(3, '0')}`;
+
         const bcMuni = document.getElementById('bcMuni');
         bcMuni.textContent = p.municipality_name;
-        bcMuni.href = `catalog.html?municipality=${encodeURIComponent(p.municipality_name)}`;
+        bcMuni.href = `municipality.html?name=${encodeURIComponent(p.municipality_name)}`;
         document.getElementById('bcName').textContent = p.name;
         document.getElementById('prodTown').innerHTML = `${LFIcons.svg('map-pin', 14)} ${LFAPI.esc(p.municipality_name)}, Laguna${p.category ? ' · ' + LFAPI.esc(p.category) : ''}`;
         document.getElementById('prodName').textContent = p.name;
         document.getElementById('prodPrice').textContent = LFAPI.formatPeso(p.price);
-        document.getElementById('prodStock').innerHTML = p.stock > 0
-          ? `${LFIcons.svg('check-circle', 14)} In Stock · ${p.stock} available`
-          : `${LFIcons.svg('x-circle', 14)} Out of Stock`;
+
+        const stockEl = document.getElementById('prodStock');
+        stockEl.classList.toggle('out', p.stock <= 0);
+        stockEl.innerHTML = p.stock > 0
+          ? `${LFIcons.svg('check-circle', 13)} In Stock (${p.stock} left)`
+          : `${LFIcons.svg('x-circle', 13)} Out of Stock`;
         document.getElementById('addCartBtn').disabled = p.stock <= 0;
+        document.getElementById('buyNowBtn').disabled = p.stock <= 0;
         document.getElementById('qtyInput').max = Math.max(1, p.stock);
-        document.getElementById('pickupSub').textContent = p.seller?.pickup_address || `Pick up in ${p.municipality_name}`;
+
+        // Cultural Origin card 100% live from MySQL `municipalities.local_history`
+        document.getElementById('originLabel').textContent = `Cultural Origin · ${p.municipality_name}, Laguna`;
+        document.getElementById('originTownLink').href = `municipality.html?name=${encodeURIComponent(p.municipality_name)}`;
+        if (p.municipality_history) {
+          document.getElementById('originText').textContent = p.municipality_history.length > 220
+            ? p.municipality_history.slice(0, 218).trim() + '…'
+            : p.municipality_history;
+        }
+
+        document.getElementById('pickupSub').textContent = p.seller?.pickup_address || `${p.municipality_name}`;
         document.getElementById('makerShopName').textContent = p.seller?.shop_name || 'Laguna Artisan';
         document.getElementById('makerMeta').textContent = `${p.seller?.municipality_name || p.municipality_name}, Laguna`;
         document.getElementById('makerShopLink').href = `sellers/sellerShop.html?id=${p.seller_id}`;
         document.getElementById('prodDesc').textContent = p.description || 'Authentic locally crafted product from Laguna.';
         document.getElementById('makerStoryPara').textContent = p.seller?.maker_story ? `Maker Story: ${p.seller.maker_story}` : '';
+
+        if (window.LFWishlist) await LFWishlist.syncFromServer();
         renderGallery(p);
         renderReviews(detail.reviews || [], p.rating_summary);
-        if (window.LFWishlist) {
-          await LFWishlist.syncFromServer();
-          const wb = document.getElementById('wishBtn');
-          if (wb) {
-            const wished = LFWishlist.isWished(p.id);
-            wb.classList.toggle('saved', wished);
-            wb.innerHTML = LFIcons.svg(wished ? 'heart-filled' : 'heart', 20);
-          }
-        }
 
         const revRes = await LFAPI.reviews.list(p.id);
         renderReviews(revRes.reviews || [], revRes.rating_summary);
@@ -336,6 +394,14 @@
           : v.has_delivered_order ? `${LFIcons.svg('check-circle', 14)} Verified Buyer — your review will display a Verified Buyer badge.`
           : 'Share your honest feedback about this product.';
         updateSubmitState();
+
+        if (location.hash === '#reviews') {
+          const revTabBtn = document.querySelector('.tab-header[onclick*="reviews"]');
+          if (revTabBtn) {
+            switchTab('reviews', revTabBtn);
+            setTimeout(() => document.getElementById('tab-reviews')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 120);
+          }
+        }
       } catch (err) {
         document.getElementById('prodName').textContent = err.message || 'Product not found';
       }

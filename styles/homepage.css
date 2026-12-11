@@ -4,15 +4,386 @@
    ============================================================ */
 
 
-/* ===== HERO TITLE BIG ===== */
+/* ===== HERO TITLE BIG + HERITAGE PILL ===== */
+.hero__pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  border-radius: 999px;
+  background: rgba(92, 255, 138, 0.18);
+  border: 1px solid rgba(92, 255, 138, 0.5);
+  color: var(--color-secondary);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
 .hero__title {
-  font-size: 5rem;
+  font-size: clamp(3rem, 7vw, 5.2rem);
   font-weight: 900;
   line-height: 1;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
   color: #fff;
   margin-bottom: 16px;
   text-transform: uppercase;
+}
+
+.hero__cta--ghost {
+  background: rgba(255, 255, 255, 0.16) !important;
+  color: #fff !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.85) !important;
+}
+
+.hero__cta--ghost:hover {
+  background: rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Heritage Stats Strip */
+.heritage-strip {
+  background: linear-gradient(90deg, #0d2b38 0%, #154255 50%, #0d2b38 100%);
+  color: #e8f4f8;
+  padding: 15px 24px;
+  border-bottom: 1px solid rgba(92, 255, 138, 0.18);
+}
+
+.heritage-strip__inner {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.heritage-strip__inner span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.heritage-strip__inner .lf-svg { color: var(--color-secondary); }
+.heritage-strip__dot { opacity: 0.4; }
+
+/* The Story of Laguna Preview Section */
+.story-section {
+  background: var(--color-white);
+}
+
+.story-grid {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 1.05fr 1.15fr;
+  gap: 48px;
+  align-items: center;
+}
+
+.story-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--color-secondary-dark);
+  margin-bottom: 8px;
+}
+
+.story-title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.4vw, 2.55rem);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 14px;
+  line-height: 1.15;
+}
+
+.story-desc {
+  font-size: 0.96rem;
+  color: var(--color-muted);
+  line-height: 1.72;
+  margin-bottom: 22px;
+}
+
+.story-timeline {
+  list-style: none;
+  padding-left: 22px;
+  margin: 0 0 26px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.story-timeline::before {
+  content: '';
+  position: absolute;
+  left: 5px;
+  top: 8px;
+  bottom: 8px;
+  width: 2px;
+  background: linear-gradient(180deg, var(--color-secondary), var(--color-primary));
+}
+
+.story-timeline li {
+  position: relative;
+  font-size: 0.92rem;
+  color: var(--color-text);
+}
+
+.story-timeline li::before {
+  content: '';
+  position: absolute;
+  left: -21px;
+  top: 6px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  border: 2px solid var(--color-primary);
+}
+
+.story-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  text-decoration: none;
+}
+
+.story-collage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.story-photo {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  height: 175px;
+  box-shadow: var(--shadow-card);
+  display: block;
+}
+
+.story-photo--wide {
+  grid-column: 1 / -1;
+  height: 185px;
+}
+
+.story-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .story-photo:hover img { transform: scale(1.04); }
+}
+
+.story-photo span {
+  position: absolute;
+  left: 12px;
+  bottom: 10px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 26, 35, 0.78);
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 600;
+  backdrop-filter: blur(4px);
+}
+
+/* Explore Every Town 4-Column Photo Showcase */
+.home-towns-toolbar {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.home-towns-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.home-town-pill {
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(26, 74, 94, 0.16);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.home-town-pill:active { transform: scale(0.97); }
+
+.home-town-pill:hover { border-color: var(--color-primary); }
+.home-town-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #fff;
+}
+html[data-theme="dark"] .home-town-pill.active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+.home-towns-search {
+  position: relative;
+  width: 230px;
+  max-width: 100%;
+}
+
+.home-towns-search .lf-svg {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.home-towns-search input {
+  width: 100%;
+  padding: 8px 12px 8px 34px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(26, 74, 94, 0.18);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+.home-towns-grid {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 18px;
+}
+
+.home-town-card {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3.2;
+  display: block;
+  text-decoration: none;
+  box-shadow: var(--shadow-card);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
+}
+
+.home-town-card:active {
+  transform: scale(0.98);
+}
+
+.home-town-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .home-town-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .home-town-card:hover img { transform: scale(1.05); }
+}
+
+.home-town-card__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 22, 30, 0.08) 0%, rgba(8, 22, 30, 0.84) 100%);
+}
+
+.home-town-card__meta {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  color: #fff;
+  z-index: 2;
+}
+
+.home-town-card__name {
+  font-family: var(--font-serif);
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.home-town-card__sig {
+  font-size: 0.72rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--color-secondary);
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.home-outline-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 26px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(26, 74, 94, 0.26);
+  color: var(--color-primary);
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.home-outline-btn:active {
+  transform: scale(0.97);
+}
+
+.home-outline-btn:hover {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+.home-shops-grid {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 22px;
+}
+
+@media (max-width: 960px) {
+  .story-grid { grid-template-columns: 1fr; gap: 32px; }
+  .home-towns-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 520px) {
+  .story-collage { grid-template-columns: 1fr; }
 }
 
 /* ===== FEATURES GRID (Promo, Transactions, Vouchers) ===== */
@@ -20,7 +391,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
-  max-width: 1200px;
+  max-width: var(--page-max, 1640px);
   margin: 0 auto;
 }
 
@@ -63,7 +434,7 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
   gap: 24px;
-  max-width: 1200px;
+  max-width: var(--page-max, 1640px);
   margin: 0 auto;
 }
 
@@ -233,7 +604,7 @@
   color: #fff; padding: 72px 24px;
 }
 .pasalubong__inner {
-  max-width: 1100px; margin: 0 auto; display: grid;
+  max-width: var(--page-max, 1640px); margin: 0 auto; display: grid;
   grid-template-columns: 1.2fr 0.8fr; gap: 40px; align-items: center;
 }
 .pasalubong__label {
@@ -279,7 +650,7 @@
 .boxmodal__step {
   flex: 1; text-align: center; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.04em;
   color: var(--color-muted); padding: 8px 4px; border-bottom: 3px solid transparent;
-  transition: all var(--transition);
+  transition: color 180ms ease, border-color 180ms ease;
 }
 .boxmodal__step.is-active { color: var(--color-primary); border-bottom-color: var(--color-secondary); }
 .boxmodal__body { padding: 18px 20px 20px; overflow-y: auto; }
@@ -295,9 +666,12 @@
 .box-pick {
   position: relative; border: 2px solid rgba(26,74,94,0.1); border-radius: 12px;
   background: #fff; padding: 12px 10px 14px; cursor: pointer; text-align: left;
-  font-family: inherit; transition: all var(--transition); display: flex; flex-direction: column; gap: 4px;
+  font-family: inherit; transition: border-color 180ms ease, background-color 180ms ease, transform 160ms var(--ease-out); display: flex; flex-direction: column; gap: 4px;
 }
-.box-pick:hover:not(:disabled) { border-color: var(--color-accent); transform: translateY(-2px); }
+.box-pick:active:not(:disabled) { transform: scale(0.97); }
+@media (hover: hover) and (pointer: fine) {
+  .box-pick:hover:not(:disabled) { border-color: var(--color-accent); transform: translateY(-2px); }
+}
 .box-pick:disabled { cursor: default; opacity: 0.55; }
 .box-pick.is-picked { border-color: var(--color-secondary); opacity: 1; background: rgba(184, 255, 204, 0.25); }
 .box-pick__swatch { width: 100%; height: 44px; border-radius: 8px; margin-bottom: 6px; }
@@ -340,7 +714,7 @@
 .box-review__radio {
   display: flex; align-items: center; gap: 8px; font-size: 0.82rem; cursor: pointer;
   padding: 9px 12px; border-radius: 8px; border: 1.5px solid rgba(26,74,94,0.12);
-  background: #fff; transition: all var(--transition); user-select: none;
+  background: #fff; transition: border-color 180ms ease, background-color 180ms ease; user-select: none;
 }
 .box-review__radio input { display: none; }
 .box-review__radio.is-active { border-color: var(--color-secondary); background: rgba(184, 255, 204, 0.25); font-weight: 600; }
@@ -358,8 +732,9 @@
 .boxmodal__actions { display: flex; gap: 10px; margin-top: 14px; }
 .boxmodal__btn {
   flex: 1; padding: 13px; border-radius: 10px; font-size: 0.88rem; font-weight: 700;
-  cursor: pointer; border: none; transition: all var(--transition); font-family: inherit;
+  cursor: pointer; border: none; transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--ease-out); font-family: inherit;
 }
+.boxmodal__btn:active:not(:disabled) { transform: scale(0.97); }
 .boxmodal__btn--ghost { background: #fff; color: var(--color-primary); border: 1.5px solid rgba(26,74,94,0.2); }
 .boxmodal__btn--ghost:hover { border-color: var(--color-primary); }
 .boxmodal__btn--solid { background: var(--color-secondary); color: var(--color-secondary-text); }
@@ -385,4 +760,26 @@
   .pasalubong__perks { justify-items: center; }
   .pasalubong__visual { display: none; }
   .box-review__options { grid-template-columns: 1fr; }
+}
+
+/* Marketing-only once-per-visit scroll reveal on homepage */
+.lf-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition: opacity 480ms var(--ease-out), transform 480ms var(--ease-out);
+}
+.lf-reveal[data-visible] {
+  opacity: 1;
+  transform: translateY(0);
+}
+@media (prefers-reduced-motion: reduce) {
+  .lf-reveal {
+    transform: none;
+    transition: opacity 240ms ease;
+  }
+  .home-town-card:hover,
+  .home-town-card:hover img,
+  .story-photo:hover img {
+    transform: none !important;
+  }
 }

@@ -1,7 +1,9 @@
-// ===== SHARED RIDER PAGES CONTROLLER (Dashboard, Available Orders, History) =====
+// ===== SHARED RIDER PAGES CONTROLLER (Dashboard, Active Deliveries, Available Orders, History) =====
 var LFRider = window.LFRider || (() => {
   let pageMode = 'dashboard';
   let deliveryData = { active: [], available_queue: [], history: [], stats: {} };
+  let lastSnapshot = '';
+  let syncTimer = null;
 
   function filterQueue() {
     const area = document.getElementById('areaFilter')?.value || '';
@@ -22,6 +24,10 @@ var LFRider = window.LFRider || (() => {
     document.getElementById(id)?.classList.toggle('show');
   }
 
+  function hasOpenPOD() {
+    return !!document.querySelector('.pod-section.show');
+  }
+
   async function toggleAvailability(cb) {
     try {
       const res = await LFAPI.deliveries.setAvailability(cb.checked);
@@ -36,8 +42,14 @@ var LFRider = window.LFRider || (() => {
 
   async function claimOrder(id) {
     try {
-      await LFAPI.deliveries.claim(id);
-      await loadDeliveries();
+      const res = await LFAPI.deliveries.claim(id);
+      const ordLabel = res.order_number ? `Order #${res.order_number}` : `Order #${id}`;
+      await LFModal.success(`${ordLabel} claimed! Seller and buyer have been notified. Manage pickup in Active Deliveries.`, 'Delivery Claimed');
+      if (pageMode === 'available' || pageMode === 'dashboard') {
+        location.href = 'riderActiveDeliveries.html';
+        return;
+      }
+      await loadDeliveries(true);
     } catch (e) {
       await LFModal.error(e.message, 'Cannot Claim Delivery');
     }
@@ -46,7 +58,8 @@ var LFRider = window.LFRider || (() => {
   async function markPickedUp(id) {
     try {
       await LFAPI.deliveries.updateStatus({ order_id: id, status: 'picked_up' });
-      await loadDeliveries();
+      await LFModal.success('Marked as Picked Up / In Transit. Seller and buyer have been notified!', 'Order Picked Up');
+      await loadDeliveries(true);
     } catch (e) {
       await LFModal.error(e.message, 'Update Failed');
     }
@@ -57,8 +70,8 @@ var LFRider = window.LFRider || (() => {
     if (notes === null) return;
     try {
       await LFAPI.deliveries.updateStatus({ order_id: id, status: 'attempted', notes });
-      await LFModal.success('Delivery attempt has been logged.', 'Attempt Logged');
-      await loadDeliveries();
+      await LFModal.success('Delivery attempt has been logged. Seller and buyer have been notified.', 'Attempt Logged');
+      await loadDeliveries(true);
     } catch (e) {
       await LFModal.error(e.message, 'Update Failed');
     }
@@ -79,20 +92,50 @@ var LFRider = window.LFRider || (() => {
         proof_photo,
         proof_pin: pinInput?.value.trim() || ''
       });
-      await LFModal.success('Order has been marked as DELIVERED!', 'Delivery Completed');
-      await loadDeliveries();
+      await LFModal.success('Order has been marked as DELIVERED! Seller and buyer have been notified.', 'Delivery Completed');
+      await loadDeliveries(true);
     } catch (e) {
       await LFModal.error(e.message, 'Delivery Update Failed');
     }
   }
 
+  // Compact preview card on Dashboard -> redirects to riderActiveDeliveries.html
+  function renderDashboardActivePreview(d) {
+    const inTransit = d.delivery_status === 'in_transit' || d.order_status === 'out_for_delivery';
+    return `
+      <div class="delivery-card" data-area="${LFAPI.esc(d.area)}" style="cursor:pointer;" onclick="location.href='riderActiveDeliveries.html'">
+        <div class="delivery-card__top">
+          <div>
+            <div class="delivery-card__id">Order #${LFAPI.esc(d.order_number || d.order_id)}</div>
+            <div class="delivery-card__time">Assigned ${LFAPI.esc(d.assigned_at || '')}</div>
+          </div>
+          <span class="status-pill ${inTransit ? 'status-transit' : 'status-assigned'}">${inTransit ? 'In Transit' : 'Ready for Pickup'}</span>
+        </div>
+        <div class="delivery-card__info">
+          <div class="delivery-card__info-item"><label>Pickup From</label><span>${LFAPI.esc(d.pickup_from)}</span></div>
+          <div class="delivery-card__info-item"><label>Deliver To</label><span>${LFAPI.esc(d.buyer_name)}</span></div>
+          <div class="delivery-card__info-item delivery-card__address"><label>Address</label><span>${LFAPI.esc(d.delivery_address || '—')}</span></div>
+          <div class="delivery-card__info-item"><label>Items</label><span>${LFAPI.esc(d.items_summary)}</span></div>
+        </div>
+        <div class="delivery-actions">
+          <a href="riderActiveDeliveries.html" class="action-btn btn-pickup" style="text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:6px;" onclick="event.stopPropagation();">
+            ${LFIcons.svg('truck', 15)} Open in Active Deliveries →
+          </a>
+        </div>
+      </div>`;
+  }
+
+  // Full management card on riderActiveDeliveries.html
   function renderActiveCard(d) {
     const inTransit = d.delivery_status === 'in_transit' || d.order_status === 'out_for_delivery';
     return `
       <div class="delivery-card" data-area="${LFAPI.esc(d.area)}">
         <div class="delivery-card__top">
-          <div><div class="delivery-card__id">Order #${LFAPI.esc(d.order_number || d.order_id)}</div><div class="delivery-card__time">Assigned ${LFAPI.esc(d.assigned_at || '')}</div></div>
-          <span class="status-pill ${inTransit ? 'status-transit' : 'status-assigned'}">${inTransit ? 'In Transit' : 'Assigned'}</span>
+          <div>
+            <div class="delivery-card__id">Order #${LFAPI.esc(d.order_number || d.order_id)}</div>
+            <div class="delivery-card__time">Assigned ${LFAPI.esc(d.assigned_at || '')}</div>
+          </div>
+          <span class="status-pill ${inTransit ? 'status-transit' : 'status-assigned'}">${inTransit ? 'In Transit' : 'Ready for Pickup'}</span>
         </div>
         <div class="delivery-card__info">
           <div class="delivery-card__info-item"><label>Pickup From</label><span>${LFAPI.esc(d.pickup_from)}</span></div>
@@ -103,7 +146,7 @@ var LFRider = window.LFRider || (() => {
         </div>
         <div class="delivery-actions">
           ${!inTransit
-            ? `<button class="action-btn btn-pickup" onclick="LFRider.markPickedUp(${d.order_id})">${LFIcons.svg('package', 15)} Picked Up</button>`
+            ? `<button class="action-btn btn-pickup" onclick="LFRider.markPickedUp(${d.order_id})">${LFIcons.svg('package', 15)} Picked Up / In Transit</button>`
             : `<button class="action-btn btn-delivered" onclick="LFRider.togglePOD('pod-${d.order_id}')">${LFIcons.svg('check-circle', 15)} Mark Delivered</button>`}
           <button class="action-btn btn-attempted" onclick="LFRider.markAttempted(${d.order_id})">${LFIcons.svg('alert-triangle', 15)} Attempted</button>
         </div>
@@ -122,7 +165,10 @@ var LFRider = window.LFRider || (() => {
     return `
       <div class="delivery-card" data-area="${LFAPI.esc(d.area)}">
         <div class="delivery-card__top">
-          <div><div class="delivery-card__id">Order #${LFAPI.esc(d.order_number || d.order_id)}</div><div class="delivery-card__time">Status: ${LFAPI.esc(d.order_status)}</div></div>
+          <div>
+            <div class="delivery-card__id">Order #${LFAPI.esc(d.order_number || d.order_id)}</div>
+            <div class="delivery-card__time">Packed by seller · Ready for pickup</div>
+          </div>
           <span class="status-pill status-assigned">Open · ${LFAPI.formatPeso(d.delivery_fee)} fee</span>
         </div>
         <div class="delivery-card__info">
@@ -165,12 +211,14 @@ var LFRider = window.LFRider || (() => {
 
   function renderAll() {
     if (pageMode === 'dashboard') {
-      populateAreaFilter([...deliveryData.active, ...deliveryData.available_queue]);
+      const activeBadge = document.getElementById('activeTotalCount');
+      if (activeBadge) activeBadge.textContent = String(deliveryData.active.length);
       const activeEl = document.getElementById('activeList');
       if (activeEl) {
-        activeEl.innerHTML = deliveryData.active.length
-          ? deliveryData.active.map(renderActiveCard).join('')
-          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:12px 0;">No active deliveries assigned right now.</p>';
+        const preview = deliveryData.active.slice(0, 5);
+        activeEl.innerHTML = preview.length
+          ? preview.map(renderDashboardActivePreview).join('')
+          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:12px 0;">No active deliveries assigned right now. Accept an available order below to get started.</p>';
       }
       const top5El = document.getElementById('topAvailableList');
       const countBadge = document.getElementById('availTotalCount');
@@ -179,7 +227,20 @@ var LFRider = window.LFRider || (() => {
         const top5 = deliveryData.available_queue.slice(0, 5);
         top5El.innerHTML = top5.length
           ? top5.map(renderAvailableCard).join('')
-          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:12px 0;">No unassigned rider orders available right now.</p>';
+          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:12px 0;">No packed orders waiting for pickup right now.</p>';
+      }
+    } else if (pageMode === 'active') {
+      populateAreaFilter(deliveryData.active);
+      const countEl = document.getElementById('activeCountPill');
+      if (countEl) countEl.textContent = `${deliveryData.active.length} active`;
+      const activeEl = document.getElementById('activeList');
+      if (activeEl) {
+        activeEl.innerHTML = deliveryData.active.length
+          ? deliveryData.active.map(renderActiveCard).join('')
+          : `<div style="text-align:center;padding:42px 24px;background:var(--color-white);border:var(--border-card);border-radius:14px;color:var(--color-muted);">
+               <p style="margin-bottom:14px;">You have no active deliveries right now.</p>
+               <a href="riderAvailableOrders.html" class="btn-secondary" style="display:inline-flex;align-items:center;gap:6px;padding:10px 20px;border-radius:10px;text-decoration:none;font-size:0.84rem;">Browse Available Orders →</a>
+             </div>`;
       }
       filterQueue();
     } else if (pageMode === 'available') {
@@ -190,7 +251,7 @@ var LFRider = window.LFRider || (() => {
       if (availEl) {
         availEl.innerHTML = deliveryData.available_queue.length
           ? deliveryData.available_queue.map(renderAvailableCard).join('')
-          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:16px 0;">No unassigned rider orders available right now.</p>';
+          : '<p style="color:var(--color-muted);font-size:0.88rem;padding:16px 0;">No packed rider orders available right now.</p>';
       }
       filterQueue();
     } else if (pageMode === 'history') {
@@ -204,8 +265,19 @@ var LFRider = window.LFRider || (() => {
     }
   }
 
-  async function loadDeliveries() {
+  async function loadDeliveries(forceRender = false) {
     const res = await LFAPI.deliveries.list();
+    const snap = JSON.stringify({
+      av: res.is_available,
+      st: res.stats,
+      ac: (res.active || []).map(x => [x.order_id, x.order_status, x.delivery_status]),
+      aq: (res.available_queue || []).map(x => [x.order_id, x.order_status]),
+      hi: (res.history || []).length
+    });
+    if (!forceRender && snap === lastSnapshot) return;
+    if (!forceRender && pageMode === 'active' && hasOpenPOD()) return;
+
+    lastSnapshot = snap;
     deliveryData = res;
     const tog = document.getElementById('availToggle');
     if (tog) tog.checked = !!res.is_available;
@@ -229,7 +301,19 @@ var LFRider = window.LFRider || (() => {
     if (rn) rn.textContent = user.name;
     const rs = document.getElementById('riderSub');
     if (rs) rs.textContent = `${user.name}${user.municipality ? ' · ' + user.municipality : ''}`;
-    await loadDeliveries();
+    await loadDeliveries(true);
+
+    // Real-time background sync (every 4s while visible + instant sync on tab focus)
+    if (syncTimer) clearInterval(syncTimer);
+    syncTimer = setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        loadDeliveries(false).catch(() => {});
+      }
+    }, 4000);
+    window.addEventListener('focus', () => loadDeliveries(false).catch(() => {}));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadDeliveries(false).catch(() => {});
+    });
   }
 
   return {

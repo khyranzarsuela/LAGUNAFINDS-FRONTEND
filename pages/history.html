@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History of Laguna — LagunaFinds Heritage Archive</title>
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/history.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled" id="navbar">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="history.html">History</a>
+      <a href="towns.html">Towns</a>
+      <a href="catalog.html">Shop</a>
+      <a href="users/userShops.html">Store</a>
+      <a href="auth/login.html">Login</a>
+      <a href="cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <!-- ===== HERITAGE ARCHIVE BANNER ===== -->
+  <header class="history-hero">
+    <div class="history-hero__inner">
+      <div class="history-hero__pill"><i data-icon="landmark" data-size="14"></i> Laguna Heritage Archive</div>
+      <h1 class="history-hero__title">History of Laguna</h1>
+      <p class="history-hero__sub">
+        From pre-colonial lakeside settlements along Laguna de Bay to the cradle of Philippine national heritage and living artisanal craftsmanship.
+      </p>
+    </div>
+  </header>
+
+  <!-- ===== ERA FILTER PILLS ===== -->
+  <div class="history-filters">
+    <div class="history-filters__inner" id="eraFilters">
+      <button type="button" class="era-pill active" data-era="all">All Eras</button>
+      <button type="button" class="era-pill" data-era="spanish">1571 Spanish Era</button>
+      <button type="button" class="era-pill" data-era="rizal">1861 Rizal's Calamba</button>
+      <button type="button" class="era-pill" data-era="revolution">1898 Revolution</button>
+      <button type="button" class="era-pill" data-era="crafts">Living Crafts</button>
+    </div>
+  </div>
+
+  <!-- ===== TIMELINE + FEATURED LANDMARKS (100% live from MySQL) ===== -->
+  <main class="history-main">
+    <section>
+      <div class="timeline" id="historyTimeline">
+        <p style="color:var(--color-muted);padding:16px 0;">Loading Laguna heritage timeline…</p>
+      </div>
+    </section>
+
+    <aside>
+      <div class="landmarks-heading">Featured Landmarks</div>
+      <div id="landmarksContainer">
+        <p style="color:var(--color-muted);font-size:0.86rem;margin-bottom:18px;">Loading landmarks…</p>
+      </div>
+
+      <div class="history-cta-box">
+        <h3>Discover Every Town's Story</h3>
+        <p>Explore the local history, signature delicacies, and verified family shops of Laguna's cities and municipalities.</p>
+        <div class="history-cta-box__btns">
+          <a href="towns.html" class="btn-secondary">Explore Laguna Towns →</a>
+          <a href="users/userShops.html" class="btn-ghost">Browse Shops</a>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/cart.js"></script>
+  <script src="../scripts/nav.js"></script>
+  <script>
+    let allEvents = [];
+    let allLandmarks = [];
+
+    function resolveImg(url) {
+      if (!url) return '';
+      if (/^(https?:|\/)/.test(url)) return url;
+      return '../' + url;
+    }
+
+    function renderTimeline(era = 'all') {
+      const wrap = document.getElementById('historyTimeline');
+      const items = era === 'all' ? allEvents : allEvents.filter(e => e.era === era);
+      if (!items.length) {
+        wrap.innerHTML = '<div class="lf-card timeline-card"><p style="color:var(--color-muted);margin:0;">No history entries in this era yet.</p></div>';
+        return;
+      }
+      wrap.innerHTML = items.map(e => `
+        <article class="timeline-item">
+          <div class="lf-card timeline-card">
+            <span class="timeline-card__year">${LFAPI.esc(e.year_label)}</span>
+            <h2 class="timeline-card__title">${LFAPI.esc(e.title)}</h2>
+            <p class="timeline-card__desc">${LFAPI.esc(e.description)}</p>
+            ${e.municipality_name ? `
+              <div class="timeline-card__links">
+                <a href="municipality.html?name=${encodeURIComponent(e.municipality_name)}" class="timeline-chip">
+                  ${LFIcons.svg('map-pin', 12)} Explore ${LFAPI.esc(e.municipality_name)}
+                </a>
+              </div>` : ''}
+          </div>
+        </article>`).join('');
+    }
+
+    function renderLandmarks() {
+      const wrap = document.getElementById('landmarksContainer');
+      if (!allLandmarks.length) {
+        wrap.innerHTML = '<p style="color:var(--color-muted);font-size:0.86rem;margin-bottom:18px;">No featured landmarks added yet.</p>';
+        return;
+      }
+      const [first, ...rest] = allLandmarks;
+      const firstImg = resolveImg(first.image_url);
+      let html = `
+        <a href="municipality.html?name=${encodeURIComponent(first.municipality_name || '')}" class="lf-card landmark-featured" style="display:block;text-decoration:none;">
+          ${firstImg ? `<img src="${LFAPI.esc(firstImg)}" alt="${LFAPI.esc(first.name)}" class="landmark-card__img" />` : '<div class="landmark-card__img" style="background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>'}
+          <div class="landmark-card__body">
+            <div class="landmark-card__name">${LFAPI.esc(first.name)}</div>
+            <div class="landmark-card__meta">${LFAPI.esc(first.subtitle || (first.municipality_name + ', Laguna'))}</div>
+          </div>
+        </a>`;
+
+      if (rest.length) {
+        html += '<div class="landmark-grid-sm">' + rest.map(l => {
+          const img = resolveImg(l.image_url);
+          return `
+            <a href="municipality.html?name=${encodeURIComponent(l.municipality_name || '')}" class="lf-card" style="display:block;text-decoration:none;">
+              ${img ? `<img src="${LFAPI.esc(img)}" alt="${LFAPI.esc(l.name)}" class="landmark-card__img" />` : '<div class="landmark-card__img" style="background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>'}
+              <div class="landmark-card__body">
+                <div class="landmark-card__name">${LFAPI.esc(l.name)}</div>
+                <div class="landmark-card__meta">${LFAPI.esc(l.subtitle || (l.municipality_name + ', Laguna'))}</div>
+              </div>
+            </a>`;
+        }).join('') + '</div>';
+      }
+      wrap.innerHTML = html;
+    }
+
+    document.querySelectorAll('#eraFilters .era-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#eraFilters .era-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderTimeline(btn.dataset.era);
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await LFAPI.history.list();
+        allEvents = res.events || [];
+        allLandmarks = res.landmarks || [];
+        renderTimeline('all');
+        renderLandmarks();
+      } catch (err) {
+        document.getElementById('historyTimeline').innerHTML = `<p style="color:#dc2626;">${LFAPI.esc(err.message || 'Unable to load Laguna history.')}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

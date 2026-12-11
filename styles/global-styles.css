@@ -20,7 +20,12 @@
   --font-serif:            'Georgia', 'Times New Roman', serif;
   --font-sans:             'Segoe UI', 'Helvetica Neue', Arial, sans-serif;
   --nav-height:            60px;
-  --transition:            0.3s ease;
+  --page-max:              1640px;
+  --page-gutter:           clamp(16px, 2.2vw, 32px);
+  --ease-out:              cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out:           cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer:           cubic-bezier(0.32, 0.72, 0, 1);
+  --transition:            200ms var(--ease-out);
   --radius-card:           14px;
   --border-card:           1px solid rgba(26, 74, 94, 0.08);
   --shadow-card:           0 4px 16px rgba(15, 38, 52, 0.07), 0 1px 3px rgba(15, 38, 52, 0.05);
@@ -34,13 +39,15 @@
   border-radius: var(--radius-card);
   box-shadow: var(--shadow-card);
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
 }
 
-.lf-card:hover {
-  transform: translateY(-4px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: rgba(92, 255, 138, 0.55);
+@media (hover: hover) and (pointer: fine) {
+  .lf-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(92, 255, 138, 0.55);
+  }
 }
 
 /* Reusable Secondary Action Button */
@@ -50,12 +57,18 @@
   border: none;
   font-weight: 700;
   cursor: pointer;
-  transition: background var(--transition), color var(--transition), transform 0.15s ease;
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
 }
 
-.btn-secondary:hover {
-  background: var(--color-secondary-hover);
-  color: var(--color-secondary-text);
+.btn-secondary:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .btn-secondary:hover {
+    background: var(--color-secondary-hover);
+    color: var(--color-secondary-text);
+  }
 }
 
 /* ===== CONSISTENT SVG ICON SYSTEM ===== */
@@ -174,7 +187,8 @@ ul {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 0 32px;
+  gap: 16px;
+  padding: 0 var(--page-gutter);
   z-index: 999;
   transition: background var(--transition), box-shadow var(--transition);
 }
@@ -208,7 +222,7 @@ ul {
   height: 2px;
   background: currentColor;
   border-radius: 2px;
-  transition: all var(--transition);
+  transition: transform 200ms var(--ease-out), opacity 180ms ease;
 }
 
 .navbar__hamburger span:nth-child(1) {
@@ -232,12 +246,12 @@ ul {
 }
 
 .navbar__logo {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
+  position: static;
+  transform: none;
+  flex-shrink: 0;
   font-family: var(--font-serif);
-  font-size: 1.25rem;
-  letter-spacing: 0.18em;
+  font-size: 1.22rem;
+  letter-spacing: 0.16em;
   font-weight: 700;
   text-transform: uppercase;
   white-space: nowrap;
@@ -246,7 +260,7 @@ ul {
 .navbar__actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 18px;
   font-size: 0.82rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -291,7 +305,7 @@ ul {
 
 /* mobile dropdown menu */
 .navbar__mobile-menu {
-  display: none;
+  display: flex;
   position: absolute;
   top: var(--nav-height);
   left: 0;
@@ -302,14 +316,18 @@ ul {
   box-shadow: 0 8px 24px rgba(0,0,0,0.12);
   padding: 8px 0;
   opacity: 0;
-  transform: translateY(-10px);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: top center;
+  transform: translateY(-6px) scale(0.98);
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), visibility 200ms var(--ease-out);
 }
 
 .navbar__mobile-menu.open {
-  display: flex;
   opacity: 1;
-  transform: translateY(0);
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
 }
 
 .navbar__mobile-menu a {
@@ -545,7 +563,7 @@ ul {
 
 /* ===== FEATURED MUNICIPALITIES ===== */
 .section {
-  padding: 80px 40px;
+  padding: 72px var(--page-gutter);
 }
 
 .municipalities-grid {
@@ -585,14 +603,18 @@ ul {
   aspect-ratio: 3/4;
   background: #d4c9b8;
   box-shadow: 0 6px 20px rgba(15, 38, 52, 0.12), 0 2px 6px rgba(15, 38, 52, 0.06);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
+}
+
+.muni-card:active {
+  transform: scale(0.98);
 }
 
 .muni-card__img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.5s ease;
+  transition: transform 280ms var(--ease-out);
 }
 
 /* placeholder gradient when no image */
@@ -604,14 +626,16 @@ ul {
   justify-content: center;
 }
 
-.muni-card:hover .muni-card__img {
-  transform: scale(1.05);
-}
+@media (hover: hover) and (pointer: fine) {
+  .muni-card:hover .muni-card__img {
+    transform: scale(1.04);
+  }
 
-/* highlight on hover — smooth lift + elevated drop shadow */
-.muni-card:hover {
-  box-shadow: 0 16px 36px rgba(15, 38, 52, 0.24), 0 0 0 2.5px rgba(92, 255, 138, 0.65);
-  transform: translateY(-6px);
+  /* highlight on hover — smooth lift + elevated drop shadow */
+  .muni-card:hover {
+    box-shadow: 0 16px 36px rgba(15, 38, 52, 0.24), 0 0 0 2.5px rgba(92, 255, 138, 0.65);
+    transform: translateY(-5px);
+  }
 }
 
 .muni-card__overlay {
@@ -680,13 +704,7 @@ ul {
   border-radius: var(--radius-card);
   overflow: hidden;
   box-shadow: var(--shadow-card);
-  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-}
-
-.product-card:hover {
-  transform: translateY(-5px);
-  box-shadow: var(--shadow-card-hover);
-  border-color: rgba(92, 255, 138, 0.55);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
 }
 
 .product-card__img-wrap {
@@ -701,11 +719,21 @@ ul {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.4s ease;
+  transition: transform 260ms var(--ease-out);
 }
 
-.product-card:hover .product-card__img {
-  transform: scale(1.04);
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+    border-color: rgba(92, 255, 138, 0.55);
+  }
+  .product-card:hover .product-card__img {
+    transform: scale(1.04);
+  }
+  .product-card:hover .product-card__quick-add {
+    transform: translateY(0);
+  }
 }
 
 .product-card__badge {
@@ -736,15 +764,17 @@ ul {
   letter-spacing: 0.1em;
   text-transform: uppercase;
   transform: translateY(100%);
-  transition: transform var(--transition), background var(--transition);
+  transition: transform 200ms var(--ease-out), background-color 160ms ease;
 }
 
-.product-card__quick-add:hover {
-  background: var(--color-secondary-hover);
+.product-card__quick-add:active {
+  transform: translateY(0) scale(0.97);
 }
 
-.product-card:hover .product-card__quick-add {
-  transform: translateY(0);
+@media (hover: hover) and (pointer: fine) {
+  .product-card__quick-add:hover {
+    background: var(--color-secondary-hover);
+  }
 }
 
 .product-card__meta {
@@ -977,7 +1007,7 @@ ul {
 .footer {
   background: var(--color-text);
   color: rgba(255,255,255,0.75);
-  padding: 60px 40px 32px;
+  padding: 56px var(--page-gutter) 32px;
 }
 
 /* ===== SLIDE-IN CART ===== */
@@ -988,7 +1018,7 @@ ul {
   z-index: 1000;
   opacity: 0;
   visibility: hidden;
-  transition: opacity 0.3s ease, visibility 0.3s ease;
+  transition: opacity 250ms var(--ease-out), visibility 250ms var(--ease-out);
 }
 
 .cart-overlay.open {
@@ -1006,7 +1036,7 @@ ul {
   background: var(--color-white);
   z-index: 1001;
   transform: translateX(100%);
-  transition: transform 0.3s ease;
+  transition: transform 420ms var(--ease-drawer);
   display: flex;
   flex-direction: column;
   box-shadow: -4px 0 20px rgba(0,0,0,0.15);
@@ -1202,7 +1232,11 @@ ul {
   font-weight: 600;
   cursor: pointer;
   margin-top: 12px;
-  transition: all var(--transition);
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.cart-sidebar__view-full:active {
+  transform: scale(0.97);
 }
 
 .cart-sidebar__view-full:hover {
@@ -1221,7 +1255,11 @@ ul {
   font-weight: 600;
   cursor: pointer;
   margin-top: 12px;
-  transition: all var(--transition);
+  transition: border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.cart-sidebar__continue:active {
+  transform: scale(0.97);
 }
 
 .cart-sidebar__continue:hover {
@@ -1247,24 +1285,30 @@ ul {
   background: var(--color-text);
   color: var(--color-white);
   padding: 14px 24px;
-  border-radius: 8px;
-  box-shadow: 0 4px 20px rgba(0,0,0,0.25);
+  border-radius: 10px;
+  box-shadow: 0 8px 28px rgba(0,0,0,0.22);
   display: flex;
   align-items: center;
   gap: 12px;
   font-size: 0.9rem;
   opacity: 0;
-  transform: translateY(20px) scale(0.95);
-  transition: opacity 0.3s ease, transform 0.3s ease;
+  transform: translateY(100%);
+  transition: opacity 400ms ease, transform 400ms ease;
   pointer-events: auto;
   min-width: 280px;
   max-width: 400px;
-  will-change: opacity, transform;
 }
 
 .toast.show {
   opacity: 1;
-  transform: translateY(0) scale(1);
+  transform: translateY(0);
+}
+
+@starting-style {
+  .toast.show {
+    opacity: 0;
+    transform: translateY(100%);
+  }
 }
 
 .toast__icon {
@@ -1389,7 +1433,7 @@ ul {
   z-index: 2000;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.25s ease;
+  transition: opacity 250ms var(--ease-out);
 }
 
 .muni-modal.open {
@@ -1399,7 +1443,7 @@ ul {
 
 .muni-modal__card {
   background: var(--color-white);
-  border-radius: 8px;
+  border-radius: 14px;
   max-width: 760px;
   width: 100%;
   max-height: 85vh;
@@ -1408,13 +1452,16 @@ ul {
   align-items: center;
   gap: 0;
   position: relative;
-  transform: scale(0.92) translateY(12px);
-  transition: transform 0.25s ease;
+  transform-origin: center;
+  transform: scale(0.96);
+  opacity: 0;
+  transition: transform 250ms var(--ease-out), opacity 250ms var(--ease-out);
   box-shadow: 0 20px 60px rgba(0,0,0,0.3);
 }
 
 .muni-modal.open .muni-modal__card {
-  transform: scale(1) translateY(0);
+  transform: scale(1);
+  opacity: 1;
 }
 
 .muni-modal__visual {
@@ -1535,6 +1582,11 @@ ul {
   .navbar__hamburger {
     display: flex;
   }
+  .navbar__logo {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+  }
   .navbar__actions {
     display: none;
   }
@@ -1563,4 +1615,53 @@ ul {
   .newsletter__input { border-right: 1.5px solid #c8c0b2; border-bottom: none; border-radius: 2px 2px 0 0; }
   .newsletter__btn { border-radius: 0 0 2px 2px; }
   .about-banner__visual { display: none; }
+}
+
+/* ===== SHARED ENTRANCE & REDUCED MOTION LAYER ===== */
+@keyframes lfFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes lfFadeOnly {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .hero__chat-dot,
+  .marquee__track,
+  .pasalubong__box,
+  .ud-hero__scroll-arrow {
+    animation: none !important;
+  }
+  .cart-sidebar {
+    transform: none;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 200ms ease, visibility 200ms ease;
+  }
+  .cart-sidebar.open {
+    opacity: 1;
+    visibility: visible;
+  }
+  .muni-modal__card,
+  .navbar__mobile-menu,
+  .toast {
+    transform: none !important;
+  }
+  .lf-card:hover,
+  .muni-card:hover,
+  .muni-card:hover .muni-card__img,
+  .product-card:hover,
+  .product-card:hover .product-card__img {
+    transform: none !important;
+  }
 }

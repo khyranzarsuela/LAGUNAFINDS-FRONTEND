@@ -62,6 +62,7 @@
   </div>
 </div>
 
+<script src="../../scripts/icons.js"></script>
 <script src="../../scripts/api.js"></script>
 <script>
   let currentRole = 'buyer';
@@ -79,6 +80,11 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
+    const preRole = (new URLSearchParams(location.search).get('role') || '').toLowerCase();
+    if (preRole === 'seller' || preRole === 'rider') {
+      const tabBtn = Array.from(document.querySelectorAll('.role-tab')).find(b => b.textContent.trim().toLowerCase() === preRole);
+      if (tabBtn) setRole(preRole, tabBtn);
+    }
     const sel = document.getElementById('municipality');
     try {
       const res = await LFAPI.municipalities.list();
@@ -117,6 +123,15 @@
 
     try {
       const res = await LFAPI.auth.register({ first_name: first, last_name: last, username, email, phone, password: pass, role: currentRole, municipality });
+      if (res.pending_approval) {
+        await LFModal.alert(
+          res.message || 'Your Seller/Rider account has been submitted and is waiting for Admin approval. You can sign in once approved.',
+          'Application Submitted',
+          'info'
+        );
+        window.location.href = 'login.html';
+        return;
+      }
       LFAPI.syncSessionUser(res.user);
       window.location.href = LFAPI.postLoginUrl(res.user.role_id);
     } catch (err) {

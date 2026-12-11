@@ -47,21 +47,86 @@ var LFAPI = window.LFAPI || (() => {
     return rootUrl() + 'pages/auth/login.html';
   }
 
-  function dashboardUrl(roleId) {
-    const root = rootUrl();
-    const id = Number(roleId);
-    if (id === ROLE.ADMIN)  return root + 'pages/admin/adminDashboard.html';
-    if (id === ROLE.SELLER) return root + 'pages/sellers/sellerDashboard.html';
-    if (id === ROLE.USER)   return root + 'pages/users/userDashboard.html';
-    if (id === ROLE.RIDER)  return root + 'pages/riders/riderDashboard.html';
-    return root + 'index.html';
+  function activeRole(roleOrUser) {
+    if (roleOrUser && typeof roleOrUser === 'object') {
+      const slug = String(roleOrUser.active_role || roleOrUser.role || '').toLowerCase();
+      if (slug === 'admin' || slug === 'seller' || slug === 'rider' || slug === 'buyer') return slug;
+      if (slug === 'user') return 'buyer';
+      roleOrUser = roleOrUser.active_role_id || roleOrUser.role_id;
+    }
+    if (typeof roleOrUser === 'string') {
+      const s = roleOrUser.toLowerCase();
+      if (s === 'admin' || s === 'seller' || s === 'rider' || s === 'buyer') return s;
+      if (s === 'user') return 'buyer';
+    }
+    const id = Number(roleOrUser);
+    if (id === ROLE.ADMIN)  return 'admin';
+    if (id === ROLE.SELLER) return 'seller';
+    if (id === ROLE.RIDER)  return 'rider';
+    return 'buyer';
   }
 
-  // Users (role_id = 3) land on index.html after login; Admin, Seller, Rider go to dashboards
-  function postLoginUrl(roleId) {
-    const id = Number(roleId);
-    if (id === ROLE.USER) return rootUrl() + 'index.html';
-    return dashboardUrl(id);
+  function dashboardUrl(roleOrUser) {
+    const root = rootUrl();
+    const role = activeRole(roleOrUser);
+    if (role === 'admin')  return root + 'pages/admin/adminDashboard.html';
+    if (role === 'seller') return root + 'pages/sellers/sellerDashboard.html';
+    if (role === 'rider')  return root + 'pages/riders/riderDashboard.html';
+    return root + 'pages/users/userDashboard.html';
+  }
+
+  // Buyers land on index.html; Admin, Seller, Rider go to their role dashboards
+  function postLoginUrl(roleOrUser) {
+    const role = activeRole(roleOrUser);
+    if (role === 'buyer') return rootUrl() + 'index.html';
+    return dashboardUrl(role);
+  }
+
+  // Strict active-role RBAC route guard across all pages.
+  // Returns true if allowed, or redirects immediately to the active role's default home/dashboard and returns false.
+  function enforceRouteGuard(user) {
+    if (!user || (!user.id && !user.loggedIn)) return true;
+    const p = location.pathname.toLowerCase();
+    // Never redirect-loop on login / register pages
+    if (/\/pages\/auth\/(login|register)\.html$/.test(p)) return true;
+
+    const role = activeRole(user);
+    const isAdminRoute      = /\/pages\/admin\//.test(p);
+    const isRiderRoute      = /\/pages\/riders\//.test(p);
+    const isSellerShopView  = /\/pages\/sellers\/sellershop\.html$/.test(p);
+    const isSellerRoute     = /\/pages\/sellers\//.test(p) && !isSellerShopView;
+    const isAccountSettings = /\/pages\/users\/useraccountsettings\.html$/.test(p);
+
+    if (role === 'admin') {
+      if (!isAdminRoute) {
+        location.replace(postLoginUrl('admin'));
+        return false;
+      }
+      return true;
+    }
+
+    if (role === 'seller') {
+      if (!isSellerRoute && !isSellerShopView && !isAccountSettings) {
+        location.replace(postLoginUrl('seller'));
+        return false;
+      }
+      return true;
+    }
+
+    if (role === 'rider') {
+      if (!isRiderRoute && !isAccountSettings) {
+        location.replace(postLoginUrl('rider'));
+        return false;
+      }
+      return true;
+    }
+
+    // Active role: buyer — blocked from Admin, Seller portal, and Rider portal
+    if (isAdminRoute || isSellerRoute || isRiderRoute) {
+      location.replace(postLoginUrl('buyer'));
+      return false;
+    }
+    return true;
   }
 
   function formatPeso(n) {
@@ -79,14 +144,26 @@ var LFAPI = window.LFAPI || (() => {
 
   function syncSessionUser(user) {
     if (user && user.id) {
+      const aRole = activeRole(user);
+      const aRoleId = Number(user.active_role_id || user.role_id || (aRole === 'admin' ? 1 : aRole === 'seller' ? 2 : aRole === 'rider' ? 4 : 3));
       sessionStorage.setItem('lagunafinds_user', JSON.stringify({
         id: user.id,
         name: user.name,
+        first_name: user.first_name || '',
+        last_name: user.last_name || '',
         username: user.username || '',
         email: user.email,
-        role_id: Number(user.role_id),
-        role: user.role,
+        phone: user.phone || '',
+        municipality_id: user.municipality_id || null,
+        primary_role_id: Number(user.primary_role_id || aRoleId),
+        roles: Array.isArray(user.roles) ? user.roles : [aRole],
+        active_role: aRole,
+        active_role_id: aRoleId,
+        role_id: aRoleId,
+        role: aRole,
         role_name: user.role_name,
+        seller_status: user.seller_status || 'none',
+        shop_name: user.shop_name || '',
         loggedIn: true
       }));
     } else {
@@ -148,9 +225,20 @@ var LFAPI = window.LFAPI || (() => {
     register: (payload) => req('auth.php?action=register', { method: 'POST', body: JSON.stringify(payload) }),
     logout: () => req('auth.php?action=logout', { method: 'POST' }),
     me: () => req('auth.php?action=me'),
+    switchRole: (role) => req('auth.php?action=switch_role', { method: 'POST', body: JSON.stringify({ role }) }),
+    applySeller: (data) => req('auth.php?action=apply_seller', { method: 'POST', body: JSON.stringify(data) }),
     updateProfile: (data) => req('auth.php?action=update_profile', { method: 'POST', body: JSON.stringify(data) }),
     changePassword: (data) => req('auth.php?action=change_password', { method: 'POST', body: JSON.stringify(data) })
   };
+
+  async function switchAccount(targetRole) {
+    const res = await auth.switchRole(targetRole);
+    if (res && res.ok && res.user) {
+      syncSessionUser(res.user);
+      location.href = postLoginUrl(res.user);
+    }
+    return res;
+  }
 
   async function requireAuth(allowedRoleIds = null) {
     if (!available()) {
@@ -167,7 +255,10 @@ var LFAPI = window.LFAPI || (() => {
       }
       syncSessionUser(res.user);
       if (Array.isArray(allowedRoleIds) && !allowedRoleIds.includes(Number(res.user.role_id))) {
-        location.replace(dashboardUrl(res.user.role_id));
+        location.replace(postLoginUrl(res.user));
+        return null;
+      }
+      if (!enforceRouteGuard(res.user)) {
         return null;
       }
       return res.user;
@@ -194,8 +285,11 @@ var LFAPI = window.LFAPI || (() => {
     baseUrl: apiBaseUrl,
     rootUrl,
     loginUrl,
+    activeRole,
     dashboardUrl,
     postLoginUrl,
+    enforceRouteGuard,
+    switchAccount,
     formatPeso,
     esc,
     syncSessionUser,
@@ -217,6 +311,9 @@ var LFAPI = window.LFAPI || (() => {
         const isNum = /^\d+$/.test(String(idOrName));
         return req('municipalities.php?' + (isNum ? 'id=' : 'name=') + encodeURIComponent(idOrName));
       }
+    },
+    history: {
+      list: (params = {}) => req('history.php' + buildQuery(params))
     },
     categories: {
       list: () => req('categories.php')
@@ -269,7 +366,8 @@ var LFAPI = window.LFAPI || (() => {
       list: () => req('orders.php'),
       create: (payload) => req('orders.php', { method: 'POST', body: JSON.stringify(payload) }),
       updateStatus: (order_id, status) => req('orders.php', { method: 'PUT', body: JSON.stringify({ order_id, status }) }),
-      cancel: (order_id) => req('orders.php', { method: 'PUT', body: JSON.stringify({ order_id, status: 'cancelled' }) })
+      cancel: (order_id) => req('orders.php', { method: 'PUT', body: JSON.stringify({ order_id, status: 'cancelled' }) }),
+      submitPayment: (order_id, payment_receipt) => req('orders.php', { method: 'PUT', body: JSON.stringify({ action: 'submit_payment', order_id, payment_receipt }) })
     },
     deliveries: {
       list: () => req('deliveries.php'),
@@ -283,15 +381,23 @@ var LFAPI = window.LFAPI || (() => {
       createMunicipality: (data) => req('admin.php', { method: 'POST', body: JSON.stringify({ action: 'create_municipality', ...data }) }),
       toggleUser: (user_id, is_active) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'toggle_user', user_id, is_active: !!is_active }) }),
       toggleProduct: (product_id, is_active) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'toggle_product', product_id, is_active: !!is_active }) }),
-      assignRider: (order_id, rider_id) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'assign_rider', order_id, rider_id }) }),
-      updateOrderStatus: (order_id, status) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'update_order_status', order_id, status }) }),
+      approveUser: (user_id) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'approve_user', user_id }) }),
+      rejectUser: (user_id) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'reject_user', user_id }) }),
       updateMunicipality: (data) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'update_municipality', ...data }) }),
       deleteUser: (user_id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_user', user_id }) }),
       deleteProduct: (product_id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_product', product_id }) }),
       deleteCategory: (category_id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_category', category_id }) }),
       createVoucher: (data) => req('admin.php', { method: 'POST', body: JSON.stringify({ action: 'create_voucher', ...data }) }),
       toggleVoucher: (voucher_id, is_active) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'toggle_voucher', voucher_id, is_active: !!is_active }) }),
-      deleteVoucher: (voucher_id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_voucher', voucher_id }) })
+      deleteVoucher: (voucher_id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_voucher', voucher_id }) }),
+      createHistoryEvent: (data) => req('admin.php', { method: 'POST', body: JSON.stringify({ action: 'create_history_event', ...data }) }),
+      updateHistoryEvent: (data) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'update_history_event', ...data }) }),
+      toggleHistoryEvent: (id, is_active) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'toggle_history_event', id, is_active: !!is_active }) }),
+      deleteHistoryEvent: (id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_history_event', id }) }),
+      createLandmark: (data) => req('admin.php', { method: 'POST', body: JSON.stringify({ action: 'create_landmark', ...data }) }),
+      updateLandmark: (data) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'update_landmark', ...data }) }),
+      toggleLandmark: (id, is_featured) => req('admin.php', { method: 'PUT', body: JSON.stringify({ action: 'toggle_landmark', id, is_featured: !!is_featured }) }),
+      deleteLandmark: (id) => req('admin.php', { method: 'DELETE', body: JSON.stringify({ action: 'delete_landmark', id }) })
     }
   };
 })();
@@ -363,6 +469,7 @@ var LFTheme = window.LFTheme || (() => {
       html[data-theme="dark"] .checkout-card,
       html[data-theme="dark"] .order-summary-card,
       html[data-theme="dark"] .shop-sidebar__card,
+      html[data-theme="dark"] .shop-cats-bar,
       html[data-theme="dark"] .ud-promo,
       html[data-theme="dark"] .ud-tx,
       html[data-theme="dark"] .modal-box,
@@ -436,10 +543,40 @@ var LFTheme = window.LFTheme || (() => {
         background: rgba(92, 255, 138, 0.04);
       }
       html[data-theme="dark"] .admin-topbar,
-      html[data-theme="dark"] .admin-user-pill {
+      html[data-theme="dark"] .admin-user-pill,
+      html[data-theme="dark"] .admin-user,
+      html[data-theme="dark"] .admin-storefront-link {
         background: #122129 !important;
         color: #e8f1f5 !important;
         border-color: rgba(148, 198, 218, 0.14) !important;
+      }
+      html[data-theme="dark"] .admin-section,
+      html[data-theme="dark"] .pending-card,
+      html[data-theme="dark"] .seller-empty,
+      html[data-theme="dark"] .modal,
+      html[data-theme="dark"] .product-main,
+      html[data-theme="dark"] .product-tabs,
+      html[data-theme="dark"] .catalog-toolbar,
+      html[data-theme="dark"] .filters,
+      html[data-theme="dark"] .checkout-step,
+      html[data-theme="dark"] .order-summary,
+      html[data-theme="dark"] .ud-txn,
+      html[data-theme="dark"] .ud-voucher,
+      html[data-theme="dark"] .history-filters,
+      html[data-theme="dark"] .shops-filterbar,
+      html[data-theme="dark"] .story-section,
+      html[data-theme="dark"] .muni-empty {
+        background: #122129 !important;
+        color: #e8f1f5 !important;
+        border-color: rgba(148, 198, 218, 0.14) !important;
+      }
+      html[data-theme="dark"] .admin-sidebar {
+        background: linear-gradient(180deg, #0d2633 0%, #091a24 100%) !important;
+        border-right: 1px solid rgba(148, 198, 218, 0.12);
+      }
+      html[data-theme="dark"] .data-table {
+        background: #122129 !important;
+        color: #e8f1f5 !important;
       }
       html[data-theme="dark"] .login-right,
       html[data-theme="dark"] .register-card,
@@ -475,27 +612,57 @@ var LFTheme = window.LFTheme || (() => {
     (document.head || document.documentElement).appendChild(st);
   }
 
-  function get() {
+  function readCookie(name) {
     try {
-      return localStorage.getItem(KEY) === 'dark' ? 'dark' : 'light';
-    } catch { return 'light'; }
+      const m = document.cookie.match(new RegExp('(?:^|;\\s*)' + name + '=([^;]*)'));
+      return m ? decodeURIComponent(m[1]) : '';
+    } catch { return ''; }
   }
 
-  function apply(mode) {
+  function writeCookie(name, value) {
+    try {
+      const secure = location.protocol === 'https:' ? '; Secure' : '';
+      document.cookie = `${name}=${encodeURIComponent(value)}; path=/; max-age=31536000; SameSite=Lax${secure}`;
+    } catch {}
+  }
+
+  function get() {
+    const c = readCookie(KEY);
+    if (c === 'dark' || c === 'light') return c;
+    return 'light';
+  }
+
+  function syncServerCookie(t) {
+    try {
+      if (window.LFAPI && LFAPI.available()) {
+        fetch(LFAPI.baseUrl() + 'theme.php', {
+          method: 'POST',
+          credentials: 'include',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ theme: t })
+        }).catch(() => {});
+      }
+    } catch {}
+  }
+
+  function apply(mode, persist = false) {
     const t = mode === 'dark' ? 'dark' : 'light';
     document.documentElement.setAttribute('data-theme', t);
-    try { localStorage.setItem(KEY, t); } catch {}
+    if (persist) {
+      writeCookie(KEY, t);
+      syncServerCookie(t);
+    }
     injectDarkStyles();
     window.dispatchEvent(new CustomEvent('lf-theme-change', { detail: { theme: t } }));
     return t;
   }
 
   function toggle() {
-    return apply(get() === 'dark' ? 'light' : 'dark');
+    return apply(get() === 'dark' ? 'light' : 'dark', true);
   }
 
-  // Apply immediately before paint
-  apply(get());
+  // Apply immediately from browser cookie before paint
+  apply(get(), false);
   return { get, apply, toggle, isDark: () => get() === 'dark' };
 })();
 window.LFTheme = LFTheme;
@@ -517,12 +684,11 @@ var LFModal = window.LFModal || (() => {
         align-items: center;
         justify-content: center;
         padding: 20px;
-        animation: lfFadeIn 0.16s ease-out;
+        opacity: 0;
+        transition: opacity 250ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
       }
-      @keyframes lfFadeIn { from { opacity: 0; } to { opacity: 1; } }
-      @keyframes lfPopIn {
-        from { opacity: 0; transform: translateY(10px) scale(0.96); }
-        to   { opacity: 1; transform: translateY(0) scale(1); }
+      .lf-modal-backdrop.open {
+        opacity: 1;
       }
       .lf-modal {
         width: 100%;
@@ -533,8 +699,18 @@ var LFModal = window.LFModal || (() => {
         border: 1px solid rgba(26, 74, 94, 0.12);
         box-shadow: 0 24px 60px rgba(8, 22, 32, 0.28);
         padding: 26px 26px 22px;
-        animation: lfPopIn 0.18s ease-out;
+        transform-origin: center;
+        opacity: 0;
+        transform: scale(0.96);
+        transition: opacity 250ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)), transform 250ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
         font-family: var(--font-sans, 'Segoe UI', system-ui, sans-serif);
+      }
+      .lf-modal-backdrop.open .lf-modal {
+        opacity: 1;
+        transform: scale(1);
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .lf-modal { transform: none; }
       }
       html[data-theme="dark"] .lf-modal {
         background: #122129;
@@ -610,9 +786,9 @@ var LFModal = window.LFModal || (() => {
         cursor: pointer;
         border: none;
         font-family: inherit;
-        transition: background 0.18s ease, transform 0.12s ease;
+        transition: background-color 160ms ease, transform 160ms var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1));
       }
-      .lf-modal__btn:active { transform: translateY(1px); }
+      .lf-modal__btn:active { transform: scale(0.97); }
       .lf-modal__btn--primary {
         background: #5CFF8A;
         color: #0e2b1d;
@@ -696,14 +872,22 @@ var LFModal = window.LFModal || (() => {
       `;
 
       document.body.appendChild(backdrop);
+      requestAnimationFrame(() => backdrop.classList.add('open'));
       const inputEl = backdrop.querySelector('.lf-modal__input');
       const okBtn = backdrop.querySelector('[data-act="ok"]');
       const cancelBtn = backdrop.querySelector('[data-act="cancel"]');
+      let closing = false;
 
       function finish(val) {
+        if (closing) return;
+        closing = true;
         document.removeEventListener('keydown', onKey);
-        backdrop.remove();
-        resolve(val);
+        const reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        backdrop.classList.remove('open');
+        setTimeout(() => {
+          backdrop.remove();
+          resolve(val);
+        }, reduceMotion ? 60 : 210);
       }
 
       function onKey(e) {

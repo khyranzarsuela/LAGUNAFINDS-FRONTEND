@@ -1,0 +1,434 @@
+/* ===== Towns & Cities of Laguna Page Styles ===== */
+body {
+  padding-top: var(--nav-height);
+  background: var(--color-bg);
+}
+
+.towns-wrap {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  padding: 32px var(--page-gutter, 24px) 72px;
+}
+
+.towns-head {
+  margin-bottom: 24px;
+}
+
+.towns-head__label {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-secondary-dark);
+  margin-bottom: 6px;
+}
+
+.towns-head__title {
+  font-family: var(--font-serif);
+  font-size: clamp(1.9rem, 3.6vw, 2.7rem);
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 6px;
+}
+
+.towns-head__sub {
+  font-size: 0.94rem;
+  color: var(--color-muted);
+}
+
+/* Filter + Search Toolbar */
+.towns-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 26px;
+}
+
+.towns-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.town-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(26, 74, 94, 0.16);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.town-pill:active {
+  transform: scale(0.97);
+}
+
+.town-pill:hover {
+  border-color: var(--color-primary);
+}
+
+.town-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .town-pill.active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+.towns-search {
+  position: relative;
+  width: 260px;
+  max-width: 100%;
+}
+
+.towns-search .lf-svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.towns-search input {
+  width: 100%;
+  padding: 9px 14px 9px 38px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(26, 74, 94, 0.18);
+  background: var(--color-white);
+  color: var(--color-text);
+  font-size: 0.85rem;
+  font-family: inherit;
+}
+
+.towns-search input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(92, 255, 138, 0.22);
+}
+
+/* Master-Detail 2-Column Layout */
+.towns-layout {
+  display: grid;
+  grid-template-columns: 1.55fr 1fr;
+  gap: 28px;
+  align-items: start;
+}
+
+/* Left 3-Column Photo Grid */
+.towns-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.town-tile {
+  position: relative;
+  border-radius: 14px;
+  overflow: hidden;
+  aspect-ratio: 4 / 3.4;
+  cursor: pointer;
+  border: 2.5px solid transparent;
+  box-shadow: var(--shadow-card);
+  background: linear-gradient(135deg, #1a4a5e, #2d6b4a);
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease, border-color 200ms ease;
+  text-align: left;
+  padding: 0;
+  font-family: inherit;
+}
+
+.town-tile:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .town-tile:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-card-hover);
+  }
+  .town-tile:hover .town-tile__img {
+    transform: scale(1.05);
+  }
+}
+
+.town-tile.selected {
+  border-color: var(--color-secondary);
+  box-shadow: 0 0 0 3px rgba(92, 255, 138, 0.28), var(--shadow-card-hover);
+}
+
+.town-tile__img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 280ms var(--ease-out);
+}
+
+.town-tile__overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(8, 22, 30, 0.12) 0%, rgba(8, 22, 30, 0.82) 100%);
+}
+
+.town-tile__badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: var(--color-secondary-text);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  display: none;
+}
+
+.town-tile.selected .town-tile__badge {
+  display: inline-block;
+}
+
+.town-tile__content {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 12px;
+  z-index: 2;
+  color: #ffffff;
+}
+
+.town-tile__name {
+  font-family: var(--font-serif);
+  font-size: 1.05rem;
+  font-weight: 700;
+  line-height: 1.2;
+  margin-bottom: 2px;
+}
+
+.town-tile__sig {
+  font-size: 0.74rem;
+  color: rgba(235, 246, 250, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Sticky Right Detail Panel */
+.town-detail {
+  position: sticky;
+  top: calc(var(--nav-height) + 20px);
+}
+
+.town-detail__hero {
+  position: relative;
+  height: 205px;
+  background: linear-gradient(135deg, #1a4a5e, #2d6b4a);
+  overflow: hidden;
+}
+
+.town-detail__hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.town-detail__hero-tag {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(11, 35, 46, 0.86);
+  border: 1px solid rgba(92, 255, 138, 0.45);
+  color: var(--color-secondary);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.town-detail__body {
+  padding: 22px 24px 24px;
+}
+
+.town-detail__name {
+  font-family: var(--font-serif);
+  font-size: 1.55rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 14px;
+}
+
+.town-detail__section-label {
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-secondary-dark);
+  margin-bottom: 6px;
+}
+
+.town-detail__history {
+  font-size: 0.87rem;
+  color: var(--color-muted);
+  line-height: 1.65;
+  margin-bottom: 18px;
+}
+
+.town-detail__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.town-detail__tag {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  background: rgba(26, 74, 94, 0.08);
+  color: var(--color-primary);
+}
+
+html[data-theme="dark"] .town-detail__tag {
+  background: rgba(92, 255, 138, 0.12);
+  color: #cfe4ed;
+}
+
+.town-detail__products {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.town-mini-prod {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 11px;
+  border-radius: 10px;
+  border: var(--border-card);
+  background: var(--color-bg);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 180ms ease, transform 180ms var(--ease-out);
+}
+
+.town-mini-prod:active {
+  transform: scale(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .town-mini-prod:hover {
+    border-color: var(--color-secondary);
+    transform: translateX(2px);
+  }
+}
+
+.town-mini-prod__thumb {
+  width: 44px;
+  height: 44px;
+  border-radius: 8px;
+  object-fit: cover;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #1a4a5e, #2d6b4a);
+}
+
+.town-mini-prod__name {
+  font-size: 0.86rem;
+  font-weight: 600;
+  color: var(--color-text);
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.town-mini-prod__price {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--color-primary);
+  white-space: nowrap;
+}
+
+.town-detail__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.town-detail__btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 12px 16px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.town-detail__btn:active {
+  transform: scale(0.97);
+}
+
+.town-detail__body {
+  animation: lfFadeUp 200ms var(--ease-out);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .town-detail__body { animation-name: lfFadeOnly; }
+  .town-tile:hover, .town-tile:hover .town-tile__img, .town-mini-prod:hover { transform: none !important; }
+}
+
+.town-detail__btn--outline {
+  border: 1.5px solid rgba(26, 74, 94, 0.25);
+  color: var(--color-primary);
+  background: transparent;
+}
+
+.town-detail__btn--outline:hover {
+  background: rgba(26, 74, 94, 0.07);
+  border-color: var(--color-primary);
+}
+
+html[data-theme="dark"] .town-detail__btn--outline {
+  border-color: rgba(148, 198, 218, 0.28);
+  color: #e8f1f5;
+}
+
+@media (max-width: 1080px) {
+  .towns-layout {
+    grid-template-columns: 1fr;
+  }
+  .town-detail {
+    position: static;
+    order: -1;
+  }
+}
+
+@media (max-width: 720px) {
+  .towns-wrap { padding: 28px 18px 56px; }
+  .towns-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .towns-search { width: 100%; }
+}

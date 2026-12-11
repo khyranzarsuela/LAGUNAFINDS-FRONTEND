@@ -1,0 +1,360 @@
+/* ===== Verified Laguna Shops Directory Styles ===== */
+body {
+  padding-top: var(--nav-height);
+  background: var(--color-bg);
+}
+
+.shops-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(125deg, #0d2b38 0%, #154255 58%, #1c5769 100%);
+  color: #ffffff;
+  padding: 54px var(--page-gutter, 24px) 50px;
+}
+
+.shops-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/images/heritage/paete-craft-heritage.jpg') right center / cover no-repeat;
+  opacity: 0.24;
+  pointer-events: none;
+}
+
+.shops-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(95deg, rgba(11, 35, 46, 0.95) 0%, rgba(18, 56, 72, 0.82) 56%, rgba(18, 56, 72, 0.42) 100%);
+  pointer-events: none;
+}
+
+.shops-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+}
+
+.shops-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(92, 255, 138, 0.16);
+  border: 1px solid rgba(92, 255, 138, 0.45);
+  color: var(--color-secondary);
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+}
+
+.shops-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  font-weight: 700;
+  line-height: 1.15;
+  margin-bottom: 10px;
+}
+
+.shops-hero__sub {
+  font-size: 0.98rem;
+  color: rgba(235, 246, 250, 0.88);
+  max-width: 600px;
+}
+
+/* Filter Strip */
+.shops-filterbar {
+  background: var(--color-white);
+  border-bottom: var(--border-card);
+  padding: 16px var(--page-gutter, 24px);
+}
+
+.shops-filterbar__inner {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.shops-pills {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.shop-pill {
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(26, 74, 94, 0.16);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.shop-pill:active {
+  transform: scale(0.97);
+}
+
+.shop-pill:hover {
+  border-color: var(--color-primary);
+}
+
+.shop-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .shop-pill.active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+.shops-search {
+  position: relative;
+  width: 270px;
+  max-width: 100%;
+}
+
+.shops-search .lf-svg {
+  position: absolute;
+  left: 13px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--color-muted);
+  pointer-events: none;
+}
+
+.shops-search input {
+  width: 100%;
+  padding: 9px 14px 9px 38px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(26, 74, 94, 0.18);
+  background: var(--color-bg);
+  color: var(--color-text);
+  font-size: 0.84rem;
+  font-family: inherit;
+}
+
+.shops-search input:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px rgba(92, 255, 138, 0.22);
+}
+
+/* Main Content */
+.shops-main {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  padding: 32px var(--page-gutter, 24px) 72px;
+}
+
+.shops-active-muni {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: rgba(92, 255, 138, 0.2);
+  color: var(--color-secondary-text);
+  font-size: 0.8rem;
+  font-weight: 700;
+  margin-bottom: 20px;
+}
+
+html[data-theme="dark"] .shops-active-muni {
+  background: rgba(92, 255, 138, 0.15);
+  color: var(--color-secondary);
+}
+
+.shops-active-muni button {
+  background: none;
+  border: none;
+  color: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  padding: 0 2px;
+  font-size: 0.9rem;
+}
+
+/* 2-Column Modern Verified Shop Grid */
+.shops-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 26px;
+}
+
+.shop-card {
+  display: flex;
+  flex-direction: column;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: lfFadeUp 280ms var(--ease-out) forwards;
+}
+
+.shop-card:nth-child(2) { animation-delay: 40ms; }
+.shop-card:nth-child(3) { animation-delay: 75ms; }
+.shop-card:nth-child(4) { animation-delay: 105ms; }
+.shop-card:nth-child(n+5) { animation-delay: 130ms; }
+
+.shop-card__cover {
+  position: relative;
+  height: 190px;
+  background: linear-gradient(135deg, #1a4a5e, #2d6b4a);
+  overflow: hidden;
+}
+
+.shop-card__cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transition: transform 280ms var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .shop-card:hover .shop-card__cover img {
+    transform: scale(1.04);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shop-card {
+    animation-name: lfFadeOnly;
+    animation-delay: 0ms !important;
+    transform: none;
+  }
+  .shop-card:hover .shop-card__cover img { transform: none !important; }
+}
+
+.shop-card__verified {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: var(--color-secondary);
+  color: var(--color-secondary-text);
+  font-size: 0.72rem;
+  font-weight: 800;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+}
+
+.shop-card__body {
+  padding: 20px 22px 22px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.shop-card__name {
+  font-family: var(--font-serif);
+  font-size: 1.24rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin: 0 0 6px;
+}
+
+.shop-card__meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  margin-bottom: 12px;
+}
+
+.shop-card__meta span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.shop-card__story {
+  font-size: 0.88rem;
+  color: var(--color-muted);
+  line-height: 1.6;
+  margin: 0 0 18px;
+  flex: 1;
+}
+
+.shop-card__foot {
+  padding-top: 14px;
+  border-top: var(--border-card);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.shop-card__count {
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: var(--color-text);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.shop-card__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 0.83rem;
+  text-decoration: none;
+}
+
+/* Seller Recruitment CTA Banner */
+.shops-cta-banner {
+  margin-top: 44px;
+  padding: 26px 32px;
+  border-radius: 16px;
+  background: linear-gradient(125deg, #103240 0%, #1a4a5e 65%, #1e5c6b 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  box-shadow: var(--shadow-card);
+}
+
+.shops-cta-banner__text {
+  font-size: 0.98rem;
+  font-weight: 500;
+  color: rgba(240, 248, 252, 0.94);
+}
+
+.shops-cta-banner__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 24px;
+  border-radius: 10px;
+  font-size: 0.86rem;
+  text-decoration: none;
+}
+
+@media (max-width: 860px) {
+  .shops-grid { grid-template-columns: 1fr; }
+  .shops-hero, .shops-filterbar, .shops-main { padding-left: 20px; padding-right: 20px; }
+}

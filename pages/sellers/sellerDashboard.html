@@ -4,8 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Seller Dashboard — LagunaFinds</title>
-  <link rel="stylesheet" href="../../styles/global-styles.css?v=2" />
-  <link rel="stylesheet" href="../../styles/sellers-styles/sellerDashboard.css?v=2" />
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=3" />
+  <link rel="stylesheet" href="../../styles/sellers-styles/sellerDashboard.css?v=3" />
 </head>
 <body>
 
@@ -18,55 +18,85 @@
   </nav>
 
   <div class="dash-layout">
-    <div class="dash-sidebar">
-      <div class="dash-sidebar__user">
-        <div class="dash-sidebar__avatar"><i data-icon="store" data-size="24"></i></div>
-        <div class="dash-sidebar__name" id="sellerSidebarName">Loading…</div>
-        <div class="dash-sidebar__role" id="sellerSidebarRole">Seller</div>
+    <main class="dash-main">
+      <div class="dash-head">
+        <div>
+          <h1>Seller Dashboard</h1>
+          <p class="dash-main__sub" id="sellerSub">Loading shop…</p>
+        </div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <a href="sellerOrders.html" class="btn-outline"><i data-icon="receipt" data-size="16"></i> Orders</a>
+          <button type="button" class="btn-primary" onclick="openAddModal()">+ Add Product</button>
+        </div>
       </div>
-      <nav class="dash-nav">
-        <a href="#" class="active"><i data-icon="home" data-size="17"></i> Dashboard</a>
-        <a href="sellerShopProfile.html"><i data-icon="edit" data-size="17"></i> Edit Profile</a>
-        <a href="#products"><i data-icon="package" data-size="17"></i> My Products</a>
-        <a href="#orders"><i data-icon="receipt" data-size="17"></i> Incoming Orders</a>
-      </nav>
-      <div class="dash-sidebar__logout">
-        <button class="logout-btn" onclick="LFAPI.logout()">Sign Out</button>
-      </div>
-    </div>
 
-    <div class="dash-main">
-      <h1>Seller Dashboard</h1>
-      <p class="dash-main__sub" id="sellerSub">Loading…</p>
-
+      <!-- 3 KPI Cards -->
       <div class="stats-grid">
-        <div class="stat-card"><div class="stat-card__icon"><i data-icon="package" data-size="22"></i></div><div class="stat-card__num" id="statActiveProducts">0</div><div class="stat-card__label">Active Products</div></div>
-        <div class="stat-card"><div class="stat-card__icon"><i data-icon="receipt" data-size="22"></i></div><div class="stat-card__num" id="statPendingOrders">0</div><div class="stat-card__label">Pending Orders</div></div>
-        <div class="stat-card"><div class="stat-card__icon"><i data-icon="banknote" data-size="22"></i></div><div class="stat-card__num" id="statTotalSales">₱ 0.00</div><div class="stat-card__label">Order Volume</div></div>
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <div class="stat-card__icon"><i data-icon="package" data-size="22"></i></div>
+            <span class="stat-card__pill stat-card__pill--live">• Live</span>
+          </div>
+          <div class="stat-card__num" id="statActiveProducts">0</div>
+          <div class="stat-card__label">Active Products</div>
+          <div class="stat-card__foot">
+            <span id="statStockSummary">0 items in stock</span>
+            <a href="#products" class="stat-card__link">Manage →</a>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <div class="stat-card__top">
+            <div class="stat-card__icon stat-card__icon--amber"><i data-icon="receipt" data-size="22"></i></div>
+            <span class="stat-card__pill stat-card__pill--warn" id="statPendingPill">Needs action</span>
+          </div>
+          <div class="stat-card__num" id="statPendingOrders">0</div>
+          <div class="stat-card__label">Pending Orders</div>
+          <div class="stat-card__foot">
+            <span id="statPendingSub">Awaiting confirmation</span>
+            <a href="sellerOrders.html?tab=pending" class="stat-card__link">Review →</a>
+          </div>
+        </div>
+
+        <div class="stat-card stat-card--teal">
+          <div class="stat-card__top">
+            <div class="stat-card__icon"><i data-icon="banknote" data-size="22"></i></div>
+            <span class="stat-card__pill stat-card__pill--green">↗ Volume</span>
+          </div>
+          <div class="stat-card__num" id="statTotalSales">₱ 0.00</div>
+          <div class="stat-card__label">Order Volume</div>
+          <div class="stat-card__foot">
+            <span id="statOrderCountSub">From 0 orders</span>
+            <a href="sellerOrders.html" class="stat-card__link">Details →</a>
+          </div>
+        </div>
       </div>
 
-      <div class="dash-section" id="products">
+      <!-- Urgent Pending Orders Spotlight -->
+      <section class="dash-section" id="pendingOrdersSection">
+        <div class="dash-section__header">
+          <div class="dash-section__title">
+            Pending Orders
+            <span class="urgent-dot" id="pendingDot" style="display:none;" aria-hidden="true"></span>
+          </div>
+          <a href="sellerOrders.html" class="dash-section__link">View all orders →</a>
+        </div>
+        <div class="pending-cards-stack" id="sellerPendingOrders">
+          <div class="seller-empty">Loading pending orders…</div>
+        </div>
+      </section>
+
+      <!-- My Products -->
+      <section class="dash-section" id="products">
         <div class="dash-section__header">
           <div class="dash-section__title">My Products</div>
-          <button class="btn-primary" onclick="openAddModal()">+ Add Product</button>
+          <button type="button" class="btn-primary" onclick="openAddModal()">+ Add Product</button>
         </div>
         <div class="products-grid" id="sellerProductsGrid">
-          <p style="color:var(--color-muted);">Loading products…</p>
+          <div class="seller-empty" style="grid-column:1/-1;">Loading products…</div>
         </div>
-      </div>
-
-      <div class="dash-section" id="orders">
-        <div class="dash-section__header"><div class="dash-section__title">Incoming Orders</div></div>
-        <table class="data-table">
-          <thead>
-            <tr><th>Order #</th><th>Buyer</th><th>Product</th><th>Qty</th><th>Total</th><th>Status</th><th>Action</th></tr>
-          </thead>
-          <tbody id="sellerOrdersBody">
-            <tr><td colspan="7" style="color:var(--color-muted);">Loading orders…</td></tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
+      </section>
+    </main>
   </div>
 
   <!-- Add / Edit Product Modal -->

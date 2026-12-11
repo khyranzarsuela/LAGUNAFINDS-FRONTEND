@@ -23,7 +23,7 @@ const LAGUNA_MUNICIPALITIES = [
     name: 'Calamba',
     product: 'Coffee & Freshwater Fish',
     products: ['Coffee', 'Bangus', 'Local Delicacies'],
-    history: 'Calamba is one of Laguna\'s oldest and largest cities, named after the kalambá (swamp laurel) trees that once covered the area. It is the birthplace of national hero Apolinario Mabini and a center of education and commerce.'
+    history: 'Calamba is one of Laguna\'s oldest and largest cities, famously known as the birthplace of Philippine national hero Dr. José Rizal, who was born on June 19, 1861 at the historic Rizal ancestral house. Named after the "kalambá" (earthenware water jar) and framed by Mt. Makiling and Laguna de Bay, Calamba blends deep revolutionary heritage with thriving hot-spring resorts, coffee roasters, and lakeside delicacies.'
   },
   {
     name: 'Calauan',

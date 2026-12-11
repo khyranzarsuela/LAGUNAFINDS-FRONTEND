@@ -16,7 +16,7 @@ body { padding-top: var(--nav-height); background: var(--color-bg); }
   background: rgba(255,255,255,0.12);
   border: 1px solid rgba(255,255,255,0.25);
   border-radius: 999px;
-  transition: all var(--transition);
+  transition: background-color var(--transition), border-color var(--transition), color var(--transition), transform var(--transition);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
   margin-bottom: 16px;
@@ -70,8 +70,8 @@ body { padding-top: var(--nav-height); background: var(--color-bg); }
   flex-direction: column;
   align-items: flex-start;
   gap: 28px;
-  padding: 48px 48px 40px;
-  max-width: 1300px;
+  padding: 44px var(--page-gutter, 24px) 38px;
+  max-width: var(--page-max, 1640px);
   margin: 0 auto;
 }
 
@@ -229,8 +229,8 @@ body { padding-top: var(--nav-height); background: var(--color-bg); }
   display: grid;
   grid-template-columns: 300px 1fr;
   gap: 28px;
-  padding: 32px 48px 64px;
-  max-width: 1300px;
+  padding: 32px var(--page-gutter, 24px) 64px;
+  max-width: var(--page-max, 1640px);
   margin: 0 auto;
   align-items: start;
 }

@@ -1,0 +1,375 @@
+/* ===== History of Laguna Page Styles ===== */
+body {
+  padding-top: var(--nav-height);
+  background: var(--color-bg);
+}
+
+/* Hero Banner with Faded Heritage Church Backdrop */
+.history-hero {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(120deg, #0d2b38 0%, #154255 60%, #1a5464 100%);
+  color: #fff;
+  padding: 58px var(--page-gutter, 24px) 52px;
+}
+
+.history-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: url('../../assets/images/heritage/laguna-church-banner.jpg') right center / cover no-repeat;
+  opacity: 0.34;
+  pointer-events: none;
+}
+
+.history-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(11, 35, 46, 0.96) 0%,
+    rgba(17, 54, 70, 0.86) 52%,
+    rgba(17, 54, 70, 0.34) 100%
+  );
+  pointer-events: none;
+}
+
+.history-hero__inner {
+  position: relative;
+  z-index: 1;
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+}
+
+.history-hero__pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(92, 255, 138, 0.16);
+  border: 1px solid rgba(92, 255, 138, 0.45);
+  color: var(--color-secondary);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 16px;
+}
+
+.history-hero__title {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 4.2vw, 3.1rem);
+  font-weight: 700;
+  line-height: 1.12;
+  margin-bottom: 12px;
+}
+
+.history-hero__sub {
+  font-size: 1.02rem;
+  color: rgba(236, 246, 250, 0.88);
+  max-width: 640px;
+  line-height: 1.65;
+}
+
+/* Era Filter Strip */
+.history-filters {
+  background: var(--color-white);
+  border-bottom: var(--border-card);
+  padding: 16px var(--page-gutter, 24px);
+  position: sticky;
+  top: var(--nav-height);
+  z-index: 50;
+}
+
+.history-filters__inner {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.era-pill {
+  padding: 8px 18px;
+  border-radius: 999px;
+  border: 1.5px solid rgba(26, 74, 94, 0.18);
+  background: transparent;
+  color: var(--color-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.era-pill:active {
+  transform: scale(0.97);
+}
+
+.era-pill:hover {
+  border-color: var(--color-primary);
+  background: rgba(26, 74, 94, 0.06);
+}
+
+.era-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .era-pill.active {
+  background: var(--color-secondary);
+  border-color: var(--color-secondary);
+  color: var(--color-secondary-text);
+}
+
+/* Main 2-Column Archive Layout */
+.history-main {
+  max-width: var(--page-max, 1640px);
+  margin: 0 auto;
+  padding: 36px var(--page-gutter, 24px) 72px;
+  display: grid;
+  grid-template-columns: 1.5fr 1fr;
+  gap: 36px;
+  align-items: start;
+}
+
+/* Vertical Timeline */
+.timeline {
+  position: relative;
+  padding-left: 34px;
+}
+
+.timeline::before {
+  content: '';
+  position: absolute;
+  left: 9px;
+  top: 12px;
+  bottom: 12px;
+  width: 2.5px;
+  background: linear-gradient(180deg, var(--color-secondary) 0%, var(--color-primary) 100%);
+  border-radius: 4px;
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 22px;
+  opacity: 0;
+  transform: translateY(8px);
+  animation: lfFadeUp 280ms var(--ease-out) forwards;
+}
+
+.timeline-item:nth-child(2) { animation-delay: 45ms; }
+.timeline-item:nth-child(3) { animation-delay: 85ms; }
+.timeline-item:nth-child(4) { animation-delay: 115ms; }
+.timeline-item:nth-child(n+5) { animation-delay: 140ms; }
+
+.timeline-item::before {
+  content: '';
+  position: absolute;
+  left: -31px;
+  top: 24px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-secondary);
+  border: 3px solid var(--color-primary);
+  box-shadow: 0 0 0 4px var(--color-bg);
+}
+
+.timeline-card {
+  padding: 24px 26px;
+}
+
+.timeline-card__year {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--color-secondary-dark);
+  background: rgba(92, 255, 138, 0.18);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 10px;
+}
+
+.timeline-card__title {
+  font-family: var(--font-serif);
+  font-size: 1.22rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 8px;
+}
+
+.timeline-card__desc {
+  font-size: 0.9rem;
+  color: var(--color-muted);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.timeline-card__links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.timeline-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  background: rgba(26, 74, 94, 0.08);
+  color: var(--color-primary);
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.timeline-chip:active {
+  transform: scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .timeline-chip:hover {
+    background: var(--color-secondary);
+    color: var(--color-secondary-text);
+    transform: translateY(-1px);
+  }
+}
+
+/* Featured Landmarks Column */
+.landmarks-heading {
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--color-muted);
+  margin-bottom: 14px;
+}
+
+.landmark-featured {
+  margin-bottom: 18px;
+}
+
+.landmark-card__img {
+  width: 100%;
+  height: 210px;
+  object-fit: cover;
+  display: block;
+}
+
+.landmark-grid-sm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.landmark-grid-sm .landmark-card__img {
+  height: 138px;
+}
+
+.landmark-card__body {
+  padding: 15px 18px;
+}
+
+.landmark-card__name {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--color-text);
+  margin-bottom: 3px;
+}
+
+.landmark-card__meta {
+  font-size: 0.78rem;
+  color: var(--color-muted);
+}
+
+.history-cta-box {
+  padding: 24px;
+  background: linear-gradient(135deg, #13394a, #1d596b);
+  color: #ffffff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+
+.history-cta-box h3 {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  margin-bottom: 8px;
+}
+
+.history-cta-box p {
+  font-size: 0.85rem;
+  color: rgba(235, 246, 250, 0.86);
+  line-height: 1.6;
+  margin-bottom: 16px;
+}
+
+.history-cta-box__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.history-cta-box .btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 18px;
+  border-radius: 10px;
+  font-size: 0.82rem;
+}
+
+.history-cta-box .btn-ghost {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  transition: background-color 180ms ease, transform 160ms var(--ease-out);
+}
+
+.history-cta-box .btn-ghost:active {
+  transform: scale(0.97);
+}
+
+.history-cta-box .btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.14);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline-item {
+    animation-name: lfFadeOnly;
+    animation-delay: 0ms !important;
+    transform: none;
+  }
+}
+
+@media (max-width: 960px) {
+  .history-main {
+    grid-template-columns: 1fr;
+    padding: 32px 20px 56px;
+  }
+  .history-hero, .history-filters {
+    padding-left: 20px;
+    padding-right: 20px;
+  }
+}
+
+@media (max-width: 540px) {
+  .landmark-grid-sm {
+    grid-template-columns: 1fr;
+  }
+}

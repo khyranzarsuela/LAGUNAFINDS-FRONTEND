@@ -17,7 +17,7 @@
     </div>
   </nav>
 
-  <div style="padding:110px 24px 64px;max-width:1080px;margin:0 auto;">
+  <div style="padding:104px var(--page-gutter,24px) 64px;max-width:var(--page-max,1640px);margin:0 auto;">
     <h1 style="font-family:var(--font-serif);margin-bottom:6px;">My Wishlist</h1>
     <p style="color:var(--color-muted);margin-bottom:28px;">Saved Laguna products synced with your database wishlist</p>
     <div id="wishlistRoot"><p style="color:var(--color-muted);">Loading wishlist…</p></div>
@@ -28,5 +28,10 @@
   <script src="../../scripts/cart.js"></script>
   <script src="../../scripts/nav.js"></script>
   <script src="../../scripts/wishlist.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', async () => {
+      await LFAPI.requireAuth([LFAPI.ROLE.USER]);
+    });
+  </script>
 </body>
 </html>

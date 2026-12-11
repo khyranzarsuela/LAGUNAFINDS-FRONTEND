@@ -17,7 +17,7 @@
     </div>
   </nav>
 
-  <div style="padding:110px 24px 64px;max-width:1050px;margin:0 auto;">
+  <div style="padding:104px var(--page-gutter,24px) 64px;max-width:var(--page-max,1640px);margin:0 auto;">
     <h1 style="font-family:var(--font-serif);margin-bottom:6px;">My Vouchers</h1>
     <p style="color:var(--color-muted);margin-bottom:28px;">Active promo codes from the database — click to apply directly to your cart</p>
     <div class="ud-promos" id="vouchersGrid"><p style="color:var(--color-muted);">Loading vouchers…</p></div>
@@ -36,6 +36,8 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.USER]);
+      if (!user) return;
       const grid = document.getElementById('vouchersGrid');
       try {
         const res = await LFAPI.vouchers.list();

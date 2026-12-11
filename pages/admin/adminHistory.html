@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>History &amp; Landmarks — Admin · LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=3" />
+  <link rel="stylesheet" href="../../styles/features.css?v=2" />
+  <link rel="stylesheet" href="../../styles/admin-styles/adminDashboard.css?v=3" />
+</head>
+<body>
+
+<div class="admin-layout">
+  <aside class="admin-sidebar">
+    <div class="admin-logo">
+      <a href="adminDashboard.html" style="color:inherit;text-decoration:none;">LagunaFinds</a>
+      <span>Admin Panel</span>
+    </div>
+    <nav class="admin-nav">
+      <div class="admin-nav__section">Overview</div>
+      <a href="adminDashboard.html"><i data-icon="bar-chart" data-size="17"></i> Dashboard</a>
+      <div class="admin-nav__section">Management</div>
+      <a href="adminUsersSellers.html"><i data-icon="users" data-size="17"></i> Users &amp; Sellers <span class="admin-nav__badge" id="navPendingBadge" style="display:none;">0</span></a>
+      <a href="adminCategories.html"><i data-icon="folder" data-size="17"></i> Categories</a>
+      <a href="adminMunicipalities.html"><i data-icon="map-pin" data-size="17"></i> Municipalities</a>
+      <a href="adminHistory.html" class="active"><i data-icon="book-open" data-size="17"></i> History &amp; Landmarks</a>
+      <a href="adminVouchers.html"><i data-icon="ticket" data-size="17"></i> Vouchers &amp; Promos</a>
+      <a href="adminRiders.html"><i data-icon="bike" data-size="17"></i> Riders</a>
+    </nav>
+    <div class="admin-logout">
+      <button onclick="LFAPI.logout()"><i data-icon="log-out" data-size="16"></i> Sign Out</button>
+    </div>
+  </aside>
+
+  <main class="admin-main">
+    <div class="admin-topbar">
+      <div>
+        <h1>Laguna History &amp; Landmarks CMS</h1>
+        <div id="todayDate" style="font-size:0.82rem;color:var(--color-muted);"></div>
+      </div>
+      <div class="admin-topbar__right">
+        <div class="admin-user"><i data-icon="user" data-size="15"></i> <span id="adminUserLabel">Admin · LagunaFinds</span></div>
+      </div>
+    </div>
+
+    <!-- History Timeline Events -->
+    <div class="admin-section">
+      <div class="admin-section__header">
+        <div class="admin-section__title"><i data-icon="book-open" data-size="17"></i> Provincial History Timeline</div>
+        <div class="admin-section__controls">
+          <button class="btn-primary btn-sm" onclick="LFAdmin.openHistoryModal()">+ Add History Event</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Order</th><th>Era</th><th>Year Label</th><th>Title</th><th>Linked Town</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="historyEventsBody"><tr><td colspan="7" style="color:var(--color-muted);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Featured Heritage Landmarks -->
+    <div class="admin-section">
+      <div class="admin-section__header">
+        <div class="admin-section__title"><i data-icon="landmark" data-size="17"></i> Featured Heritage Landmarks</div>
+        <div class="admin-section__controls">
+          <button class="btn-primary btn-sm" onclick="LFAdmin.openLandmarkModal()">+ Add Landmark</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Photo</th><th>Landmark Name</th><th>Subtitle</th><th>Town</th><th>Featured</th><th>Actions</th></tr></thead>
+          <tbody id="landmarksBody"><tr><td colspan="6" style="color:var(--color-muted);">Loading…</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- HISTORY EVENT MODAL -->
+<div id="historyModal" style="display:none;position:fixed;inset:0;background:rgba(15,30,40,0.6);z-index:3000;align-items:center;justify-content:center;padding:20px;">
+  <div class="modal-card" style="background:var(--color-white);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+    <button onclick="LFAdmin.closeHistoryModal()" style="position:absolute;top:12px;right:14px;border:none;background:rgba(26,74,94,.08);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;">&times;</button>
+    <h3 id="historyModalTitle" style="margin-bottom:14px;"><i data-icon="book-open" data-size="18"></i> Add History Event</h3>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Era</label>
+        <select id="histEra" class="admin-input" style="width:100%;">
+          <option value="spanish">1571 Spanish Era</option>
+          <option value="rizal">1861 Rizal's Calamba</option>
+          <option value="revolution">1898 Revolution</option>
+          <option value="crafts">Living Crafts</option>
+        </select>
+      </div>
+      <div>
+        <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Sort Order</label>
+        <input id="histSort" type="number" min="0" value="1" class="admin-input" style="width:100%;" />
+      </div>
+    </div>
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Year / Period Label</label>
+    <input id="histYear" class="admin-input" style="width:100%;margin-bottom:12px;" placeholder="e.g. 1571 · Founding of La Laguna" />
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Event Title</label>
+    <input id="histTitle" class="admin-input" style="width:100%;margin-bottom:12px;" placeholder="e.g. Founding of La Provincia de la Laguna" />
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Linked Town / Municipality</label>
+    <select id="histMuni" class="admin-input" style="width:100%;margin-bottom:12px;"></select>
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Historical Description</label>
+    <textarea id="histDesc" rows="4" class="admin-input" style="width:100%;margin-bottom:16px;"></textarea>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary" style="flex:1;" onclick="LFAdmin.saveHistoryEvent()">Save Event</button>
+      <button onclick="LFAdmin.closeHistoryModal()" class="btn-cancel" style="flex:1;padding:10px;border:1.5px solid #d0dde2;border-radius:9px;background:var(--color-white);cursor:pointer;font-weight:600;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<!-- HERITAGE LANDMARK MODAL (Upload photo only) -->
+<div id="landmarkModal" style="display:none;position:fixed;inset:0;background:rgba(15,30,40,0.6);z-index:3000;align-items:center;justify-content:center;padding:20px;">
+  <div class="modal-card" style="background:var(--color-white);border-radius:16px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:26px;position:relative;box-shadow:0 24px 60px rgba(0,0,0,0.28);">
+    <button onclick="LFAdmin.closeLandmarkModal()" style="position:absolute;top:12px;right:14px;border:none;background:rgba(26,74,94,.08);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:1.1rem;">&times;</button>
+    <h3 id="landmarkModalTitle" style="margin-bottom:14px;"><i data-icon="landmark" data-size="18"></i> Add Heritage Landmark</h3>
+
+    <div id="lmPreview" style="width:100%;height:150px;border-radius:10px;overflow:hidden;margin-bottom:12px;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);"></div>
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Upload Landmark Photo</label>
+    <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+      <input type="file" id="lmFileInput" accept="image/*" />
+      <button type="button" id="lmRemoveImgBtn" onclick="LFAdmin.removeLandmarkPhoto()" style="display:none;padding:5px 10px;border:1px solid #d4b0b0;background:var(--color-white);color:#dc2626;border-radius:6px;font-size:0.74rem;cursor:pointer;white-space:nowrap;">Remove</button>
+    </div>
+    <p id="lmUploadStatus" style="font-size:0.76rem;color:var(--color-muted);margin:-6px 0 12px;"></p>
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Landmark Name</label>
+    <input id="lmName" class="admin-input" style="width:100%;margin-bottom:12px;" placeholder="e.g. Rizal Shrine · Calamba" />
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Subtitle</label>
+    <input id="lmSubtitle" class="admin-input" style="width:100%;margin-bottom:12px;" placeholder="e.g. National Hero Birthplace · Est. 1861" />
+
+    <div style="display:grid;grid-template-columns:1fr 110px;gap:10px;margin-bottom:12px;">
+      <div>
+        <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Municipality</label>
+        <select id="lmMuni" class="admin-input" style="width:100%;"></select>
+      </div>
+      <div>
+        <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Sort Order</label>
+        <input id="lmSort" type="number" min="0" value="1" class="admin-input" style="width:100%;" />
+      </div>
+    </div>
+
+    <label style="font-size:0.76rem;font-weight:700;display:block;margin-bottom:4px;">Short Description</label>
+    <textarea id="lmDesc" rows="3" class="admin-input" style="width:100%;margin-bottom:16px;"></textarea>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn-primary" id="lmSaveBtn" style="flex:1;" onclick="LFAdmin.saveLandmark()">Save Landmark</button>
+      <button onclick="LFAdmin.closeLandmarkModal()" class="btn-cancel" style="flex:1;padding:10px;border:1.5px solid #d0dde2;border-radius:9px;background:var(--color-white);cursor:pointer;font-weight:600;">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script src="../../scripts/icons.js"></script>
+<script src="../../scripts/api.js"></script>
+<script src="../../scripts/nav.js"></script>
+<script src="../../scripts/admin-pages.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', () => LFAdmin.init('history'));
+</script>
+</body>
+</html>

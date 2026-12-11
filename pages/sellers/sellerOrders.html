@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Orders — Seller Dashboard · LagunaFinds</title>
+  <link rel="stylesheet" href="../../styles/global-styles.css?v=3" />
+  <link rel="stylesheet" href="../../styles/sellers-styles/sellerDashboard.css?v=3" />
+</head>
+<body>
+
+  <nav class="navbar scrolled">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="sellerDashboard.html">Dashboard</a>
+      <a id="navViewStore" href="sellerShop.html">View Store</a>
+    </div>
+  </nav>
+
+  <div class="dash-layout">
+    <main class="dash-main">
+      <div class="dash-head">
+        <div>
+          <h1>Orders</h1>
+          <p class="dash-main__sub">Pack new orders, then hand them to the rider.</p>
+        </div>
+        <a href="sellerDashboard.html" class="btn-outline">← Back to Dashboard</a>
+      </div>
+
+      <!-- Chrome / Google-Tab Seller Orders Workspace -->
+      <section class="seller-orders-shell" aria-label="Seller order stages">
+        <div class="chrome-tabs" id="sellerOrderTabs" role="tablist">
+          <button type="button" class="chrome-tab active" role="tab" aria-selected="true" data-tab="pending">
+            <i data-icon="bell" data-size="15"></i>
+            <span>Pending</span>
+            <span class="chrome-tab__count" id="scnt-pending">0</span>
+          </button>
+          <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="shipped">
+            <i data-icon="package" data-size="15"></i>
+            <span>Shipped</span>
+            <span class="chrome-tab__count" id="scnt-shipped">0</span>
+          </button>
+          <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="to_pickup">
+            <i data-icon="bike" data-size="15"></i>
+            <span>To pickup</span>
+            <span class="chrome-tab__count" id="scnt-to_pickup">0</span>
+          </button>
+          <button type="button" class="chrome-tab" role="tab" aria-selected="false" data-tab="delivered">
+            <i data-icon="check-circle" data-size="15"></i>
+            <span>Delivered</span>
+            <span class="chrome-tab__count" id="scnt-delivered">0</span>
+          </button>
+        </div>
+
+        <div class="seller-orders-panel" id="sellerOrdersPanel" role="tabpanel">
+          <div class="seller-empty">Loading orders…</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="../../scripts/icons.js"></script>
+  <script src="../../scripts/api.js"></script>
+  <script src="../../scripts/nav.js"></script>
+  <script>
+    let allOrders = [];
+    let activeTab = 'pending';
+    let lastSnapshot = '';
+
+    const TAB_CAPTIONS = {
+      pending:   'Ready to accept and pack.',
+      shipped:   'Packed and ready for rider pickup.',
+      to_pickup: 'Rider accepted the delivery and is picking it up.',
+      delivered: 'Rider delivered the item to the buyer.'
+    };
+
+    function resolveImg(url) {
+      if (!url) return '';
+      if (/^(https?:|\/)/.test(url)) return url;
+      return '../../' + url;
+    }
+
+    function timeAgo(dateStr) {
+      if (!dateStr) return 'Recently';
+      const d = new Date(String(dateStr).replace(' ', 'T'));
+      if (isNaN(d.getTime())) return String(dateStr).slice(0, 10);
+      const diffMin = Math.max(1, Math.floor((Date.now() - d.getTime()) / 60000));
+      if (diffMin < 60) return `${diffMin} min ago`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} hr${diffHr === 1 ? '' : 's'} ago`;
+      const diffDay = Math.floor(diffHr / 24);
+      return diffDay === 1 ? 'Yesterday' : `${diffDay} days ago`;
+    }
+
+    function getSellerBucket(o) {
+      if (o.status === 'cancelled') return 'cancelled';
+      if (o.status === 'delivered') return 'delivered';
+      if (o.status === 'pending' || o.status === 'confirmed') return 'pending';
+      const hasRider = o.rider_id !== null && o.rider_id !== undefined && Number(o.rider_id) > 0;
+      if (o.status === 'out_for_delivery' || (o.status === 'packed' && hasRider)) return 'to_pickup';
+      return 'shipped';
+    }
+
+    function updateTabCounts() {
+      const counts = { pending: 0, shipped: 0, to_pickup: 0, delivered: 0 };
+      allOrders.forEach(o => {
+        const b = getSellerBucket(o);
+        if (counts[b] !== undefined) counts[b]++;
+      });
+      Object.keys(counts).forEach(k => {
+        const el = document.getElementById(`scnt-${k}`);
+        if (el) el.textContent = counts[k];
+      });
+    }
+
+    function renderTab() {
+      updateTabCounts();
+      const list = allOrders.filter(o => getSellerBucket(o) === activeTab);
+      const panel = document.getElementById('sellerOrdersPanel');
+      panel.style.animation = 'none';
+      panel.offsetHeight;
+      panel.style.animation = '';
+
+      const captionHtml = `<p class="seller-orders-caption">${TAB_CAPTIONS[activeTab] || ''}</p>`;
+
+      if (!list.length) {
+        const emptyMsgs = {
+          pending:   'No pending orders right now. New buyer orders will appear here immediately.',
+          shipped:   'No packed orders waiting for a rider right now.',
+          to_pickup: 'No orders currently claimed for rider pickup.',
+          delivered: 'No delivered orders yet.'
+        };
+        panel.innerHTML = captionHtml + `
+          <div class="seller-empty">
+            <p style="margin:0;">${emptyMsgs[activeTab] || 'No orders in this stage.'}</p>
+          </div>`;
+        return;
+      }
+
+      const cardsHtml = list.map(o => {
+        const thumb = resolveImg(o.product_image);
+        const addr = o.delivery_address || o.buyer_address || o.municipality_name || 'Laguna';
+        const buyerLabel = o.contact_name || o.buyer_name || 'Buyer';
+        const isPending = activeTab === 'pending';
+
+        let actionHtml = '';
+        if (activeTab === 'pending') {
+          actionHtml = `
+            <button type="button" class="btn-primary" onclick="acceptAndPack(${o.id}, '${LFAPI.esc(o.order_number || o.id)}')">
+              ${LFIcons.svg('package', 15)} Accept &amp; Pack
+            </button>`;
+        } else if (activeTab === 'shipped') {
+          actionHtml = `<span class="waiting-pill">${LFIcons.svg('clock', 14)} Waiting for rider</span>`;
+        } else if (activeTab === 'to_pickup') {
+          const isInTransit = o.status === 'out_for_delivery';
+          actionHtml = isInTransit
+            ? `
+              <span class="waiting-pill" style="background:rgba(92,255,138,0.2);color:var(--color-secondary-text);">${LFIcons.svg('truck', 14)} In Transit</span>
+              <button type="button" class="btn-teal" onclick="trackRider(${o.id})">
+                ${LFIcons.svg('compass', 15)} Track rider
+              </button>`
+            : `
+              <button type="button" class="btn-primary" onclick="markHandedToRider(${o.id}, '${LFAPI.esc(o.order_number || o.id)}')">
+                ${LFIcons.svg('truck', 15)} Handed to Rider
+              </button>
+              <button type="button" class="btn-teal" onclick="trackRider(${o.id})">
+                ${LFIcons.svg('compass', 15)} Track rider
+              </button>`;
+        } else {
+          actionHtml = `
+            <button type="button" class="btn-outline" onclick="viewReceipt(${o.id})">
+              ${LFIcons.svg('receipt', 15)} View receipt
+            </button>`;
+        }
+
+        const personLine = activeTab === 'to_pickup' && o.rider_name
+          ? `${LFIcons.svg('bike', 15)} Rider: ${LFAPI.esc(o.rider_name)}`
+          : `${LFIcons.svg('user', 15)} ${LFAPI.esc(buyerLabel)}`;
+
+        return `
+          <article class="pending-card ${isPending ? '' : 'pending-card--neutral'}">
+            <div class="pending-card__body">
+              <div class="pending-card__prod">
+                <div class="pending-card__thumb">
+                  ${thumb ? `<img src="${LFAPI.esc(thumb)}" alt="${LFAPI.esc(o.product_name || 'Order')}" loading="lazy" />` : LFIcons.svg('package', 22)}
+                </div>
+                <div style="min-width:0;">
+                  <div class="pending-card__order-num">Order #${LFAPI.esc(o.order_number || o.id)} · ${LFAPI.esc(timeAgo(o.placed_at))}</div>
+                  <div class="pending-card__name">${LFAPI.esc(o.product_name || 'Order Item')}</div>
+                  <div class="pending-card__meta">Qty ${Number(o.quantity || 1)} · <strong>${LFAPI.formatPeso(o.price)}</strong></div>
+                </div>
+              </div>
+              <div class="pending-card__buyer">
+                <span>${personLine}</span>
+                <span>${LFIcons.svg('map-pin', 15)} ${LFAPI.esc(addr)}</span>
+              </div>
+              <div class="pending-card__actions pending-card__actions--row">
+                ${actionHtml}
+              </div>
+            </div>
+          </article>`;
+      }).join('');
+
+      panel.innerHTML = captionHtml + `<div class="pending-cards-stack">${cardsHtml}</div>`;
+    }
+
+    async function acceptAndPack(orderId, orderNumber) {
+      const ok = await LFModal.confirm(
+        `Accept & pack Order #${orderNumber}?\nIt will move to Shipped (ready for rider pickup) and notify the buyer immediately.`,
+        { title: 'Accept & Pack Order', confirmText: 'Accept & Pack' }
+      );
+      if (!ok) return;
+      try {
+        await LFAPI.orders.updateStatus(orderId, 'packed');
+        await LFModal.success(`Order #${orderNumber} is packed and ready for rider pickup. The buyer has been notified!`, 'Order Packed');
+        await loadOrders(true);
+      } catch (err) {
+        await LFModal.error(err.message || 'Could not pack order.', 'Action Failed');
+      }
+    }
+
+    async function markHandedToRider(orderId, orderNumber) {
+      const ok = await LFModal.confirm(
+        `Confirm handover of Order #${orderNumber} to the rider?\nStatus will update to In Transit (Out for Delivery) and notify both the buyer and rider.`,
+        { title: 'Confirm Rider Handover', confirmText: 'Confirm Handover' }
+      );
+      if (!ok) return;
+      try {
+        await LFAPI.orders.updateStatus(orderId, 'out_for_delivery');
+        await LFModal.success(`Order #${orderNumber} is now In Transit! Both the buyer and rider have been notified.`, 'Handed to Rider');
+        await loadOrders(true);
+      } catch (err) {
+        await LFModal.error(err.message || 'Could not confirm handover.', 'Update Failed');
+      }
+    }
+
+    async function trackRider(orderId) {
+      const o = allOrders.find(x => Number(x.id) === Number(orderId));
+      if (!o) return;
+      const stage = o.status === 'out_for_delivery' ? 'Picked up · Out for Delivery to Buyer' : 'Rider assigned · Heading to your shop for pickup';
+      const msg = [
+        `Order: #${o.order_number || o.id}`,
+        `Status: ${stage}`,
+        `Rider: ${o.rider_name || 'Assigned Rider'}${o.rider_phone ? ' (' + o.rider_phone + ')' : ''}`,
+        `Buyer: ${o.contact_name || o.buyer_name || 'Buyer'}`,
+        `Destination: ${o.delivery_address || o.buyer_address || 'Laguna'}`,
+        o.assigned_at ? `Claimed At: ${o.assigned_at}` : ''
+      ].filter(Boolean).join('\n');
+      await LFModal.alert(msg, 'Rider Pickup & Tracking', 'info');
+    }
+
+    async function viewReceipt(orderId) {
+      const o = allOrders.find(x => Number(x.id) === Number(orderId));
+      if (!o) return;
+      const msg = [
+        `Order #: ${o.order_number || o.id}`,
+        `Product: ${o.product_name || 'Item'} × ${o.quantity || 1}`,
+        `Amount: ${LFAPI.formatPeso(o.price)}`,
+        `Buyer: ${o.contact_name || o.buyer_name || 'Buyer'}`,
+        `Address: ${o.delivery_address || o.buyer_address || 'Laguna'}`,
+        `Payment: ${String(o.payment_method || 'cod').toUpperCase()}`,
+        o.rider_name ? `Delivered By: ${o.rider_name}` : '',
+        o.delivered_at ? `Delivered At: ${o.delivered_at}` : ''
+      ].filter(Boolean).join('\n');
+      await LFModal.alert(msg, 'Delivery Receipt', 'success');
+    }
+
+    async function loadOrders(forceRender = false) {
+      try {
+        const res = await LFAPI.orders.list();
+        const next = res.orders || [];
+        const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status]));
+        if (!forceRender && snap === lastSnapshot) return;
+        lastSnapshot = snap;
+        allOrders = next;
+        renderTab();
+      } catch (err) {
+        if (forceRender) {
+          document.getElementById('sellerOrdersPanel').innerHTML =
+            `<div class="seller-empty" style="color:#b91c1c;">${LFAPI.esc(err.message)}</div>`;
+        }
+      }
+    }
+
+    document.querySelectorAll('#sellerOrderTabs .chrome-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('#sellerOrderTabs .chrome-tab').forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        activeTab = tab.dataset.tab;
+        renderTab();
+      });
+    });
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await LFAPI.requireAuth([LFAPI.ROLE.SELLER]);
+      if (!user) return;
+      const storeLink = document.getElementById('navViewStore');
+      if (storeLink) storeLink.href = `sellerShop.html?id=${user.id}`;
+
+      const tabParam = new URLSearchParams(location.search).get('tab');
+      if (tabParam && document.querySelector(`#sellerOrderTabs .chrome-tab[data-tab="${tabParam}"]`)) {
+        activeTab = tabParam;
+        document.querySelectorAll('#sellerOrderTabs .chrome-tab').forEach(t => {
+          const match = t.dataset.tab === activeTab;
+          t.classList.toggle('active', match);
+          t.setAttribute('aria-selected', String(match));
+        });
+      }
+
+      await loadOrders(true);
+      setInterval(() => {
+        if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
+      }, 4000);
+      window.addEventListener('focus', () => loadOrders(false).catch(() => {}));
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
+      });
+    });
+  </script>
+</body>
+</html>

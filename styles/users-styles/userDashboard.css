@@ -147,9 +147,9 @@ body { background: var(--color-bg); }
 }
 
 .ud-section__inner {
-  max-width: 1100px;
+  max-width: var(--page-max, 1640px);
   margin: 0 auto;
-  padding: 0 48px;
+  padding: 0 var(--page-gutter, 24px);
   display: flex;
   flex-direction: column;
   gap: 60px;
@@ -221,7 +221,11 @@ body { background: var(--color-bg); }
   display: flex;
   flex-direction: column;
   box-shadow: 0 10px 26px rgba(15, 38, 52, 0.14), 0 2px 6px rgba(15, 38, 52, 0.08);
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
+}
+
+.ud-promo-card:active {
+  transform: scale(0.98);
 }
 
 .ud-promo-card::after {
@@ -236,9 +240,11 @@ body { background: var(--color-bg); }
   pointer-events: none;
 }
 
-.ud-promo-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 18px 38px rgba(15, 38, 52, 0.22);
+@media (hover: hover) and (pointer: fine) {
+  .ud-promo-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 18px 38px rgba(15, 38, 52, 0.22);
+  }
 }
 
 .ud-promo-card__cta {
@@ -310,12 +316,14 @@ body { background: var(--color-bg); }
   align-items: flex-start;
   gap: 16px;
   box-shadow: var(--shadow-card, 0 4px 16px rgba(15, 38, 52, 0.07));
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
 }
 
-.ud-txn:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(15, 38, 52, 0.14));
+@media (hover: hover) and (pointer: fine) {
+  .ud-txn:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(15, 38, 52, 0.14));
+  }
 }
 
 .ud-txn__thumb {
@@ -389,12 +397,18 @@ body { background: var(--color-bg); }
   align-items: center;
   overflow: hidden;
   box-shadow: var(--shadow-card, 0 4px 16px rgba(15, 38, 52, 0.07));
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms ease;
 }
 
-.ud-voucher:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(15, 38, 52, 0.14));
+@media (hover: hover) and (pointer: fine) {
+  .ud-voucher:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-card-hover, 0 14px 32px rgba(15, 38, 52, 0.14));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ud-promo-card:hover, .ud-txn:hover, .ud-voucher:hover { transform: none !important; }
 }
 
 .ud-voucher--used {

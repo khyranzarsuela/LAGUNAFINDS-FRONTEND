@@ -86,6 +86,15 @@
   <script src="../../scripts/wishlist.js"></script>
   <script>
     let allProducts = [];
+    let isSellerPreviewMode = false;
+
+    function detectSellerMode() {
+      try {
+        const cached = JSON.parse(sessionStorage.getItem('lagunafinds_user') || 'null');
+        if (cached && cached.loggedIn && LFAPI.activeRole(cached) === 'seller') return true;
+      } catch {}
+      return false;
+    }
 
     function renderShopProducts(list) {
       const grid = document.getElementById('shopGrid');
@@ -97,11 +106,13 @@
         const bgStyle = p.image_url
           ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
           : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+        const clickAttr = isSellerPreviewMode ? '' : ` onclick="location.href='../product-detail.html?id=${p.id}'"`;
+        const quickAdd = isSellerPreviewMode ? '' : `<div class="product-card__quick-add" data-id="${p.id}">Add to Cart</div>`;
         return `
-          <div class="product-card" data-id="${p.id}" onclick="location.href='../product-detail.html?id=${p.id}'">
+          <div class="product-card" data-id="${p.id}"${clickAttr}${isSellerPreviewMode ? ' style="cursor:default;"' : ''}>
             <div class="product-card__img-wrap" style="${bgStyle}">
               ${p.badge ? `<span class="product-card__badge">${LFAPI.esc(p.badge)}</span>` : ''}
-              <div class="product-card__quick-add" data-id="${p.id}">Add to Cart</div>
+              ${quickAdd}
             </div>
             <div class="product-card__meta">
               <span class="product-card__municipality">${LFAPI.esc(p.municipality_name)}</span>
@@ -111,24 +122,36 @@
           </div>`;
       }).join('');
 
-      grid.querySelectorAll('.product-card__quick-add').forEach(btn => {
-        btn.addEventListener('click', function (e) {
-          e.stopPropagation();
-          const p = allProducts.find(x => x.id === Number(this.dataset.id));
-          if (!p) return;
-          addToCart({
-            id: p.id, product_id: p.id, name: p.name, town: p.municipality_name, price: Number(p.price),
-            img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+      if (!isSellerPreviewMode) {
+        grid.querySelectorAll('.product-card__quick-add').forEach(btn => {
+          btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            const p = allProducts.find(x => x.id === Number(this.dataset.id));
+            if (!p) return;
+            addToCart({
+              id: p.id, product_id: p.id, name: p.name, town: p.municipality_name, price: Number(p.price),
+              img: p.image_url ? `url('${p.image_url}') center/cover no-repeat` : (p.bg_gradient || '')
+            });
+            this.innerHTML = LFIcons.svg('check', 14) + ' Added';
+            setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
           });
-          this.innerHTML = LFIcons.svg('check', 14) + ' Added';
-          setTimeout(() => { this.textContent = 'Add to Cart'; }, 1400);
         });
-      });
-
-      if (window.LFWishlist) LFWishlist.enhanceCards();
+        if (window.LFWishlist) LFWishlist.enhanceCards();
+      }
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+      isSellerPreviewMode = detectSellerMode();
+      if (isSellerPreviewMode) {
+        const bannerContent = document.querySelector('.shop-banner__content');
+        if (bannerContent && !document.querySelector('.shop-banner__back')) {
+          const back = document.createElement('a');
+          back.href = 'sellerDashboard.html';
+          back.className = 'shop-banner__back';
+          back.innerHTML = `${LFIcons.svg('arrow-left', 15)} Back to Seller Dashboard`;
+          bannerContent.insertBefore(back, bannerContent.firstChild);
+        }
+      }
       const params = new URLSearchParams(window.location.search);
       let sellerId = parseInt(params.get('id') || '0', 10);
       const muni = params.get('municipality') || '';

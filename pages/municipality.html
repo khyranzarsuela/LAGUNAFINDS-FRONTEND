@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Municipality — LagunaFinds</title>
   <link rel="stylesheet" href="../styles/global-styles.css" />
-  <link rel="stylesheet" href="../styles/users-styles/municipality.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/municipality.css?v=3" />
 </head>
 <body>
 
@@ -20,41 +20,86 @@
     </div>
   </nav>
 
-  <section id="muniHero" style="padding:120px 40px 64px;color:#fff;background:linear-gradient(135deg,#1a4a5e,#2d6b4a);">
-    <div style="max-width:1100px;margin:0 auto;">
-      <p style="font-size:0.8rem;letter-spacing:0.14em;text-transform:uppercase;opacity:0.85;margin-bottom:8px;">Laguna Municipality Spotlight</p>
-      <h1 id="muniTitle" style="font-family:var(--font-serif);font-size:clamp(2.2rem,5vw,3.4rem);margin-bottom:10px;">Loading…</h1>
-      <p id="muniSig" style="font-size:1.05rem;opacity:0.92;"></p>
-      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap;">
-        <a id="muniShopAll" href="catalog.html" class="btn-secondary" style="padding:10px 22px;border-radius:4px;text-decoration:none;font-size:0.85rem;">Shop Town Products →</a>
-        <a href="../index.html#municipalities" style="padding:10px 22px;border:1.5px solid rgba(255,255,255,0.7);color:#fff;border-radius:4px;font-weight:600;text-decoration:none;font-size:0.85rem;">← All Towns</a>
-      </div>
+  <!-- ===== HERO BANNER ===== -->
+  <header class="muni-hero" id="muniHero">
+    <div class="muni-hero__bg" id="muniHeroBg"></div>
+    <div class="muni-hero__inner">
+      <nav class="muni-breadcrumb" aria-label="Breadcrumb">
+        <a href="towns.html" class="muni-breadcrumb__back">← Back to All Towns</a>
+        <span class="muni-breadcrumb__sep">/</span>
+        <a href="towns.html">Towns</a>
+        <span class="muni-breadcrumb__sep">›</span>
+        <span id="muniBcName">Loading…</span>
+      </nav>
+
+      <div class="muni-hero__pill" id="muniPill">Laguna Locality</div>
+      <h1 class="muni-hero__title" id="muniTitle">Loading…</h1>
+      <p class="muni-hero__tagline" id="muniTagline"></p>
+
+      <div class="muni-hero__chips" id="muniMetaChips"></div>
     </div>
-  </section>
+  </header>
 
-  <div style="max-width:1100px;margin:48px auto;padding:0 24px;">
-    <section id="muniHistoryBox" class="lf-card" style="padding:32px;margin-bottom:40px;display:none;">
-      <h2 style="font-family:var(--font-serif);margin-bottom:12px;color:var(--color-primary);">Heritage & History</h2>
-      <p id="muniHistoryText" style="line-height:1.8;color:var(--color-text);"></p>
-      <div id="muniChips" style="margin-top:18px;display:flex;gap:8px;flex-wrap:wrap;"></div>
-    </section>
+  <!-- ===== MAIN CONTENT ===== -->
+  <main class="muni-main">
 
-    <section style="margin-bottom:48px;">
-      <h2 id="muniProductsHeading" style="font-family:var(--font-serif);margin-bottom:20px;">Products</h2>
-      <div class="products-grid" id="muniProductsGrid">
-        <p style="color:var(--color-muted);">Loading products…</p>
+    <!-- 2-Column Heritage & Iconic Landmarks Row -->
+    <section class="muni-heritage-row" id="muniHeritageRow">
+      <article class="lf-card muni-history-card">
+        <h2 class="muni-history-card__title" id="muniHistoryHeading">History</h2>
+        <p class="muni-history-card__text" id="muniHistoryText">Loading local history…</p>
+        <div class="muni-specialty-chips" id="muniSpecialtyChips"></div>
+      </article>
+
+      <div class="muni-landmarks-col" id="muniLandmarksCol">
+        <div class="muni-landmarks-col__head">
+          <h2 class="muni-landmarks-col__title">Iconic Landmarks</h2>
+          <a href="history.html" class="muni-inline-link">Full Laguna History →</a>
+        </div>
+        <div class="muni-landmarks-grid" id="muniLandmarksGrid"></div>
       </div>
     </section>
 
-    <section id="muniShopsSection" style="margin-bottom:48px;display:none;">
-      <h2 id="muniShopsHeading" style="font-family:var(--font-serif);margin-bottom:20px;">Local Makers</h2>
-      <div id="muniShopsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:20px;"></div>
+    <!-- Famous Products of [City] -->
+    <section class="muni-section" id="muniProductsSection">
+      <div class="muni-section__head">
+        <div>
+          <h2 class="muni-section__title" id="muniProductsHeading">Famous Products</h2>
+          <p class="muni-section__sub" id="muniProductsSub"></p>
+        </div>
+        <div class="muni-section__actions">
+          <a href="users/userShops.html" class="muni-inline-link" id="muniViewShopsLink">View All Shops →</a>
+        </div>
+      </div>
+
+      <div class="muni-filter-bar" id="muniCatBar" style="display:none;"></div>
+
+      <div class="muni-products-grid" id="muniProductsGrid">
+        <p class="muni-empty">Loading products…</p>
+      </div>
     </section>
-  </div>
+
+    <!-- Verified Shops in [City] -->
+    <section class="muni-section" id="muniShopsSection">
+      <div class="muni-section__head">
+        <div>
+          <h2 class="muni-section__title" id="muniShopsHeading">Verified Shops</h2>
+          <p class="muni-section__sub" id="muniShopsSub">Support local workshops, kitchens, and verified artisans in this locality.</p>
+        </div>
+        <div class="muni-section__actions">
+          <a href="users/userShops.html" class="muni-inline-link">Browse All Laguna Shops →</a>
+        </div>
+      </div>
+
+      <div class="muni-shops-grid" id="muniShopsGrid">
+        <p class="muni-empty">Loading verified shops…</p>
+      </div>
+    </section>
+
+  </main>
 
   <script src="../scripts/icons.js"></script>
   <script src="../scripts/api.js"></script>
-  <script src="../scripts/municipalities.js"></script>
   <script src="../scripts/cart.js"></script>
   <script src="../scripts/nav.js"></script>
   <script src="../scripts/wishlist.js"></script>

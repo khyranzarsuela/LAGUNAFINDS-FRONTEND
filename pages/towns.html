@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Towns &amp; Cities of Laguna — LagunaFinds</title>
+  <link rel="stylesheet" href="../styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="../styles/users-styles/towns.css?v=2" />
+</head>
+<body>
+
+  <nav class="navbar scrolled" id="navbar">
+    <button class="navbar__hamburger" aria-label="Menu"><span></span><span></span><span></span></button>
+    <a href="../index.html" class="navbar__logo">LagunaFinds</a>
+    <div class="navbar__actions">
+      <a href="history.html">History</a>
+      <a href="towns.html">Towns</a>
+      <a href="catalog.html">Shop</a>
+      <a href="users/userShops.html">Store</a>
+      <a href="auth/login.html">Login</a>
+      <a href="cart.html">Cart (0)</a>
+    </div>
+  </nav>
+
+  <main class="towns-wrap">
+    <header class="towns-head">
+      <div class="towns-head__label">Province of Laguna Directory</div>
+      <h1 class="towns-head__title">Towns &amp; Cities of Laguna</h1>
+      <p class="towns-head__sub">Click any city or municipality to discover its local history, famous crafts, products, and verified local shops.</p>
+    </header>
+
+    <div class="towns-toolbar">
+      <div class="towns-pills" id="townFilterPills">
+        <button type="button" class="town-pill active" data-filter="all">All Towns</button>
+        <button type="button" class="town-pill" data-filter="cities">Cities</button>
+        <button type="button" class="town-pill" data-filter="heritage">Heritage Towns</button>
+        <button type="button" class="town-pill" data-filter="crafts">Crafts &amp; Arts</button>
+        <button type="button" class="town-pill" data-filter="delicacies">Delicacies</button>
+      </div>
+      <div class="towns-search">
+        <i data-icon="search" data-size="16"></i>
+        <input type="text" id="townSearch" placeholder="Search town or specialty..." />
+      </div>
+    </div>
+
+    <div class="towns-layout">
+      <!-- Left: Interactive Town Grid (100% live from MySQL `municipalities`) -->
+      <section class="towns-grid" id="townsGrid">
+        <p style="grid-column:1/-1;color:var(--color-muted);padding:24px 0;">Loading Laguna towns…</p>
+      </section>
+
+      <!-- Right: Sticky Selected Town Detail Card -->
+      <aside class="lf-card town-detail" id="townDetail">
+        <div class="town-detail__hero" id="detailHero">
+          <span class="town-detail__hero-tag" id="detailTag">Laguna</span>
+        </div>
+        <div class="town-detail__body">
+          <h2 class="town-detail__name" id="detailName">Select a Town</h2>
+
+          <div class="town-detail__section-label">Local History</div>
+          <p class="town-detail__history" id="detailHistory">Choose any town from the grid to explore its local history and heritage.</p>
+
+          <div class="town-detail__section-label">Signature Specialties</div>
+          <div class="town-detail__tags" id="detailTags"></div>
+
+          <div class="town-detail__section-label" id="detailProdHeading">Famous Products</div>
+          <div class="town-detail__products" id="detailProducts"></div>
+
+          <div class="town-detail__actions">
+            <a id="detailShopProductsBtn" href="catalog.html" class="btn-secondary town-detail__btn">
+              Shop Town Products →
+            </a>
+            <a id="detailBrowseShopsBtn" href="users/userShops.html" class="town-detail__btn town-detail__btn--outline">
+              <i data-icon="store" data-size="16"></i> <span id="detailShopsLabel">Browse Shops in Town</span>
+            </a>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <script src="../scripts/icons.js"></script>
+  <script src="../scripts/api.js"></script>
+  <script src="../scripts/cart.js"></script>
+  <script src="../scripts/nav.js"></script>
+  <script>
+    const GRADIENTS = [
+      'linear-gradient(135deg,#1a4a5e,#2d6b4a)',
+      'linear-gradient(135deg,#5a3e28,#8b6240)',
+      'linear-gradient(135deg,#2d5c38,#4a8f5e)',
+      'linear-gradient(135deg,#6b3a5a,#9c5e88)',
+      'linear-gradient(135deg,#3a4a6b,#5e72a0)'
+    ];
+    const TAG_LABELS = {
+      heritage: 'Heritage Municipality',
+      crafts: 'Craft & Artisan Town',
+      delicacies: 'Delicacy Hub',
+      general: 'Laguna Municipality'
+    };
+
+    let allTowns = [];
+    let selectedName = '';
+    let activeFilter = 'all';
+
+    function classifyTown(m) {
+      if (m.classification === 'city') return 'Component City';
+      return TAG_LABELS[m.town_tag] || 'Laguna Municipality';
+    }
+
+    function matchesFilter(m) {
+      const q = (document.getElementById('townSearch')?.value || '').trim().toLowerCase();
+      if (q) {
+        const hay = `${m.name} ${m.signature_product || ''} ${m.featured_products || ''} ${m.local_history || ''}`.toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      if (activeFilter === 'cities') return m.classification === 'city';
+      if (activeFilter === 'heritage') return m.town_tag === 'heritage';
+      if (activeFilter === 'crafts') return m.town_tag === 'crafts';
+      if (activeFilter === 'delicacies') return m.town_tag === 'delicacies';
+      return true;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById('townsGrid');
+      const filtered = allTowns.filter(matchesFilter);
+      if (!filtered.length) {
+        grid.innerHTML = '<p style="grid-column:1/-1;color:var(--color-muted);padding:32px;text-align:center;">No towns match your search or filter.</p>';
+        return;
+      }
+      grid.innerHTML = filtered.map((m, idx) => {
+        const isSel = m.name.toLowerCase() === selectedName.toLowerCase();
+        return `
+          <button type="button" class="town-tile ${isSel ? 'selected' : ''}" data-town="${LFAPI.esc(m.name)}" style="background:${GRADIENTS[idx % GRADIENTS.length]};">
+            ${m.image_url ? `<img src="${LFAPI.esc(m.image_url)}" alt="${LFAPI.esc(m.name)}" class="town-tile__img" loading="lazy" />` : ''}
+            <span class="town-tile__overlay"></span>
+            <span class="town-tile__badge">Selected</span>
+            <div class="town-tile__content">
+              <div class="town-tile__name">${LFAPI.esc(m.name)}</div>
+              <div class="town-tile__sig">${LFAPI.esc(m.signature_product || 'Laguna Heritage')}</div>
+            </div>
+          </button>`;
+      }).join('');
+
+      grid.querySelectorAll('.town-tile').forEach(btn => {
+        btn.addEventListener('click', () => selectTown(btn.dataset.town));
+      });
+    }
+
+    async function selectTown(name) {
+      const town = allTowns.find(m => m.name.toLowerCase() === name.toLowerCase()) || allTowns[0];
+      if (!town) return;
+      selectedName = town.name;
+      renderGrid();
+
+      const hero = document.getElementById('detailHero');
+      hero.innerHTML = `
+        ${town.image_url ? `<img src="${LFAPI.esc(town.image_url)}" alt="${LFAPI.esc(town.name)}" />` : ''}
+        <span class="town-detail__hero-tag">${LFAPI.esc(classifyTown(town))}</span>`;
+
+      document.getElementById('detailName').textContent = `${town.name}, Laguna`;
+      const fullHist = town.local_history || `${town.name} is a proud locality in the Province of Laguna known for its authentic crafts and regional specialties.`;
+      document.getElementById('detailHistory').textContent = fullHist;
+
+      const tags = (town.featured_products || town.signature_product || '').split(',').map(s => s.trim()).filter(Boolean);
+      document.getElementById('detailTags').innerHTML = tags.length
+        ? tags.slice(0, 6).map(t => `<span class="town-detail__tag">${LFAPI.esc(t)}</span>`).join('')
+        : '<span class="town-detail__tag">Local Heritage</span>';
+
+      document.getElementById('detailProdHeading').textContent = `Famous Products from ${town.name}`;
+      document.getElementById('detailShopProductsBtn').href = `municipality.html?name=${encodeURIComponent(town.name)}`;
+      document.getElementById('detailShopProductsBtn').textContent = `Shop All ${town.name} Products →`;
+      document.getElementById('detailBrowseShopsBtn').href = `users/userShops.html?municipality=${encodeURIComponent(town.name)}`;
+
+      const prodWrap = document.getElementById('detailProducts');
+      prodWrap.innerHTML = '<p style="font-size:0.82rem;color:var(--color-muted);">Loading local products…</p>';
+
+      try {
+        const [catRes, shopRes] = await Promise.all([
+          LFAPI.catalog.list({ municipality: town.name, limit: 4 }),
+          LFAPI.shops.list({ municipality: town.name })
+        ]);
+        const prods = catRes.products || [];
+        const shops = shopRes.shops || [];
+
+        document.getElementById('detailShopsLabel').textContent =
+          shops.length > 0
+            ? `Browse ${shops.length} Shop${shops.length === 1 ? '' : 's'} in ${town.name}`
+            : `Browse All Shops in ${town.name}`;
+
+        if (prods.length) {
+          prodWrap.innerHTML = prods.map(p => `
+            <a href="product-detail.html?id=${p.id}" class="town-mini-prod">
+              ${p.image_url
+                ? `<img src="${LFAPI.esc(p.image_url)}" alt="${LFAPI.esc(p.name)}" class="town-mini-prod__thumb" />`
+                : `<div class="town-mini-prod__thumb" style="background:${p.bg_gradient || 'linear-gradient(135deg,#1a4a5e,#2d6b4a)'};"></div>`}
+              <span class="town-mini-prod__name">${LFAPI.esc(p.name)}</span>
+              <span class="town-mini-prod__price">${LFAPI.formatPeso(p.price)}</span>
+            </a>`).join('');
+        } else {
+          prodWrap.innerHTML = `<p style="font-size:0.82rem;color:var(--color-muted);padding:8px 0;">No active listings in ${LFAPI.esc(town.name)} yet — famous for <strong>${LFAPI.esc(town.signature_product || 'local specialties')}</strong>.</p>`;
+        }
+      } catch {
+        prodWrap.innerHTML = '';
+      }
+    }
+
+    document.querySelectorAll('#townFilterPills .town-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#townFilterPills .town-pill').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activeFilter = btn.dataset.filter;
+        renderGrid();
+      });
+    });
+
+    document.getElementById('townSearch').addEventListener('input', () => renderGrid());
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      try {
+        const res = await LFAPI.municipalities.list();
+        allTowns = res.municipalities || [];
+        const cityCount = allTowns.filter(m => m.classification === 'city').length;
+        const allBtn = document.querySelector('#townFilterPills [data-filter="all"]');
+        const cityBtn = document.querySelector('#townFilterPills [data-filter="cities"]');
+        if (allBtn && allTowns.length) allBtn.textContent = `All ${allTowns.length} Towns`;
+        if (cityBtn) cityBtn.textContent = `Cities (${cityCount})`;
+
+        const qTown = new URLSearchParams(location.search).get('town') || new URLSearchParams(location.search).get('municipality') || '';
+        const defaultTown = qTown && allTowns.some(m => m.name.toLowerCase() === qTown.toLowerCase())
+          ? qTown
+          : (allTowns.find(m => m.name === 'Paete')?.name || allTowns[0]?.name || '');
+
+        renderGrid();
+        if (defaultTown) await selectTown(defaultTown);
+      } catch (err) {
+        document.getElementById('townsGrid').innerHTML = `<p style="grid-column:1/-1;color:#dc2626;">${LFAPI.esc(err.message)}</p>`;
+      }
+    });
+  </script>
+</body>
+</html>

@@ -7,15 +7,33 @@
   let editingId = null;
   let uploadedImgUrl = '';
   let galleryUrls = [];
+  let lastOrderSnap = '';
+
+  function resolveImg(url) {
+    if (!url) return '';
+    if (/^(https?:|\/)/.test(url)) return url;
+    return '../../' + url;
+  }
+
+  function timeAgo(dateStr) {
+    if (!dateStr) return 'Recently placed';
+    const d = new Date(String(dateStr).replace(' ', 'T'));
+    if (isNaN(d.getTime())) return String(dateStr).slice(0, 10);
+    const diffMin = Math.max(1, Math.floor((Date.now() - d.getTime()) / 60000));
+    if (diffMin < 60) return `Placed ${diffMin} min ago`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `Placed ${diffHr} hr${diffHr === 1 ? '' : 's'} ago`;
+    const diffDay = Math.floor(diffHr / 24);
+    return diffDay === 1 ? 'Placed yesterday' : `Placed ${diffDay} days ago`;
+  }
 
   async function loadShopProfile(user) {
     try {
       const res = await LFAPI.shop.get();
       if (res.ok && res.shop) {
         const s = res.shop;
-        document.getElementById('sellerSidebarName').textContent = s.shop_name || s.name || user.name;
-        document.getElementById('sellerSidebarRole').textContent = 'Seller · ' + (s.municipality_name || 'Laguna');
-        document.getElementById('sellerSub').textContent = (s.shop_name || s.name) + ' · ' + (s.municipality_name || 'Laguna');
+        const subEl = document.getElementById('sellerSub');
+        if (subEl) subEl.textContent = (s.shop_name || s.name || user.name) + ' · ' + (s.municipality_name || 'Laguna');
         const storeLink = document.getElementById('navViewStore');
         if (storeLink) storeLink.href = `sellerShop.html?id=${s.id}`;
       }
@@ -115,79 +133,182 @@
     showSilentRestockToasts(needRestock);
   }
 
-  async function loadOrders() {
+  async function loadOrders(forceRender = false) {
     const res = await LFAPI.orders.list();
-    orders = res.orders || [];
-    renderOrders();
+    const next = res.orders || [];
+    const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status]));
+    if (!forceRender && snap === lastOrderSnap) return;
+    lastOrderSnap = snap;
+    orders = next;
+    renderPendingOrders();
     updateStats();
   }
 
   function updateStats() {
-    document.getElementById('statActiveProducts').textContent = products.filter(p => Number(p.is_active) === 1).length;
-    document.getElementById('statPendingOrders').textContent = orders.filter(o => o.status === 'pending' || o.status === 'confirmed').length;
-    const totalSales = orders.reduce((s, o) => s + Number(o.price || 0), 0);
+    const activeProds = products.filter(p => Number(p.is_active) === 1);
+    const totalStock = activeProds.reduce((s, p) => s + Number(p.stock || 0), 0);
+    const pendingList = orders.filter(o => o.status === 'pending' || o.status === 'confirmed');
+    const nonCancelled = orders.filter(o => o.status !== 'cancelled');
+    const totalSales = nonCancelled.reduce((s, o) => s + Number(o.price || 0), 0);
+
+    document.getElementById('statActiveProducts').textContent = activeProds.length;
+    document.getElementById('statStockSummary').textContent = `${totalStock} item${totalStock === 1 ? '' : 's'} in stock`;
+    document.getElementById('statPendingOrders').textContent = pendingList.length;
+    document.getElementById('statPendingSub').textContent = pendingList.length
+      ? `${pendingList.length} awaiting pack & ship`
+      : 'All orders packed';
+    const pendingPill = document.getElementById('statPendingPill');
+    if (pendingPill) {
+      pendingPill.textContent = pendingList.length ? 'Needs action' : 'All clear';
+      pendingPill.className = 'stat-card__pill ' + (pendingList.length ? 'stat-card__pill--warn' : 'stat-card__pill--live');
+    }
     document.getElementById('statTotalSales').textContent = LFAPI.formatPeso(totalSales);
+    document.getElementById('statOrderCountSub').textContent = `From ${nonCancelled.length} order${nonCancelled.length === 1 ? '' : 's'}`;
+
+    const dot = document.getElementById('pendingDot');
+    if (dot) dot.style.display = pendingList.length > 0 ? 'inline-block' : 'none';
+  }
+
+  function renderPendingOrders() {
+    const wrap = document.getElementById('sellerPendingOrders');
+    if (!wrap) return;
+    const pending = orders.filter(o => o.status === 'pending' || o.status === 'confirmed');
+
+    if (!pending.length) {
+      wrap.innerHTML = `
+        <div class="seller-empty" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;text-align:left;padding:24px 28px;">
+          <div style="display:flex;align-items:center;gap:14px;">
+            <span style="width:42px;height:42px;border-radius:12px;background:rgba(92,255,138,0.2);color:var(--color-secondary-dark);display:inline-flex;align-items:center;justify-content:center;">${LFIcons.svg('check-circle', 22)}</span>
+            <div>
+              <div style="font-weight:700;color:var(--color-text);font-size:0.96rem;">All caught up!</div>
+              <div style="font-size:0.84rem;color:var(--color-muted);">No pending orders waiting to pack right now.</div>
+            </div>
+          </div>
+          <a href="sellerOrders.html" class="btn-outline">View All Orders →</a>
+        </div>`;
+      return;
+    }
+
+    const shown = pending.slice(0, 3);
+    wrap.innerHTML = shown.map(o => {
+      const thumb = resolveImg(o.product_image);
+      const payLabel = String(o.payment_method || 'cod').toLowerCase() === 'gcash' ? 'GCash' : 'Cash on delivery';
+      const addr = o.delivery_address || o.buyer_address || o.municipality_name || 'Laguna';
+      return `
+        <article class="pending-card">
+          <div class="pending-card__alert">
+            <span>${LFIcons.svg('bell', 14)} New order · action needed</span>
+            <span>${LFIcons.svg('clock', 14)} ${LFAPI.esc(timeAgo(o.placed_at))} · Pack within 24 hrs</span>
+          </div>
+          <div class="pending-card__body">
+            <div class="pending-card__prod">
+              <div class="pending-card__thumb">
+                ${thumb ? `<img src="${LFAPI.esc(thumb)}" alt="${LFAPI.esc(o.product_name || 'Order')}" loading="lazy" />` : LFIcons.svg('package', 24)}
+              </div>
+              <div style="min-width:0;">
+                <div class="pending-card__order-num">Order #${LFAPI.esc(o.order_number || o.id)}</div>
+                <div class="pending-card__name">${LFAPI.esc(o.product_name || 'Order Item')}</div>
+                <div class="pending-card__meta">Qty ${Number(o.quantity || 1)} · <strong>${LFAPI.formatPeso(o.price)}</strong> · ${payLabel}</div>
+              </div>
+            </div>
+            <div class="pending-card__buyer">
+              <span>${LFIcons.svg('user', 15)} ${LFAPI.esc(o.contact_name || o.buyer_name || 'Buyer')}</span>
+              <span>${LFIcons.svg('map-pin', 15)} ${LFAPI.esc(addr)}</span>
+            </div>
+            <div class="pending-card__actions">
+              <button type="button" class="btn-primary" onclick="acceptAndPackOrder(${o.id}, '${LFAPI.esc(o.order_number || o.id)}')">
+                ${LFIcons.svg('package', 15)} Accept &amp; Pack
+              </button>
+              <button type="button" class="btn-outline" onclick="showOrderDetails(${o.id})">Details</button>
+            </div>
+          </div>
+          <div class="pending-card__stepper">
+            <span class="s-step done"><span class="s-step__dot">${LFIcons.svg('check', 13)}</span> New</span>
+            <span class="s-step__line"></span>
+            <span class="s-step"><span class="s-step__dot">2</span> Packed</span>
+            <span class="s-step__line"></span>
+            <span class="s-step"><span class="s-step__dot">3</span> Rider pickup</span>
+            <span class="s-step__line"></span>
+            <span class="s-step"><span class="s-step__dot">4</span> Delivered</span>
+          </div>
+        </article>`;
+    }).join('') + (pending.length > 3
+      ? `<div style="text-align:right;"><a href="sellerOrders.html?tab=pending" class="dash-section__link">View all ${pending.length} pending orders →</a></div>`
+      : '');
   }
 
   function renderProducts() {
     const grid = document.getElementById('sellerProductsGrid');
     if (!grid) return;
     if (!products.length) {
-      grid.innerHTML = '<p style="color:var(--color-muted);">No products yet. Click "+ Add Product" to create your first listing.</p>';
+      grid.innerHTML = '<div class="seller-empty" style="grid-column:1/-1;">No products yet. Click "+ Add Product" to create your first listing.</div>';
       updateStats();
       return;
     }
     grid.innerHTML = products.map(p => {
       const inactive = Number(p.is_active) === 0;
-      const badge = inactive ? 'Archived' : Number(p.stock) === 0 ? 'Out of Stock' : Number(p.stock) < 5 ? 'Low Stock' : 'Active';
-      const badgeCls = (inactive || Number(p.stock) === 0) ? 'product-card__badge--hidden' : Number(p.stock) < 5 ? 'product-card__badge--low' : '';
-      const bg = p.image_url
-        ? `background:url('${LFAPI.esc(p.image_url)}') center/cover no-repeat;`
-        : `background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};`;
+      const badge = inactive ? 'Archived' : Number(p.stock) === 0 ? 'Out of Stock' : Number(p.stock) < 5 ? 'Low Stock' : '• Active';
+      const badgeCls = (inactive || Number(p.stock) === 0) ? 'seller-prod-card__status--hidden' : Number(p.stock) < 5 ? 'seller-prod-card__status--low' : '';
+      const imgUrl = resolveImg(p.image_url);
+      const media = imgUrl
+        ? `<img src="${LFAPI.esc(imgUrl)}" alt="${LFAPI.esc(p.name)}" class="seller-prod-card__img" loading="lazy" />`
+        : `<div class="seller-prod-card__img" style="background:${LFAPI.esc(p.bg_gradient || 'linear-gradient(135deg,#c8a87a,#e8d5b0)')};"></div>`;
       return `
-        <div class="product-card" data-id="${p.id}">
-          <div class="product-card__img-wrap" style="${bg}">
-            <div class="product-card__badge ${badgeCls}">${badge}</div>
-            <div class="product-card__actions">
-              <button class="product-card__action-btn product-card__action-btn--edit" onclick="editProduct(${p.id})">Edit</button>
-              <button class="product-card__action-btn product-card__action-btn--delete" onclick="deleteProduct(${p.id})">Delete</button>
+        <article class="lf-card seller-prod-card" data-id="${p.id}">
+          <div class="seller-prod-card__media">
+            ${media}
+            <span class="seller-prod-card__status ${badgeCls}">${badge}</span>
+            <button type="button" class="seller-prod-card__del" onclick="deleteProduct(${p.id})" title="Delete Product" aria-label="Delete Product">
+              ${LFIcons.svg('x', 15)}
+            </button>
+          </div>
+          <div class="seller-prod-card__body">
+            <div class="seller-prod-card__meta-top">
+              <span class="seller-prod-card__cat">${LFAPI.esc(p.category || 'Product')}</span>
+              <span class="seller-prod-card__stock">Stock: ${Number(p.stock)}</span>
+            </div>
+            <h3 class="seller-prod-card__name">${LFAPI.esc(p.name)}</h3>
+            <div class="seller-prod-card__price-row">
+              <span class="seller-prod-card__price">${LFAPI.formatPeso(p.price)}</span>
+            </div>
+            <div class="seller-prod-card__btns">
+              <button type="button" class="btn-teal" onclick="editProduct(${p.id})">${LFIcons.svg('edit', 14)} Edit</button>
+              <a href="sellerShop.html?id=${encodeURIComponent(currentUser ? currentUser.id : '')}" class="btn-outline">${LFIcons.svg('eye', 14)} View Store</a>
             </div>
           </div>
-          <div class="product-card__meta">
-            <span class="product-card__municipality">${LFAPI.esc(p.category || 'Product')} · Stock: ${p.stock}</span>
-            <span class="product-card__name">${LFAPI.esc(p.name)}</span>
-            <span class="product-card__price">${LFAPI.formatPeso(p.price)}</span>
-          </div>
-        </div>`;
+        </article>`;
     }).join('');
     updateStats();
   }
 
-  function renderOrders() {
-    const tbody = document.getElementById('sellerOrdersBody');
-    if (!tbody) return;
-    if (!orders.length) {
-      tbody.innerHTML = '<tr><td colspan="7" style="color:var(--color-muted);">No incoming orders yet.</td></tr>';
-      return;
+  async function acceptAndPackOrder(orderId, orderNumber) {
+    const ok = await LFModal.confirm(
+      `Accept & pack Order #${orderNumber}?\nIt will move to Shipped (ready for rider pickup) and notify the buyer immediately.`,
+      { title: 'Accept & Pack Order', confirmText: 'Accept & Pack' }
+    );
+    if (!ok) return;
+    try {
+      await LFAPI.orders.updateStatus(orderId, 'packed');
+      await LFModal.success(`Order #${orderNumber} is packed and ready for rider pickup. The buyer has been notified!`, 'Order Packed');
+      await loadOrders(true);
+    } catch (err) {
+      await LFModal.error(err.message || 'Could not update order status.', 'Action Failed');
     }
-    tbody.innerHTML = orders.map(o => `
-      <tr>
-        <td style="font-weight:600;">#${LFAPI.esc(o.order_number || o.id)}</td>
-        <td>${LFAPI.esc(o.buyer_name || 'Buyer')}</td>
-        <td>${LFAPI.esc(o.product_name || 'Items')}</td>
-        <td>${o.quantity || 1}</td>
-        <td>${LFAPI.formatPeso(o.price)}</td>
-        <td><span class="status-pill">${LFAPI.esc(o.status)}</span></td>
-        <td>
-          <select onchange="updateOrderStatus(this, ${o.id})" style="padding:5px 8px;border:1px solid #c8d8de;border-radius:3px;font-size:0.78rem;">
-            <option value="pending" ${o.status === 'pending' ? 'selected' : ''}>Pending</option>
-            <option value="confirmed" ${o.status === 'confirmed' ? 'selected' : ''}>Confirm</option>
-            <option value="packed" ${o.status === 'packed' ? 'selected' : ''}>Packed</option>
-            <option value="out_for_delivery" ${o.status === 'out_for_delivery' ? 'selected' : ''} disabled>Out for Delivery</option>
-            <option value="delivered" ${o.status === 'delivered' ? 'selected' : ''} disabled>Delivered</option>
-          </select>
-        </td>
-      </tr>`).join('');
+  }
+
+  async function showOrderDetails(orderId) {
+    const o = orders.find(x => Number(x.id) === Number(orderId));
+    if (!o) return;
+    const msg = [
+      `Order: #${o.order_number || o.id}`,
+      `Product: ${o.product_name || 'Item'} × ${o.quantity || 1}`,
+      `Amount: ${LFAPI.formatPeso(o.price)}`,
+      `Buyer: ${o.contact_name || o.buyer_name || 'Buyer'}${o.contact_phone ? ' (' + o.contact_phone + ')' : ''}`,
+      `Address: ${o.delivery_address || o.buyer_address || 'Pickup'}`,
+      `Payment: ${String(o.payment_method || 'cod').toUpperCase()} · Fulfillment: ${String(o.fulfillment || 'rider').toUpperCase()}`,
+      o.delivery_notes ? `Notes: ${o.delivery_notes}` : ''
+    ].filter(Boolean).join('\n');
+    await LFModal.alert(msg, `Order #${o.order_number || o.id}`, 'info');
   }
 
   function openAddModal() {
@@ -287,16 +408,6 @@
     }
   }
 
-  async function updateOrderStatus(sel, orderId) {
-    try {
-      await LFAPI.orders.updateStatus(orderId, sel.value);
-      await loadOrders();
-    } catch (err) {
-      await LFModal.error(err.message || 'Invalid status transition.', 'Status Update Failed');
-      await loadOrders();
-    }
-  }
-
   document.addEventListener('DOMContentLoaded', async () => {
     const user = await LFAPI.requireAuth([LFAPI.ROLE.SELLER]);
     if (!user) return;
@@ -340,13 +451,19 @@
       if (e.target.id === 'addModal') closeProductModal();
     });
 
-    await Promise.all([loadShopProfile(user), loadMunicipalities(), loadCategories(), loadProducts(), loadOrders()]);
+    await Promise.all([loadShopProfile(user), loadMunicipalities(), loadCategories(), loadProducts(), loadOrders(true)]);
     setInterval(() => {
       if (document.visibilityState === 'visible') {
-        loadProducts().catch(() => {});
-        loadOrders().catch(() => {});
+        loadOrders(false).catch(() => {});
+        if (!document.getElementById('addModal')?.classList.contains('show')) {
+          loadProducts().catch(() => {});
+        }
       }
-    }, 30000);
+    }, 4000);
+    window.addEventListener('focus', () => loadOrders(false).catch(() => {}));
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
+    });
   });
 
   window.openAddModal = openAddModal;
@@ -354,7 +471,8 @@
   window.closeProductModal = closeProductModal;
   window.saveProduct = saveProduct;
   window.deleteProduct = deleteProduct;
-  window.updateOrderStatus = updateOrderStatus;
   window.removeGalleryImg = removeGalleryImg;
   window.restockProduct = restockProduct;
+  window.acceptAndPackOrder = acceptAndPackOrder;
+  window.showOrderDetails = showOrderDetails;
 })();

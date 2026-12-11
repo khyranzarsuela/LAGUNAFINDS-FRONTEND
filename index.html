@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LagunaFinds — Signature Products of Laguna</title>
-  <link rel="stylesheet" href="styles/global-styles.css" />
-  <link rel="stylesheet" href="styles/homepage.css" />
+  <title>LagunaFinds — History, Towns &amp; Signature Products of Laguna</title>
+  <link rel="stylesheet" href="styles/global-styles.css?v=2" />
+  <link rel="stylesheet" href="styles/homepage.css?v=2" />
 </head>
 <body>
 
@@ -17,8 +17,10 @@
     <a href="index.html" class="navbar__logo">LagunaFinds</a>
     <div class="navbar__actions">
       <a href="index.html">Home</a>
-      <a href="pages/users/userShops.html">Store</a>
+      <a href="pages/history.html">History</a>
+      <a href="pages/towns.html">Towns</a>
       <a href="pages/catalog.html">Shop</a>
+      <a href="pages/users/userShops.html">Store</a>
       <a href="pages/auth/login.html" id="navLogin">Login</a>
       <a href="pages/cart.html">Cart (<span id="cartCount">0</span>)</a>
     </div>
@@ -38,42 +40,92 @@
 
     <div class="hero__content">
       <p class="hero__welcome" id="heroWelcome" hidden></p>
+      <div class="hero__pill">Province of Laguna · Est. 1571</div>
       <h1 class="hero__title">LAGUNA</h1>
-      <p class="hero__subtitle">Your Local Marketplace for Authentic Laguna Products</p>
+      <p class="hero__subtitle">Discover Our History, Every Town &amp; Iconic Local Products</p>
       <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
-        <a href="pages/catalog.html" class="hero__cta">EXPLORE PRODUCTS</a>
-        <a href="pages/users/userShops.html" class="hero__cta" style="background:rgba(255,255,255,0.16);color:#fff;border:1.5px solid #fff;">LOCAL SHOPS</a>
+        <a href="pages/history.html" class="hero__cta">EXPLORE HISTORY &amp; TOWNS</a>
+        <a href="pages/catalog.html" class="hero__cta hero__cta--ghost">SHOP LOCAL PRODUCTS</a>
       </div>
     </div>
   </section>
 
-  <!-- ===== MARQUEE STRIP (populated from DB municipalities) ===== -->
-  <div class="marquee-strip">
-    <div class="marquee-strip__inner" id="marqueeInner" aria-hidden="true"></div>
+  <!-- ===== HERITAGE STATS STRIP ===== -->
+  <div class="heritage-strip">
+    <div class="heritage-strip__inner">
+      <span><i data-icon="map-pin" data-size="15"></i> 29 Cities &amp; Towns</span>
+      <span class="heritage-strip__dot">•</span>
+      <span><i data-icon="landmark" data-size="15"></i> 450+ Years of Heritage</span>
+      <span class="heritage-strip__dot">•</span>
+      <span><i data-icon="check-circle" data-size="15"></i> Verified Local Artisans</span>
+    </div>
   </div>
 
-  <!-- ===== MUNICIPALITIES (100% live from MySQL `municipalities`) ===== -->
-  <section class="section" id="municipalities">
-    <div class="section-header">
-      <p class="section-header__label">By Municipality</p>
-      <h2 class="section-header__title">Explore Every Town</h2>
-      <p class="section-header__desc">
-        Each town in Laguna carries a unique identity — a craft, a flavor, a story passed down through generations. Click any town to explore its heritage and products.
-      </p>
-    </div>
+  <!-- ===== HISTORY OF LAGUNA PREVIEW ===== -->
+  <section class="section story-section" id="historyPreview">
+    <div class="story-grid">
+      <div class="story-copy">
+        <p class="story-label">Heritage &amp; History</p>
+        <h2 class="story-title">The Story of Laguna</h2>
+        <p class="story-desc">
+          Discover centuries of lakeside history, national heritage, and living Filipino craftsmanship passed down across generations along the shores of Laguna de Bay.
+        </p>
 
-    <div class="municipalities-grid" id="municipalitiesGrid">
-      <p style="color:var(--color-muted);padding:20px;">Loading municipalities…</p>
+        <ul class="story-timeline" id="homeStoryTimeline">
+          <li>Loading Laguna heritage highlights…</li>
+        </ul>
+
+        <a href="pages/history.html" class="btn-secondary story-btn">
+          Read Full Laguna History →
+        </a>
+      </div>
+
+      <div class="story-collage" id="homeStoryCollage"></div>
     </div>
   </section>
 
-  <!-- ===== FEATURED PRODUCTS (100% live from MySQL `products`) ===== -->
+  <!-- ===== EXPLORE EVERY TOWN (100% live from MySQL `municipalities`) ===== -->
+  <section class="section towns-showcase" id="municipalities">
+    <div class="section-header" style="margin-bottom:28px;">
+      <p class="section-header__label">Cities &amp; Municipalities</p>
+      <h2 class="section-header__title">Explore Every Town</h2>
+      <p class="section-header__desc">
+        Select a city or town to uncover its local history, famous crafts, and verified local shops.
+      </p>
+    </div>
+
+    <div class="home-towns-toolbar">
+      <div class="home-towns-pills" id="homeTownPills">
+        <button type="button" class="home-town-pill active" data-filter="all">All Towns</button>
+        <button type="button" class="home-town-pill" data-filter="cities">Cities</button>
+        <button type="button" class="home-town-pill" data-filter="heritage">Heritage Towns</button>
+        <button type="button" class="home-town-pill" data-filter="crafts">Crafts &amp; Arts</button>
+        <button type="button" class="home-town-pill" data-filter="delicacies">Delicacies</button>
+      </div>
+      <div class="home-towns-search">
+        <i data-icon="search" data-size="15"></i>
+        <input type="text" id="homeTownSearch" placeholder="Search town..." />
+      </div>
+    </div>
+
+    <div class="home-towns-grid" id="homeTownsGrid">
+      <p style="grid-column:1/-1;text-align:center;color:var(--color-muted);padding:24px;">Loading towns…</p>
+    </div>
+
+    <div style="text-align:center;margin-top:30px;">
+      <a href="pages/towns.html" class="home-outline-btn">
+        View All Laguna Towns →
+      </a>
+    </div>
+  </section>
+
+  <!-- ===== FAMOUS PRODUCTS OF LAGUNA (100% live from MySQL `products`) ===== -->
   <section class="section" id="products" style="background: var(--color-white);">
     <div class="section-header">
-      <p class="section-header__label">Featured Products</p>
-      <h2 class="section-header__title">Handpicked from Laguna</h2>
+      <p class="section-header__label">Signature Treasures</p>
+      <h2 class="section-header__title">Famous Products of Laguna</h2>
       <p class="section-header__desc">
-        Authentic, locally-sourced products straight from Laguna's verified sellers and makers.
+        Authentic, locally-sourced crafts and delicacies straight from Laguna's verified makers.
       </p>
     </div>
 
@@ -81,14 +133,14 @@
       <p style="grid-column:1/-1;text-align:center;color:var(--color-muted);padding:28px;">Loading products…</p>
     </div>
 
-    <div style="text-align:center;margin-top:32px;">
-      <a href="pages/catalog.html" class="btn-secondary" style="display:inline-block;padding:12px 30px;border-radius:4px;text-decoration:none;">
+    <div style="text-align:center;margin-top:34px;">
+      <a href="pages/catalog.html" class="btn-secondary" style="display:inline-flex;align-items:center;gap:8px;padding:12px 30px;border-radius:10px;text-decoration:none;">
         Browse Full Catalog →
       </a>
     </div>
   </section>
 
-  <!-- ===== LOCAL MAKERS / SHOPS (100% live from MySQL `users` sellers) ===== -->
+  <!-- ===== VERIFIED LAGUNA MAKERS (100% live from MySQL `users` sellers) ===== -->
   <section class="section" id="makers">
     <div class="section-header">
       <p class="section-header__label">Meet The Makers</p>
@@ -96,55 +148,21 @@
       <p class="section-header__desc">Support local artisans and family-owned workshops across the province.</p>
     </div>
 
-    <div id="featuredShopsGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:22px;max-width:1200px;margin:0 auto;">
+    <div id="featuredShopsGrid" class="home-shops-grid">
       <p style="grid-column:1/-1;text-align:center;color:var(--color-muted);padding:20px;">Loading shops…</p>
     </div>
-  </section>
 
-  <!-- ===== FOOTER ===== -->
-  <footer class="footer" id="about">
-    <div class="footer__grid">
-      <div>
-        <div class="footer__logo">LagunaFinds</div>
-        <p class="footer__desc">Connecting Laguna's local artisans, farmers, and makers with buyers across the province and beyond.</p>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Explore</div>
-        <ul>
-          <li><a href="#municipalities">Municipalities</a></li>
-          <li><a href="pages/catalog.html">All Products</a></li>
-          <li><a href="pages/users/userShops.html">Local Shops</a></li>
-          <li><a href="pages/users/userPromos.html">Promos & Vouchers</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Account</div>
-        <ul>
-          <li><a href="pages/users/userDashboard.html">User Dashboard</a></li>
-          <li><a href="pages/users/userTransactions.html">My Transactions</a></li>
-          <li><a href="pages/users/wishlist.html">Wishlist</a></li>
-          <li><a href="pages/auth/register.html">Register</a></li>
-        </ul>
-      </div>
-      <div class="footer__col">
-        <div class="footer__col-title">Portals</div>
-        <ul>
-          <li><a href="pages/sellers/sellerDashboard.html">Seller Dashboard</a></li>
-          <li><a href="pages/riders/riderDashboard.html">Rider Dashboard</a></li>
-          <li><a href="pages/admin/adminDashboard.html">Admin Dashboard</a></li>
-          <li><a href="pages/auth/login.html">Sign In</a></li>
-        </ul>
-      </div>
+    <div style="text-align:center;margin-top:28px;">
+      <a href="pages/users/userShops.html" class="home-outline-btn">
+        Explore All Verified Shops →
+      </a>
     </div>
-    <div class="footer__bottom">
-      <span>© 2026 LagunaFinds. All rights reserved.</span>
-      <span><i data-icon="globe" data-size="14"></i> Built for the province of Laguna, Philippines</span>
-    </div>
-  </footer>
+
+    <div data-shop-cta="buyer-only" hidden style="max-width:var(--page-max,1640px);margin:40px auto 0;"></div>
+  </section>
 
   <script src="scripts/icons.js"></script>
   <script src="scripts/api.js"></script>
-  <script src="scripts/municipalities.js"></script>
   <script src="scripts/cart.js"></script>
   <script src="scripts/nav.js"></script>
   <script src="scripts/homepage.js"></script>

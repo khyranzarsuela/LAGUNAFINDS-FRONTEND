@@ -8,6 +8,9 @@
   let uploadedImgUrl = '';
   let galleryUrls = [];
   let lastOrderSnap = '';
+  let ordersInitialized = false;
+  const knownOrderIds = new Set();
+  const freshOrderIds = new Set();
 
   function resolveImg(url) {
     if (!url) return '';
@@ -136,12 +139,31 @@
   async function loadOrders(forceRender = false) {
     const res = await LFAPI.orders.list();
     const next = res.orders || [];
-    const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status]));
+    const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status, o.quantity]));
     if (!forceRender && snap === lastOrderSnap) return;
+
+    let hasBrandNew = false;
+    next.forEach(o => {
+      const oid = Number(o.id);
+      if (ordersInitialized && !knownOrderIds.has(oid)) {
+        freshOrderIds.add(oid);
+        hasBrandNew = true;
+        setTimeout(() => {
+          freshOrderIds.delete(oid);
+          document.querySelectorAll(`.pending-card[data-order-id="${oid}"]`).forEach(el => el.classList.remove('pending-card--fresh'));
+        }, 6500);
+      }
+      knownOrderIds.add(oid);
+    });
+    ordersInitialized = true;
+
     lastOrderSnap = snap;
     orders = next;
     renderPendingOrders();
     updateStats();
+    if (hasBrandNew && !document.getElementById('addModal')?.classList.contains('show')) {
+      loadProducts().catch(() => {});
+    }
   }
 
   function updateStats() {
@@ -194,8 +216,9 @@
       const thumb = resolveImg(o.product_image);
       const payLabel = String(o.payment_method || 'cod').toLowerCase() === 'gcash' ? 'GCash' : 'Cash on delivery';
       const addr = o.delivery_address || o.buyer_address || o.municipality_name || 'Laguna';
+      const isFresh = freshOrderIds.has(Number(o.id));
       return `
-        <article class="pending-card">
+        <article class="pending-card${isFresh ? ' pending-card--fresh' : ''}" data-order-id="${o.id}">
           <div class="pending-card__alert">
             <span>${LFIcons.svg('bell', 14)} New order · action needed</span>
             <span>${LFIcons.svg('clock', 14)} ${LFAPI.esc(timeAgo(o.placed_at))} · Pack within 24 hrs</span>
@@ -459,7 +482,13 @@
           loadProducts().catch(() => {});
         }
       }
-    }, 4000);
+    }, 2500);
+    window.addEventListener('lf-live-notif', () => {
+      loadOrders(true).catch(() => {});
+      if (!document.getElementById('addModal')?.classList.contains('show')) {
+        loadProducts().catch(() => {});
+      }
+    });
     window.addEventListener('focus', () => loadOrders(false).catch(() => {}));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});

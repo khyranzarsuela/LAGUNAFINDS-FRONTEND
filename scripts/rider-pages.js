@@ -266,31 +266,41 @@ var LFRider = window.LFRider || (() => {
   }
 
   async function loadDeliveries(forceRender = false) {
-    const res = await LFAPI.deliveries.list();
-    const snap = JSON.stringify({
-      av: res.is_available,
-      st: res.stats,
-      ac: (res.active || []).map(x => [x.order_id, x.order_status, x.delivery_status]),
-      aq: (res.available_queue || []).map(x => [x.order_id, x.order_status]),
-      hi: (res.history || []).length
-    });
-    if (!forceRender && snap === lastSnapshot) return;
-    if (!forceRender && pageMode === 'active' && hasOpenPOD()) return;
+    try {
+      const res = await LFAPI.deliveries.list();
+      const snap = JSON.stringify({
+        av: res.is_available,
+        st: res.stats,
+        ac: (res.active || []).map(x => [x.order_id, x.order_status, x.delivery_status]),
+        aq: (res.available_queue || []).map(x => [x.order_id, x.order_status]),
+        hi: (res.history || []).length
+      });
+      if (!forceRender && snap === lastSnapshot) return;
+      if (!forceRender && pageMode === 'active' && hasOpenPOD()) return;
 
-    lastSnapshot = snap;
-    deliveryData = res;
-    const tog = document.getElementById('availToggle');
-    if (tog) tog.checked = !!res.is_available;
-    document.getElementById('availDot')?.classList.toggle('offline', !res.is_available);
-    const txt = document.getElementById('availText');
-    if (txt) txt.textContent = res.is_available ? 'You are ONLINE and visible for dispatch.' : 'You are OFFLINE for new deliveries.';
+      lastSnapshot = snap;
+      deliveryData = res;
+      const tog = document.getElementById('availToggle');
+      if (tog) tog.checked = !!res.is_available;
+      document.getElementById('availDot')?.classList.toggle('offline', !res.is_available);
+      const txt = document.getElementById('availText');
+      if (txt) txt.textContent = res.is_available ? 'You are ONLINE and visible for dispatch.' : 'You are OFFLINE for new deliveries.';
 
-    const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
-    setTxt('statActive', res.stats.active_count);
-    setTxt('statDone', res.stats.completed_today);
-    setTxt('statMonth', res.stats.completed_month);
-    setTxt('statEarnings', '₱' + Number(res.stats.earnings || 0).toLocaleString('en-PH'));
-    renderAll();
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      setTxt('statActive', res.stats.active_count);
+      setTxt('statDone', res.stats.completed_today);
+      setTxt('statMonth', res.stats.completed_month);
+      setTxt('statEarnings', '₱' + Number(res.stats.earnings || 0).toLocaleString('en-PH'));
+      renderAll();
+    } catch (err) {
+      if (forceRender) {
+        const msg = `<div style="padding:18px 20px;border-radius:12px;background:rgba(220,38,38,0.08);border:1px solid rgba(220,38,38,0.22);color:#b91c1c;font-size:0.88rem;">${LFAPI.esc(err.message || 'Could not load deliveries right now. Please try again.')}</div>`;
+        ['activeList', 'topAvailableList', 'availableList', 'historyList'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) el.innerHTML = msg;
+        });
+      }
+    }
   }
 
   async function init(mode) {
@@ -303,13 +313,14 @@ var LFRider = window.LFRider || (() => {
     if (rs) rs.textContent = `${user.name}${user.municipality ? ' · ' + user.municipality : ''}`;
     await loadDeliveries(true);
 
-    // Real-time background sync (every 4s while visible + instant sync on tab focus)
+    // Real-time background sync (every 2.5s while visible + instant sync on new notification or tab focus)
     if (syncTimer) clearInterval(syncTimer);
     syncTimer = setInterval(() => {
       if (document.visibilityState === 'visible') {
         loadDeliveries(false).catch(() => {});
       }
-    }, 4000);
+    }, 2500);
+    window.addEventListener('lf-live-notif', () => loadDeliveries(true).catch(() => {}));
     window.addEventListener('focus', () => loadDeliveries(false).catch(() => {}));
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') loadDeliveries(false).catch(() => {});

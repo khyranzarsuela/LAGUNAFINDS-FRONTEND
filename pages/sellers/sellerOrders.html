@@ -178,8 +178,9 @@
           ? `${LFIcons.svg('bike', 15)} Rider: ${LFAPI.esc(o.rider_name)}`
           : `${LFIcons.svg('user', 15)} ${LFAPI.esc(buyerLabel)}`;
 
+        const isFresh = freshOrderIds.has(Number(o.id));
         return `
-          <article class="pending-card ${isPending ? '' : 'pending-card--neutral'}">
+          <article class="pending-card ${isPending ? '' : 'pending-card--neutral'}${isFresh ? ' pending-card--fresh' : ''}" data-order-id="${o.id}">
             <div class="pending-card__body">
               <div class="pending-card__prod">
                 <div class="pending-card__thumb">
@@ -266,12 +267,30 @@
       await LFModal.alert(msg, 'Delivery Receipt', 'success');
     }
 
+    let ordersInitialized = false;
+    const knownOrderIds = new Set();
+    const freshOrderIds = new Set();
+
     async function loadOrders(forceRender = false) {
       try {
         const res = await LFAPI.orders.list();
         const next = res.orders || [];
-        const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status]));
+        const snap = JSON.stringify(next.map(o => [o.id, o.status, o.rider_id, o.delivery_status, o.quantity]));
         if (!forceRender && snap === lastSnapshot) return;
+
+        next.forEach(o => {
+          const oid = Number(o.id);
+          if (ordersInitialized && !knownOrderIds.has(oid)) {
+            freshOrderIds.add(oid);
+            setTimeout(() => {
+              freshOrderIds.delete(oid);
+              document.querySelectorAll(`.pending-card[data-order-id="${oid}"]`).forEach(el => el.classList.remove('pending-card--fresh'));
+            }, 6500);
+          }
+          knownOrderIds.add(oid);
+        });
+        ordersInitialized = true;
+
         lastSnapshot = snap;
         allOrders = next;
         renderTab();
@@ -315,7 +334,8 @@
       await loadOrders(true);
       setInterval(() => {
         if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});
-      }, 4000);
+      }, 2500);
+      window.addEventListener('lf-live-notif', () => loadOrders(true).catch(() => {}));
       window.addEventListener('focus', () => loadOrders(false).catch(() => {}));
       document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') loadOrders(false).catch(() => {});

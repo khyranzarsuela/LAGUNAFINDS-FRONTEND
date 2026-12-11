@@ -1029,7 +1029,32 @@ html[data-theme="dark"] .form-group label { color: #b7d3df; }
   .seller-orders-panel { padding: 16px 14px 22px; }
 }
 
+/* Live-arrived incoming order entrance + subtle emerald highlight */
+@keyframes lfFreshOrderIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-8px);
+    box-shadow: 0 0 0 0 rgba(92, 255, 138, 0.55);
+  }
+  35% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 6px rgba(92, 255, 138, 0.28);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    box-shadow: 0 0 0 0 rgba(92, 255, 138, 0);
+  }
+}
+
+.pending-card--fresh {
+  border-color: var(--color-secondary, #5CFF8A) !important;
+  animation: lfFreshOrderIn 1.4s var(--ease-out, cubic-bezier(0.23, 1, 0.32, 1)) 1;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .seller-orders-panel, .modal { animation-name: lfFadeOnly; }
+  .pending-card--fresh { animation: none; }
   .stat-card:hover, .seller-prod-card:hover .seller-prod-card__img { transform: none !important; }
 }

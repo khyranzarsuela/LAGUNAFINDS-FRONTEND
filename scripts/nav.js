@@ -1779,8 +1779,9 @@ function initNotifBell(actions) {
 
       const latestId = items.reduce((m, n) => Math.max(m, Number(n.id || 0)), 0);
       if (initialized && latestId > maxSeenId) {
-        const fresh = items.filter(n => Number(n.id || 0) > maxSeenId && !n.is_read).slice(0, 2);
-        fresh.forEach(showLiveToast);
+        const fresh = items.filter(n => Number(n.id || 0) > maxSeenId && !n.is_read);
+        fresh.slice(0, 2).forEach(showLiveToast);
+        window.dispatchEvent(new CustomEvent('lf-live-notif', { detail: { items: fresh } }));
       }
       if (latestId > maxSeenId) maxSeenId = latestId;
       initialized = true;
@@ -1833,7 +1834,7 @@ function initNotifBell(actions) {
   render();
   setInterval(() => {
     if (document.visibilityState === 'visible') render();
-  }, 4000);
+  }, 2500);
   window.addEventListener('focus', () => render());
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible') render();

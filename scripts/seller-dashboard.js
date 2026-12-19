@@ -131,7 +131,9 @@
     const res = await LFAPI.products.list();
     products = res.products || [];
     renderProducts();
-    const needRestock = products.filter(p => Number(p.is_active) === 1 && Number(p.stock) <= 5);
+    const needRestock = Array.isArray(res.low_stock)
+      ? res.low_stock
+      : products.filter(p => Number(p.is_active) === 1 && Number(p.stock) <= 5);
     showSilentRestockToasts(needRestock);
   }
 
